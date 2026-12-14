@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script>if(location.hostname==="www.dalesai.com")location.replace("https://dalesai.com"+location.pathname+location.search+location.hash);</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Page not found · DalesAI</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Instrument+Sans:wght@400;500&family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0A0908;
+  --ink:#F2ECE4;
+  --ink-60:rgba(242,236,228,.62);
+  --ink-35:rgba(242,236,228,.35);
+  --line:rgba(242,236,228,.14);
+  --bronze:#B5835A;
+  --bronze-2:#E2B58A;
+  --gold:#E9CFA5;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"Instrument Sans",system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  display:flex;
+  flex-direction:column;
+  min-height:100vh;
+  min-height:100svh;
+  background-image:radial-gradient(ellipse 70% 55% at 50% 42%,rgba(181,131,90,.13),transparent 70%);
+}
+a{color:inherit}
+.top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:28px clamp(20px,5vw,56px);
+  border-bottom:1px solid var(--line);
+}
+.logo{
+  font-family:"Bricolage Grotesque",sans-serif;
+  font-weight:600;
+  font-size:19px;
+  letter-spacing:-.01em;
+  text-decoration:none;
+}
+.code{
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:12px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--ink-35);
+}
+main{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:64px clamp(20px,5vw,56px);
+  max-width:880px;
+}
+.label{
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+  font-size:12px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--bronze-2);
+  margin-bottom:28px;
+}
+h1{
+  font-family:"Bricolage Grotesque",sans-serif;
+  font-weight:600;
+  font-size:clamp(44px,8vw,96px);
+  line-height:.98;
+  letter-spacing:-.035em;
+}
+h1 em{
+  font-family:"Instrument Serif",serif;
+  font-style:italic;
+  font-weight:400;
+  letter-spacing:-.01em;
+  background:linear-gradient(100deg,var(--bronze) 10%,var(--gold) 50%,var(--bronze-2) 90%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+p{
+  margin-top:28px;
+  max-width:46ch;
+  font-size:clamp(17px,1.6vw,19px);
+  line-height:1.55;
+  color:var(--ink-60);
+}
+.actions{
+  margin-top:40px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:14px 28px;
+  align-items:center;
+}
+.btn{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  padding:15px 26px;
+  border-radius:999px;
+  background:var(--bronze);
+  color:#0A0908;
+  font-weight:500;
+  font-size:16px;
+  text-decoration:none;
+  transition:background .2s ease,transform .2s ease;
+}
+.btn:hover{background:var(--bronze-2);transform:translateY(-1px)}
+.btn:focus-visible,.mail:focus-visible,.logo:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.mail{
+  font-size:16px;
+  color:var(--ink-60);
+  text-decoration:none;
+  border-bottom:1px solid var(--line);
+  padding-bottom:2px;
+  transition:color .2s ease,border-color .2s ease;
+}
+.mail:hover{color:var(--ink);border-color:var(--bronze)}
+footer{
+  padding:24px clamp(20px,5vw,56px);
+  border-top:1px solid var(--line);
+  font-size:13px;
+  color:var(--ink-35);
+}
+@media (prefers-reduced-motion:reduce){.btn,.mail{transition:none}.btn:hover{transform:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="/">DalesAI</a>
+  <span class="code">Error 404</span>
+</header>
+<main>
+  <div class="label">Page not found</div>
+  <h1>This page <em>isn't here.</em></h1>
+  <p>The address may be old or mistyped. Everything DalesAI does lives on one page: private AI systems for businesses and finished products for creators.</p>
+  <div class="actions">
+    <a class="btn" href="/">Back to DalesAI <span aria-hidden="true">&rarr;</span></a>
+    <a class="mail" href="mailto:hello@dalesai.com">hello@dalesai.com</a>
+  </div>
+</main>
+<footer>DalesAI · Arizona</footer>
+</body>
+</html>

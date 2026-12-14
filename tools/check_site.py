@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""Check a copy of the dalesai.com repository before it can go live.
+
+Builds the site with tools/build.py (from the same folder as this script,
+never from the copy being checked) into a temporary folder, then tests the
+result. Each rule prints PASS or FAIL. Exit code 1 if any rule fails.
+
+Usage:
+    python3 tools/check_site.py --site DIR
+
+Standard library only. Python 3.10 or newer.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import re
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build as site_build  # noqa: E402  (the trusted copy next to this file)
+
+REQUIRED = [
+    "index.html",
+    "404.html",
+    "_headers",
+    "robots.txt",
+    "sitemap.xml",
+    "favicon.png",
+    "og-image.png",
+    "googleb26551f09554f87b.html",  # Google Search Console ownership. Never remove.
+    ".well-known/security.txt",
+]
+
+# File names that should never be on a public website.
+DENY_NAME = re.compile(r"secret|credential|password|passwd|backup|id_rsa|\.env|\.pem$|\.key$|\.bak$", re.I)
+
+# Text that looks like a real key or token.
+SECRET_PATTERNS = {
+    "private key": re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
+    "Stripe key": re.compile(r"\b[sr]k_(live|test)_[A-Za-z0-9]{10,}"),
+    "GitHub token": re.compile(r"\b(gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,})"),
+    "Slack token": re.compile(r"\bxox[abprs]-[A-Za-z0-9-]{10,}"),
+    "AWS key": re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
+    "Google API key": re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b"),
+    "Bearer token": re.compile(r"\bBearer\s+[A-Za-z0-9._~+/-]{20,}"),
+    "key in code": re.compile(r"(?i)\b(api[_-]?key|secret|password|access[_-]?token)\s*[:=]\s*['\"][^'\"\s]{12,}['\"]"),
+}
+TEXT_EXTS = {".html", ".txt", ".xml", ".js", ".css", ".json", ".svg", ".webmanifest", ""}
+
+MAX_FILE_BYTES = 25 * 1024 * 1024  # Cloudflare Pages per-file limit
+
+
+class Report:
+    def __init__(self) -> None:
+        self.results: list[tuple[bool, str, str]] = []
+
+    def add(self, ok: bool, rule: str, detail: str) -> None:
+        self.results.append((ok, rule, detail))
+        print(f"{'PASS' if ok else 'FAIL'}  {rule:<18} {detail}")
+
+    @property
+    def passed(self) -> bool:
+        return all(ok for ok, _, _ in self.results)
+
+
+def check(site: Path, today: dt.date | None = None) -> Report:
+    today = today or dt.date.today()
+    report = Report()
+
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "dist"
+        try:
+            files = site_build.build(site, out)
+        except site_build.BuildError as exc:
+            report.add(False, "build", str(exc))
+            return report
+        report.add(True, "build", f"{len(files)} files")
+
+        published = {p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file()}
+
+        missing = [f for f in REQUIRED if f not in published]
+        report.add(not missing, "required-files",
+                   "all present" if not missing else "missing: " + ", ".join(missing))
+
+        bad_names = sorted(p for p in published if DENY_NAME.search(Path(p).name))
+        report.add(not bad_names, "no-private-files",
+                   "none" if not bad_names else "would publish: " + ", ".join(bad_names))
+
+        leaks: list[str] = []
+        for rel in sorted(published):
+            path = out / rel
+            if path.suffix.lower() not in TEXT_EXTS:
+                continue
+            text = path.read_text(encoding="utf-8", errors="replace")
+            for label, pattern in SECRET_PATTERNS.items():
+                m = pattern.search(text)
+                if m:
+                    line = text.count("\n", 0, m.start()) + 1
+                    leaks.append(f"{rel}:{line} looks like a {label}")
+        report.add(not leaks, "no-secrets", "none found" if not leaks else "; ".join(leaks))
+
+        headers = (out / "_headers").read_text(encoding="utf-8") if "_headers" in published else ""
+        need = [h for h in ("Content-Security-Policy", "Strict-Transport-Security") if h not in headers]
+        report.add(not need, "security-headers",
+                   "CSP and HSTS present" if not need else "missing in _headers: " + ", ".join(need))
+
+        sec = (out / ".well-known/security.txt").read_text(encoding="utf-8") if ".well-known/security.txt" in published else ""
+        m = re.search(r"^Expires:\s*(\d{4}-\d{2}-\d{2})", sec, re.M)
+        if not m:
+            report.add(False, "security-txt", "no Expires: date found")
+        else:
+            expires = dt.date.fromisoformat(m.group(1))
+            days = (expires - today).days
+            report.add(days > 0, "security-txt",
+                       f"expires {expires} ({days} days)" if days > 0 else f"EXPIRED on {expires}, renew it")
+
+        big = sorted(p for p in published if (out / p).stat().st_size > MAX_FILE_BYTES)
+        report.add(not big, "file-size", "all under 25 MiB" if not big else "too big: " + ", ".join(big))
+
+    return report
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Check dalesai.com before it goes live.")
+    parser.add_argument("--site", type=Path, required=True, help="folder holding the site files to check")
+    args = parser.parse_args(argv)
+    if not args.site.is_dir():
+        print(f"FAIL  setup              {args.site} is not a folder")
+        return 1
+    report = check(args.site)
+    total = len(report.results)
+    good = sum(ok for ok, _, _ in report.results)
+    print(f"RESULT: {'PASS' if report.passed else 'FAIL'} ({good}/{total})")
+    return 0 if report.passed else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

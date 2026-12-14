@@ -1,0 +1,41 @@
+# Runs on every pull request. Branch protection requires this to pass
+# before anything can merge into main.
+#
+# Safety: this uses pull_request_target, so the workflow and the check
+# scripts always come from main (already approved). The pull request's
+# files are only read as data. No secrets are used here, and the token
+# is read-only.
+name: check
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Get the approved check scripts from main
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted
+          persist-credentials: false
+
+      - name: Get the proposed files (read as data only)
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: proposed
+          persist-credentials: false
+
+      - name: Run the checks
+        run: python3 trusted/tools/check_site.py --site proposed
