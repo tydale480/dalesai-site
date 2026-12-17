@@ -23,6 +23,14 @@ SITE_URL = "https://dalesai.com"
 OWNER_LOGIN = "tydale480"  # pull requests from this account may change any file...
 ROUTINE_BRANCH_PREFIX = "claude/"  # ...except from these branches: the weekly writing routine uses the owner's account
 ENTRY_DIR = "playbooks/entries"
+# What each writing routine may change: branch prefix -> (new or edited entry files, backlog).
+# Any other claude/ branch, and any other account, gets the first lane.
+_FILE = r"[a-z0-9]+(?:-[a-z0-9]+)*\.md$"
+LANES = {
+    "claude/playbook-": (re.compile(r"^playbooks/entries/" + _FILE), "playbooks/backlog.md"),
+    "claude/skill-": (re.compile(r"^skills/entries/" + _FILE), "skills/backlog.md"),
+    "claude/news-": (re.compile(r"^news/issues/" + _FILE), None),
+}
 BACKLOG = "playbooks/backlog.md"
 
 FIELDS = ["title", "slug", "number", "audience", "summary", "service", "published", "last_checked"]
@@ -373,6 +381,7 @@ nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(10
 .crumbs a{text-decoration:none;color:var(--ink-60)}
 .crumbs a:hover{color:var(--bronze-2)}
 .crumbs span{margin:0 8px}
+.hub-head .crumbs{font-size:.68rem;color:var(--ink-35);margin:0 0 26px}
 .label{font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
 em.metal{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;color:var(--bronze-2);letter-spacing:0;font-size:1.06em}
 /* list page */
@@ -395,6 +404,11 @@ em.metal{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-wei
 .card p{color:var(--ink-60);font-size:.95rem;flex:1}
 .card .go{margin-top:24px;font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--bronze-2)}
 .empty{color:var(--ink-60);padding-bottom:96px}
+.tabs{display:flex;gap:26px;flex-wrap:wrap;margin-top:34px;border-bottom:1px solid var(--line)}
+.hub-head .tabs{max-width:none}
+.tabs a{text-decoration:none;font-family:'JetBrains Mono',monospace;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-60);padding:12px 0;margin-bottom:-1px;border-bottom:2px solid transparent}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current]{color:var(--ink);border-color:var(--bronze-2)}
 /* entry page */
 .entry{max-width:720px;margin:0 auto;padding:72px 0 40px}
 .entry h1{font-size:clamp(2.1rem,5.4vw,3.4rem);margin-bottom:22px}
@@ -445,10 +459,33 @@ def _jsonld(data: dict) -> str:
     return f'<script type="application/ld+json">{text}</script>'
 
 
+SECTIONS_NAV = [("playbooks", "Playbooks"), ("skills", "Skills"), ("news", "AI news")]
+
+
+def tabs_html(current: str) -> str:
+    """The Playbooks / Skills / AI news switch under each list page's heading."""
+    return '<p class="tabs">' + "".join(
+        f'<a href="/{key}/"' + (' aria-current="page"' if key == current else "") + f">{label}</a>"
+        for key, label in SECTIONS_NAV) + "</p>"
+
+
+def filters_html(noun: str) -> str:
+    return f"""  <input class="fr" type="radio" name="aud" id="f-all" checked>
+  <input class="fr" type="radio" name="aud" id="f-business">
+  <input class="fr" type="radio" name="aud" id="f-creator">
+  <div class="filters" role="group" aria-label="Show {noun} for">
+    <label for="f-all">All</label><label for="f-business">Business</label><label for="f-creator">Creator</label>
+  </div>"""
+
+
 def _page(*, title: str, description: str, url: str, og_type: str, jsonld: list[dict], main: str,
-          current: str, year: int) -> str:
+          current: str, year: int, extra_css: str = "", script: str = "") -> str:
     t, d, u = _esc(title), _esc(description), _esc(url)
-    pb_current = ' aria-current="page"' if current == "playbooks" else ""
+    nav_links = "\n".join(
+        "      <a" + (' aria-current="page"' if key == current else ' class="opt"') + f' href="/{key}/">{label}</a>'
+        for key, label in SECTIONS_NAV)
+    foot_links = "\n".join(f'    <a href="/{key}/">{label}</a>' for key, label in SECTIONS_NAV)
+    css = CSS + ("\n" + extra_css if extra_css else "")
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -474,7 +511,7 @@ def _page(*, title: str, description: str, url: str, og_type: str, jsonld: list[
 <meta name="theme-color" content="#0A0908">
 {FONTS}
 <style>
-{CSS}
+{css}
 </style>
 {chr(10).join(_jsonld(j) for j in jsonld)}
 </head>
@@ -484,9 +521,8 @@ def _page(*, title: str, description: str, url: str, og_type: str, jsonld: list[
   <div class="nav-inner">
     <a class="logo" href="/">Dales<span>AI</span></a>
     <div class="nav-right">
-      <a class="opt" href="/#creators">For creators</a>
       <a class="opt" href="/#services">Services</a>
-      <a href="/playbooks/"{pb_current}>Playbooks</a>
+{nav_links}
       <a class="nav-btn" href="/#contact">Contact</a>
     </div>
   </div>
@@ -497,10 +533,11 @@ def _page(*, title: str, description: str, url: str, og_type: str, jsonld: list[
 <footer>
   <div class="wrap foot">
     <span>&copy; {year} DalesAI &middot; Arizona</span>
-    <a href="/playbooks/">Playbooks</a>
+{foot_links}
     <a href="mailto:hello@dalesai.com">hello@dalesai.com</a>
   </div>
 </footer>
+{script}
 </body>
 </html>
 """
@@ -515,6 +552,31 @@ def entry_url(entry: Entry) -> str:
     return f"{SITE_URL}/playbooks/{entry.slug}/"
 
 
+def render_sources(sources: list[tuple[str, str]]) -> str:
+    items = "".join(
+        (f'<li id="source-{n}"><a href="{_esc(url)}">{_esc(title)}</a></li>' if url.startswith("https://")
+         else f'<li id="source-{n}">{_esc(title)}</li>')
+        for n, (title, url) in enumerate(sources, 1))
+    return f'<ol class="sources">{items}</ol>'
+
+
+def article_ld(*, title: str, summary: str, url: str, section: str, published: dt.date, modified: dt.date,
+               sources: list[tuple[str, str]]) -> dict:
+    article = {
+        "@context": "https://schema.org", "@type": "Article",
+        "headline": title, "description": summary,
+        "datePublished": published.isoformat(), "dateModified": modified.isoformat(),
+        "image": f"{SITE_URL}/og-image.png", "url": url,
+        "mainEntityOfPage": url, "articleSection": section,
+        "author": {"@type": "Person", "name": "Ty Dale", "url": SITE_URL + "/"},
+        "publisher": {"@type": "Organization", "name": "DalesAI", "url": SITE_URL + "/",
+                      "logo": {"@type": "ImageObject", "url": f"{SITE_URL}/favicon.png"}},
+    }
+    if sources:
+        article["citation"] = [u for _, u in sources]
+    return article
+
+
 def render_entry(entry: Entry, year: int) -> str:
     m = entry.meta
     sources = entry.sources()
@@ -527,11 +589,7 @@ def render_entry(entry: Entry, year: int) -> str:
         hid = re.sub(r"[^a-z0-9]+", "-", heading.lower()).strip("-")
         parts.append(f'<h2 id="{hid}"><span class="n">{i:02d}</span>{_esc(heading)}</h2>')
         if heading == "Sources":
-            items = "".join(
-                (f'<li id="source-{n}"><a href="{_esc(url)}">{_esc(title)}</a></li>' if url.startswith("https://")
-                 else f'<li id="source-{n}">{_esc(title)}</li>')
-                for n, (title, url) in enumerate(sources, 1))
-            parts.append(f'<ol class="sources">{items}</ol>')
+            parts.append(render_sources(sources))
         else:
             parts.append(render_blocks(lines, len(sources)))
     body = "\n".join(parts)
@@ -551,18 +609,8 @@ def render_entry(entry: Entry, year: int) -> str:
 </div>
 <p class="more"><a href="/playbooks/">&larr; All playbooks</a><span>Sources checked {nice_date(chk)}</span></p>
 </article>"""
-    article = {
-        "@context": "https://schema.org", "@type": "Article",
-        "headline": m["title"], "description": m["summary"],
-        "datePublished": pub.isoformat(), "dateModified": chk.isoformat(),
-        "image": f"{SITE_URL}/og-image.png", "url": entry_url(entry),
-        "mainEntityOfPage": entry_url(entry), "articleSection": aud,
-        "author": {"@type": "Person", "name": "Ty Dale", "url": SITE_URL + "/"},
-        "publisher": {"@type": "Organization", "name": "DalesAI", "url": SITE_URL + "/",
-                      "logo": {"@type": "ImageObject", "url": f"{SITE_URL}/favicon.png"}},
-    }
-    if sources:
-        article["citation"] = [url for _, url in sources]
+    article = article_ld(title=m["title"], summary=m["summary"], url=entry_url(entry), section=aud,
+                         published=pub, modified=chk, sources=sources)
     crumbs = _crumb_ld([("Home", SITE_URL + "/"), ("Playbooks", SITE_URL + "/playbooks/"), (m["title"], entry_url(entry))])
     return _page(title=f"{m['title']} · DalesAI Playbooks", description=m["summary"], url=entry_url(entry),
                  og_type="article", jsonld=[article, crumbs], main=main, current="playbooks", year=year)
@@ -590,13 +638,9 @@ def render_hub(entries: list[Entry], year: int) -> str:
     <p class="crumbs"><a href="/">Home</a><span>/</span>Playbooks</p>
     <h1>Real jobs AI can do, <em class="metal">explained plainly.</em></h1>
     <p>Each playbook covers one job AI can do for a small business or a creator: what the AI does, what you need, the honest limits, and where to read more. New ones are added as they're written, and every source link is checked before a playbook goes up.</p>
+    {tabs_html("playbooks")}
   </header>
-  <input class="fr" type="radio" name="aud" id="f-all" checked>
-  <input class="fr" type="radio" name="aud" id="f-business">
-  <input class="fr" type="radio" name="aud" id="f-creator">
-  <div class="filters" role="group" aria-label="Show playbooks for">
-    <label for="f-all">All</label><label for="f-business">Business</label><label for="f-creator">Creator</label>
-  </div>
+{filters_html("playbooks")}
 {listing}
 </div>"""
     item_list = {"@context": "https://schema.org", "@type": "CollectionPage", "name": HUB_TITLE,
@@ -788,6 +832,114 @@ def _allowed_by(csp: dict[str, list[str]], directive: str, url: str) -> bool:
     return origin in sources
 
 
+def style_problems(e: Entry) -> list[str]:
+    probs = []
+    for label, pat in STYLE_PATTERNS.items():
+        m = pat.search(e.raw)
+        if m:
+            line = e.raw.count("\n", 0, m.start()) + 1
+            probs.append(f"{e.name}:{line} has {label}")
+    return probs
+
+
+def truth_problems(e: Entry, prices_need_source: bool = False) -> list[str]:
+    """Prices, claims and numbers. With prices_need_source (news), a price is
+    allowed when its sentence has a footnote; otherwise any price fails."""
+    probs = []
+    nsrc = len(e.sources())
+    text_lines = e.prose_lines() + [e.meta.get("title", ""), e.meta.get("summary", "")]
+    plain = "\n".join(BARE_URL_RE.sub(" ", LINK_RE.sub(r"\1", l)) for l in text_lines)
+    if not prices_need_source:
+        for pat in PRICE_PATTERNS:
+            m = pat.search(plain)
+            if m:
+                probs.append(f"{e.name}: mentions a price ('{m.group(0)}')")
+                break
+    low = plain.lower()
+    for phrase in BANNED_PHRASES:
+        if phrase in low:
+            probs.append(f"{e.name}: uses '{phrase}'")
+    patterns = STAT_PATTERNS + (PRICE_PATTERNS if prices_need_source else [])
+    for sent in _sentences(e.prose_lines()):
+        clean = BARE_URL_RE.sub(" ", LINK_RE.sub(r"\1", sent))
+        if any(p.search(FOOTNOTE_RE.sub("", clean)) for p in patterns) and not FOOTNOTE_RE.search(sent):
+            kind = "number or price" if prices_need_source else "statistic"
+            probs.append(f"{e.name}: {kind} without a footnote: '{sent[:70]}'")
+    for n in FOOTNOTE_RE.findall("\n".join(e.prose_lines())):
+        if not 1 <= int(n) <= nsrc:
+            probs.append(f"{e.name}: footnote [^{n}] has no matching source")
+    return probs
+
+
+def source_problems(e: Entry, low: int, high: int) -> list[str]:
+    probs = []
+    src = e.sources()
+    lines = [l for l in e.section("Sources") if l.strip()]
+    if len(lines) != len(src):
+        probs.append(f"{e.name}: every Sources line must be '- [Title](https://...)'")
+    if not low <= len(src) <= high:
+        probs.append(f"{e.name}: {len(src)} sources (needs {low} to {high})")
+    urls = [u for _, u in src]
+    if len(set(urls)) != len(urls):
+        probs.append(f"{e.name}: the same source is listed twice")
+    probs += [f"{e.name}: source {u} must start with https://" for u in urls if not u.startswith("https://")]
+    return probs
+
+
+def link_problems(e: Entry) -> list[str]:
+    probs = []
+    own = {u for _, u in e.sources()}
+    for line in e.prose_lines():
+        urls = [u for _, u in LINK_RE.findall(line)]
+        urls += BARE_URL_RE.findall(LINK_RE.sub(" ", line))
+        for u in urls:
+            low = u.lower()
+            host = re.match(r"https://([^/:?#]+)", low)
+            if (u in own or u in WHOP_LISTING_URLS or (host and host.group(1) in ALLOWED_LINK_HOSTS)
+                    or low.startswith("mailto:") and low.split("?")[0].endswith("@dalesai.com")
+                    or (u.startswith("/") and not u.startswith("//"))):
+                continue
+            probs.append(f"{e.name}: link to {u} is not dalesai.com or one of its sources")
+    return probs
+
+
+def page_problems(built: Path, folder: str, pages: list[tuple[str, str]]) -> list[str]:
+    """Pages exist, are in sitemap.xml and llms.txt, and load only what _headers allows.
+
+    pages: (slug, full address) for each entry.
+    """
+    need = [f"{folder}/index.html"] + [f"{folder}/{slug}/index.html" for slug, _ in pages]
+    probs = [f"missing page {p}" for p in need if not (built / p).is_file()]
+    sitemap = (built / "sitemap.xml").read_text(encoding="utf-8") if (built / "sitemap.xml").exists() else ""
+    llms = (built / "llms.txt").read_text(encoding="utf-8") if (built / "llms.txt").exists() else ""
+    for slug, address in pages:
+        if address not in sitemap:
+            probs.append(f"{slug} missing from sitemap.xml")
+        if address not in llms:
+            probs.append(f"{slug} missing from llms.txt")
+    csp = _csp((built / "_headers").read_text(encoding="utf-8") if (built / "_headers").exists() else "")
+    tag_re = re.compile(r"<(script|img|iframe|link|source|video|audio|embed|object)\b([^>]*)>", re.I)
+    for page in sorted((built / folder).rglob("*.html")) if (built / folder).is_dir() else []:
+        text = page.read_text(encoding="utf-8")
+        for tag, attrs in tag_re.findall(text):
+            tag = tag.lower()
+            m = re.search(r'\b(?:src|href)="([^"]+)"', attrs)
+            if not m or not re.match(r"(?i)https?:|//", m.group(1)):
+                continue
+            url = html.unescape(m.group(1))
+            if tag == "link":
+                rel = re.search(r'\brel="([^"]+)"', attrs)
+                rel = rel.group(1).lower() if rel else ""
+                if rel in ("canonical", "preconnect", "dns-prefetch", "alternate"):
+                    continue
+                directive = "style-src" if "stylesheet" in rel else "img-src" if "icon" in rel else "default-src"
+            else:
+                directive = {"script": "script-src", "img": "img-src", "iframe": "frame-src"}.get(tag, "default-src")
+            if not _allowed_by(csp, directive, url):
+                probs.append(f"{page.relative_to(built).as_posix()} loads {url}, which _headers ({directive}) blocks")
+    return probs
+
+
 def check_playbooks(site: Path, base: Path | None = None, author: str | None = None,
                     branch: str | None = None, today: dt.date | None = None, check_links: bool = False,
                     built: Path | None = None, fetch=None) -> list[tuple[bool, str, str]]:
@@ -825,14 +977,17 @@ def check_playbooks(site: Path, base: Path | None = None, author: str | None = N
         if author and author.lower() == OWNER_LOGIN and not routine:
             results.append((True, "pb-files", f"owner's pull request, {len(added) + len(modified) + len(deleted)} files changed"))
         else:
+            lane_re, lane_backlog = next(
+                (v for k, v in LANES.items() if (branch or "").lower().startswith(k)), LANES["claude/playbook-"])
             probs = [f"not allowed to change {p}" for p in added + modified
-                     if not (ENTRY_PATH_RE.match(p) or p == BACKLOG)]
+                     if not (lane_re.match(p) or p == lane_backlog)]
             probs += [f"not allowed to delete {p}" for p in deleted]
-            if len(new_names) > 1:
-                probs.append(f"adds {len(new_names)} entries (one per pull request)")
+            lane_new = [p for p in added if lane_re.match(p)]
+            if len(lane_new) > 1:
+                probs.append(f"adds {len(lane_new)} entries (one per pull request)")
             if probs and routine:
-                probs.append(f"{ROUTINE_BRANCH_PREFIX} branches are for playbook entries only; use another branch name for site changes")
-            add("pb-files", probs, f"only Playbooks files changed ({len(added) + len(modified)})")
+                probs.append(f"{ROUTINE_BRANCH_PREFIX} branches are for new entries only; use another branch name for site changes")
+            add("pb-files", probs, f"only this series' files changed ({len(added) + len(modified)})")
 
     if not entries:
         for rule in ("pb-front-matter", "pb-sections", "pb-length", "pb-house-style", "pb-truth",
@@ -880,58 +1035,17 @@ def check_playbooks(site: Path, base: Path | None = None, author: str | None = N
     add("pb-length", probs, f"{min(counts.values())} to {max(counts.values())} words")
 
     # 5. House style
-    probs = []
-    for e in entries:
-        for label, pat in STYLE_PATTERNS.items():
-            m = pat.search(e.raw)
-            if m:
-                line = e.raw.count("\n", 0, m.start()) + 1
-                probs.append(f"{e.name}:{line} has {label}")
-    add("pb-house-style", probs, "no em dashes, HTML or scripts")
+    add("pb-house-style", [p for e in entries for p in style_problems(e)], "no em dashes, HTML or scripts")
 
     # 6. Truth rules
-    probs = []
-    for e in entries:
-        nsrc = len(e.sources())
-        text_lines = e.prose_lines() + [e.meta.get("title", ""), e.meta.get("summary", "")]
-        plain = "\n".join(BARE_URL_RE.sub(" ", LINK_RE.sub(r"\1", l)) for l in text_lines)
-        for pat in PRICE_PATTERNS:
-            m = pat.search(plain)
-            if m:
-                probs.append(f"{e.name}: mentions a price ('{m.group(0)}')")
-                break
-        low = plain.lower()
-        for phrase in BANNED_PHRASES:
-            if phrase in low:
-                probs.append(f"{e.name}: uses '{phrase}'")
-        for sent in _sentences(e.prose_lines()):
-            clean = BARE_URL_RE.sub(" ", LINK_RE.sub(r"\1", sent))
-            if any(p.search(FOOTNOTE_RE.sub("", clean)) for p in STAT_PATTERNS):
-                refs = [int(n) for n in FOOTNOTE_RE.findall(sent)]
-                if not refs:
-                    probs.append(f"{e.name}: statistic without a footnote: '{sent[:70]}'")
-        for n in FOOTNOTE_RE.findall("\n".join(e.prose_lines())):
-            if not 1 <= int(n) <= nsrc:
-                probs.append(f"{e.name}: footnote [^{n}] has no matching source")
-    add("pb-truth", probs, "no prices, claims or unsourced statistics")
+    add("pb-truth", [p for e in entries for p in truth_problems(e)], "no prices, claims or unsourced statistics")
 
     # 7. Sources
     probs, checked = [], 0
     for e in entries:
-        src = e.sources()
-        lines = [l for l in e.section("Sources") if l.strip()]
-        if len(lines) != len(src):
-            probs.append(f"{e.name}: every Sources line must be '- [Title](https://...)'")
-        if not SOURCES_MIN <= len(src) <= SOURCES_MAX:
-            probs.append(f"{e.name}: {len(src)} sources (needs {SOURCES_MIN} to {SOURCES_MAX})")
-        urls = [u for _, u in src]
-        if len(set(urls)) != len(urls):
-            probs.append(f"{e.name}: the same source is listed twice")
-        for u in urls:
-            if not u.startswith("https://"):
-                probs.append(f"{e.name}: source {u} must start with https://")
+        probs += source_problems(e, SOURCES_MIN, SOURCES_MAX)
         if check_links and (base is None or e.name in touched_names):
-            for u in urls:
+            for _, u in e.sources():
                 if u.startswith("https://"):
                     ok, status = fetch(u)
                     checked += 1
@@ -941,21 +1055,7 @@ def check_playbooks(site: Path, base: Path | None = None, author: str | None = N
     add("pb-sources", probs, detail)
 
     # 8. Links in the text
-    probs = []
-    for e in entries:
-        own = {u for _, u in e.sources()}
-        for line in e.prose_lines():
-            urls = [u for _, u in LINK_RE.findall(line)]
-            urls += BARE_URL_RE.findall(LINK_RE.sub(" ", line))
-            for u in urls:
-                low = u.lower()
-                host = re.match(r"https://([^/:?#]+)", low)
-                if (u in own or u in WHOP_LISTING_URLS or (host and host.group(1) in ALLOWED_LINK_HOSTS)
-                        or low.startswith("mailto:") and low.split("?")[0].endswith("@dalesai.com")
-                        or (u.startswith("/") and not u.startswith("//"))):
-                    continue
-                probs.append(f"{e.name}: link to {u} is not dalesai.com or one of its sources")
-    add("pb-links", probs, "only dalesai.com and listed sources")
+    add("pb-links", [p for e in entries for p in link_problems(e)], "only dalesai.com and listed sources")
 
     # 9. Near-duplicates
     probs = []
@@ -968,38 +1068,7 @@ def check_playbooks(site: Path, base: Path | None = None, author: str | None = N
     add("pb-duplicates", probs, f"no pair overlaps more than {DUPLICATE_LIMIT:.0%}")
 
     # 10. Pages built, listed and loading only what the CSP allows
-    probs = []
-    if built is None:
-        probs.append("site was not built")
-    else:
-        need = ["playbooks/index.html"] + [f"playbooks/{e.slug}/index.html" for e in entries]
-        probs += [f"missing page {p}" for p in need if not (built / p).is_file()]
-        sitemap = (built / "sitemap.xml").read_text(encoding="utf-8") if (built / "sitemap.xml").exists() else ""
-        llms = (built / "llms.txt").read_text(encoding="utf-8") if (built / "llms.txt").exists() else ""
-        for e in entries:
-            if entry_url(e) not in sitemap:
-                probs.append(f"{e.slug} missing from sitemap.xml")
-            if entry_url(e) not in llms:
-                probs.append(f"{e.slug} missing from llms.txt")
-        csp = _csp((built / "_headers").read_text(encoding="utf-8") if (built / "_headers").exists() else "")
-        tag_re = re.compile(r"<(script|img|iframe|link|source|video|audio|embed|object)\b([^>]*)>", re.I)
-        for page in sorted((built / "playbooks").rglob("*.html")) if (built / "playbooks").is_dir() else []:
-            text = page.read_text(encoding="utf-8")
-            for tag, attrs in tag_re.findall(text):
-                tag = tag.lower()
-                m = re.search(r'\b(?:src|href)="([^"]+)"', attrs)
-                if not m or not re.match(r"(?i)https?:|//", m.group(1)):
-                    continue
-                url = html.unescape(m.group(1))
-                if tag == "link":
-                    rel = re.search(r'\brel="([^"]+)"', attrs)
-                    rel = rel.group(1).lower() if rel else ""
-                    if rel in ("canonical", "preconnect", "dns-prefetch", "alternate"):
-                        continue
-                    directive = "style-src" if "stylesheet" in rel else "img-src" if "icon" in rel else "default-src"
-                else:
-                    directive = {"script": "script-src", "img": "img-src", "iframe": "frame-src"}.get(tag, "default-src")
-                if not _allowed_by(csp, directive, url):
-                    probs.append(f"{page.relative_to(built).as_posix()} loads {url}, which _headers ({directive}) blocks")
+    probs = ["site was not built"] if built is None else page_problems(
+        built, "playbooks", [(e.slug, entry_url(e)) for e in entries])
     add("pb-pages", probs, f"{len(entries) + 1} pages built, in sitemap and llms.txt, CSP OK")
     return results
