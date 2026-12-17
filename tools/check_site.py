@@ -8,7 +8,7 @@ result. Each rule prints PASS or FAIL. Exit code 1 if any rule fails.
 Then runs the Playbooks rules (tools/playbooks.py) on playbooks/entries/.
 
 Usage:
-    python3 tools/check_site.py --site DIR [--base DIR --author LOGIN] [--links]
+    python3 tools/check_site.py --site DIR [--base DIR --author LOGIN --branch NAME] [--links]
 
 --base    a copy of main to compare against (the check workflow passes it for
           every pull request). Turns on the pull request rules: which files
@@ -16,6 +16,9 @@ Usage:
           loading each new source link.
 --author  the pull request author's GitHub login. Anyone but the owner may only
           change playbooks/entries/*.md and playbooks/backlog.md.
+--branch  the pull request's branch. claude/ branches get the same limits as
+          everyone else, even from the owner's account, because the weekly
+          writing routine uses that account.
 --links   load every source link even without --base.
 
 Standard library only. Python 3.10 or newer.
@@ -78,7 +81,7 @@ class Report:
 
 
 def check(site: Path, today: dt.date | None = None, base: Path | None = None,
-          author: str | None = None, links: bool = False) -> Report:
+          author: str | None = None, branch: str | None = None, links: bool = False) -> Report:
     today = today or dt.date.today()
     report = Report()
 
@@ -90,7 +93,7 @@ def check(site: Path, today: dt.date | None = None, base: Path | None = None,
             report.add(False, "build", str(exc))
             # Still run the Playbooks rules, so a bad entry gets a specific reason.
             for ok, rule, detail in playbooks.check_playbooks(
-                    site, base=base, author=author, today=today,
+                    site, base=base, author=author, branch=branch, today=today,
                     check_links=links or base is not None, built=None):
                 report.add(ok, rule, detail)
             return report
@@ -138,7 +141,7 @@ def check(site: Path, today: dt.date | None = None, base: Path | None = None,
         report.add(not big, "file-size", "all under 25 MiB" if not big else "too big: " + ", ".join(big))
 
         for ok, rule, detail in playbooks.check_playbooks(
-                site, base=base, author=author, today=today,
+                site, base=base, author=author, branch=branch, today=today,
                 check_links=links or base is not None, built=out):
             report.add(ok, rule, detail)
 
@@ -150,13 +153,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--site", type=Path, required=True, help="folder holding the site files to check")
     parser.add_argument("--base", type=Path, help="copy of main to compare a pull request against")
     parser.add_argument("--author", help="GitHub login of the pull request's author")
+    parser.add_argument("--branch", help="name of the pull request's branch")
     parser.add_argument("--links", action="store_true", help="load every source link")
     args = parser.parse_args(argv)
     for label, folder in (("site", args.site), ("base", args.base)):
         if folder is not None and not folder.is_dir():
             print(f"FAIL  setup              --{label} {folder} is not a folder")
             return 1
-    report = check(args.site, base=args.base, author=args.author or None, links=args.links)
+    report = check(args.site, base=args.base, author=args.author or None,
+                   branch=args.branch or None, links=args.links)
     total = len(report.results)
     good = sum(ok for ok, _, _ in report.results)
     print(f"RESULT: {'PASS' if report.passed else 'FAIL'} ({good}/{total})")

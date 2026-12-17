@@ -30,6 +30,10 @@ import playbooks  # noqa: E402
 
 TODAY = dt.date(2026, 12, 14)
 BOT = "playbooks-bot"  # any login that isn't the owner's
+ROUTINE = (playbooks.OWNER_LOGIN, "claude/playbook-test")  # the weekly routine: owner's account, claude/ branch
+OWNER_BRANCH = (playbooks.OWNER_LOGIN, "fix-the-footer")  # the owner on an ordinary branch
+SEEDS = 3  # cases build on the first three entries, so later entries don't change the results
+TEST_TOPIC = "- [ ] Throwaway topic for the rule tests"
 DEAD = "https://example.com/this-link-is-dead"
 
 NEW_ENTRY = """---
@@ -81,10 +85,11 @@ def copy_site(src: Path, dest: Path) -> Path:
     return dest
 
 
-def run(site: Path, base: Path | None, author: str | None) -> dict[str, bool]:
+def run(site: Path, base: Path | None, who: str | tuple[str, str] | None) -> dict[str, bool]:
+    author, branch = who if isinstance(who, tuple) else (who, None)
     playbooks.fetch_status = fake_fetch
     with contextlib.redirect_stdout(io.StringIO()):
-        report = check_site.check(site, today=TODAY, base=base, author=author, links=True)
+        report = check_site.check(site, today=TODAY, base=base, author=author, branch=branch, links=True)
     return {rule: ok for ok, rule, _ in report.results}, report
 
 
@@ -108,11 +113,17 @@ def main() -> int:
             text = text.replace(old, new)
         (p / entry).write_text(text, encoding="utf-8")
 
-    # name: (author, how to break the copy, rule that must FAIL or None for PASS)
+    # name: (author or (author, branch), how to break the copy, rule that must FAIL or None for PASS)
     cases = [
-        ("good: Grok Bot adds entry 4", BOT, lambda p: add_entry(p), None),
-        ("good: Grok Bot also ticks the backlog", BOT, lambda p: (add_entry(p), edit(p / "playbooks/backlog.md", "- [ ] Test a product idea before you build it", "- [x] Test a product idea before you build it (test-a-product-idea)")), None),
+        ("good: another account adds entry 4", BOT, lambda p: add_entry(p), None),
+        ("good: the routine adds entry 4 and ticks the backlog", ROUTINE, lambda p: (add_entry(p), edit(p / "playbooks/backlog.md", TEST_TOPIC, TEST_TOPIC.replace("[ ]", "[x]") + " (test-a-product-idea)")), None),
         ("good: owner changes index.html", playbooks.OWNER_LOGIN, lambda p: edit(p / "index.html", "Replies within one business day", "Replies within a business day"), None),
+        ("good: owner, ordinary branch, index.html", OWNER_BRANCH, lambda p: edit(p / "index.html", "Replies within one business day", "Replies within a business day"), None),
+        ("files: routine edits index.html", ROUTINE, lambda p: (add_entry(p), edit(p / "index.html", "Replies within one business day", "Replies fast")), "pb-files"),
+        ("files: routine edits a check script", ROUTINE, lambda p: (add_entry(p), edit(p / "tools/playbooks.py", "FRESH_DAYS = 14", "FRESH_DAYS = 999")), "pb-files"),
+        ("files: routine edits a workflow", ROUTINE, lambda p: (add_entry(p), edit(p / ".github/workflows/deploy.yml", "name: deploy", "name: deploy2")), "pb-files"),
+        ("files: routine deletes an entry", ROUTINE, lambda p: (p / "playbooks/entries/missed-call-text-back.md").unlink(), "pb-files"),
+        ("files: routine, branch in capitals", (playbooks.OWNER_LOGIN, "Claude/Playbook"), lambda p: edit(p / "index.html", "Replies within one business day", "Replies fast"), "pb-files"),
         ("files: bot edits index.html", BOT, lambda p: (add_entry(p), edit(p / "index.html", "Replies within one business day", "Replies fast")), "pb-files"),
         ("files: bot edits a check script", BOT, lambda p: (add_entry(p), edit(p / "tools/playbooks.py", "FRESH_DAYS = 14", "FRESH_DAYS = 999")), "pb-files"),
         ("files: bot deletes an entry", BOT, lambda p: (p / "playbooks/entries/missed-call-text-back.md").unlink(), "pb-files"),
@@ -129,7 +140,7 @@ def main() -> int:
         ("front: number skips ahead", BOT, lambda p: add_entry(p, **{"number: 4": "number: 6"}), "pb-front-matter"),
         ("front: number reused", BOT, lambda p: add_entry(p, **{"number: 4": "number: 3"}), "pb-front-matter"),
         ("front: missing field", BOT, lambda p: add_entry(p, **{"service: creator-deal\n": ""}), "pb-front-matter"),
-        ("front: extra field", BOT, lambda p: add_entry(p, **{"service: creator-deal\n": "service: creator-deal\nauthor: Grok\n"}), "pb-front-matter"),
+        ("front: extra field", BOT, lambda p: add_entry(p, **{"service: creator-deal\n": "service: creator-deal\nauthor: Claude\n"}), "pb-front-matter"),
         ("sections: out of order", BOT, lambda p: add_entry(p, **{"## What the AI does": "## What you need X", "## What you need\n": "## What the AI does\n"}), "pb-sections"),
         ("sections: Limits missing", BOT, lambda p: add_entry(p, **{"## Limits\n\nInterest is not the same as buying, so treat early numbers with care.\n\n": ""}), "pb-sections"),
         ("sections: an H1 heading", BOT, lambda p: add_entry(p, **{"## The problem\n": "## The problem\n\n# Big heading\n"}), "pb-sections"),
@@ -161,11 +172,17 @@ def main() -> int:
 
     failures = 0
     with tempfile.TemporaryDirectory() as tmp:
+        real = copy_site(args.site, Path(tmp) / "real")
         base = copy_site(args.site, Path(tmp) / "base")
-        for i, (name, author, breaker, target) in enumerate(cases):
+        for e in playbooks.load_entries(base):
+            if (e.number() or 0) > SEEDS:
+                (base / playbooks.ENTRY_DIR / e.name).unlink()
+        with (base / playbooks.BACKLOG).open("a", encoding="utf-8") as fh:
+            fh.write(TEST_TOPIC + "\n")
+        for i, (name, who, breaker, target) in enumerate(cases):
             site = copy_site(base, Path(tmp) / f"case{i}")
             breaker(site)
-            results, report = run(site, base, author)
+            results, report = run(site, base, who)
             if target is None:
                 ok = report.passed
                 got = "PASS" if ok else "FAIL (" + ", ".join(r for r, v in results.items() if not v) + ")"
@@ -173,11 +190,11 @@ def main() -> int:
                 ok = results.get(target) is False
                 got = f"{target} FAIL" if ok else f"{target} did NOT fail"
             failures += not ok
-            print(f"{'ok  ' if ok else 'BAD '} {name:<40} {got}")
+            print(f"{'ok  ' if ok else 'BAD '} {name:<52} {got}")
             shutil.rmtree(site)
         # The live deploy path: no base, no author, real entries only.
-        results, report = run(base, None, None)
-        print(f"{'ok  ' if report.passed else 'BAD '} {'deploy path (no pull request)':<40} {'PASS' if report.passed else 'FAIL'}")
+        results, report = run(real, None, None)
+        print(f"{'ok  ' if report.passed else 'BAD '} {'deploy path (no pull request)':<52} {'PASS' if report.passed else 'FAIL'}")
         failures += not report.passed
 
     print(f"RESULT: {'PASS' if not failures else 'FAIL'} ({len(cases) + 1 - failures}/{len(cases) + 1} cases behaved)")

@@ -1,6 +1,6 @@
 # Playbooks backlog
 
-Grok Bot takes the top open topic for the audience that's due. Audiences take turns: business, creator, business, creator.
+Claude takes the top open topic for the audience that's due. Audiences take turns: business, creator, business, creator.
 Mark a topic done by changing `[ ]` to `[x]` and adding the entry's slug in brackets.
 Skipped topics stay open with a note saying why.
 
