@@ -39,13 +39,15 @@ jobs:
 
       # "trusted" is all of main, so it doubles as the copy to compare
       # against: which files changed, which playbook entries are new.
-      # The author's login goes in through an environment variable, never
-      # straight into the command line.
+      # The author's login and the branch name go in through environment
+      # variables, never straight into the command line.
       - name: Run the checks
         env:
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
         run: >-
           python3 trusted/tools/check_site.py
           --site proposed
           --base trusted
-          --author "$PR_AUTHOR"
+          --author="$PR_AUTHOR"
+          --branch="$PR_BRANCH"

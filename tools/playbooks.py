@@ -20,7 +20,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 SITE_URL = "https://dalesai.com"
-OWNER_LOGIN = "tydale480"  # pull requests from this account may change any file
+OWNER_LOGIN = "tydale480"  # pull requests from this account may change any file...
+ROUTINE_BRANCH_PREFIX = "claude/"  # ...except from these branches: the weekly writing routine uses the owner's account
 ENTRY_DIR = "playbooks/entries"
 BACKLOG = "playbooks/backlog.md"
 
@@ -788,7 +789,7 @@ def _allowed_by(csp: dict[str, list[str]], directive: str, url: str) -> bool:
 
 
 def check_playbooks(site: Path, base: Path | None = None, author: str | None = None,
-                    today: dt.date | None = None, check_links: bool = False,
+                    branch: str | None = None, today: dt.date | None = None, check_links: bool = False,
                     built: Path | None = None, fetch=None) -> list[tuple[bool, str, str]]:
     """Run the Playbooks rules. Returns (ok, rule, detail) for each rule.
 
@@ -796,6 +797,9 @@ def check_playbooks(site: Path, base: Path | None = None, author: str | None = N
             rules that are about a pull request are skipped.
     author: the pull request author's GitHub login. Anyone but the owner may
             only touch playbooks/entries/*.md and playbooks/backlog.md.
+    branch: the pull request's branch. The weekly writing routine opens pull
+            requests from the owner's account on claude/ branches, so those
+            get the same limits as everyone else.
     """
     today = today or dt.date.today()
     fetch = fetch or fetch_status
@@ -817,7 +821,8 @@ def check_playbooks(site: Path, base: Path | None = None, author: str | None = N
         added, modified, deleted = changed_files(base, site)
         new_names = {Path(p).name for p in added if ENTRY_PATH_RE.match(p)}
         touched_names = new_names | {Path(p).name for p in modified if ENTRY_PATH_RE.match(p)}
-        if author and author.lower() == OWNER_LOGIN:
+        routine = (branch or "").lower().startswith(ROUTINE_BRANCH_PREFIX)
+        if author and author.lower() == OWNER_LOGIN and not routine:
             results.append((True, "pb-files", f"owner's pull request, {len(added) + len(modified) + len(deleted)} files changed"))
         else:
             probs = [f"not allowed to change {p}" for p in added + modified
@@ -825,6 +830,8 @@ def check_playbooks(site: Path, base: Path | None = None, author: str | None = N
             probs += [f"not allowed to delete {p}" for p in deleted]
             if len(new_names) > 1:
                 probs.append(f"adds {len(new_names)} entries (one per pull request)")
+            if probs and routine:
+                probs.append(f"{ROUTINE_BRANCH_PREFIX} branches are for playbook entries only; use another branch name for site changes")
             add("pb-files", probs, f"only Playbooks files changed ({len(added) + len(modified)})")
 
     if not entries:
