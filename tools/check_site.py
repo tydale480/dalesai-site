@@ -5,8 +5,18 @@ Builds the site with tools/build.py (from the same folder as this script,
 never from the copy being checked) into a temporary folder, then tests the
 result. Each rule prints PASS or FAIL. Exit code 1 if any rule fails.
 
+Then runs the Playbooks rules (tools/playbooks.py) on playbooks/entries/.
+
 Usage:
-    python3 tools/check_site.py --site DIR
+    python3 tools/check_site.py --site DIR [--base DIR --author LOGIN] [--links]
+
+--base    a copy of main to compare against (the check workflow passes it for
+          every pull request). Turns on the pull request rules: which files
+          changed, new entry numbering, alternating audience, fresh dates, and
+          loading each new source link.
+--author  the pull request author's GitHub login. Anyone but the owner may only
+          change playbooks/entries/*.md and playbooks/backlog.md.
+--links   load every source link even without --base.
 
 Standard library only. Python 3.10 or newer.
 """
@@ -21,6 +31,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build as site_build  # noqa: E402  (the trusted copy next to this file)
+import playbooks  # noqa: E402  (the trusted copy next to this file)
 
 REQUIRED = [
     "index.html",
@@ -66,7 +77,8 @@ class Report:
         return all(ok for ok, _, _ in self.results)
 
 
-def check(site: Path, today: dt.date | None = None) -> Report:
+def check(site: Path, today: dt.date | None = None, base: Path | None = None,
+          author: str | None = None, links: bool = False) -> Report:
     today = today or dt.date.today()
     report = Report()
 
@@ -76,6 +88,11 @@ def check(site: Path, today: dt.date | None = None) -> Report:
             files = site_build.build(site, out)
         except site_build.BuildError as exc:
             report.add(False, "build", str(exc))
+            # Still run the Playbooks rules, so a bad entry gets a specific reason.
+            for ok, rule, detail in playbooks.check_playbooks(
+                    site, base=base, author=author, today=today,
+                    check_links=links or base is not None, built=None):
+                report.add(ok, rule, detail)
             return report
         report.add(True, "build", f"{len(files)} files")
 
@@ -120,17 +137,26 @@ def check(site: Path, today: dt.date | None = None) -> Report:
         big = sorted(p for p in published if (out / p).stat().st_size > MAX_FILE_BYTES)
         report.add(not big, "file-size", "all under 25 MiB" if not big else "too big: " + ", ".join(big))
 
+        for ok, rule, detail in playbooks.check_playbooks(
+                site, base=base, author=author, today=today,
+                check_links=links or base is not None, built=out):
+            report.add(ok, rule, detail)
+
     return report
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Check dalesai.com before it goes live.")
     parser.add_argument("--site", type=Path, required=True, help="folder holding the site files to check")
+    parser.add_argument("--base", type=Path, help="copy of main to compare a pull request against")
+    parser.add_argument("--author", help="GitHub login of the pull request's author")
+    parser.add_argument("--links", action="store_true", help="load every source link")
     args = parser.parse_args(argv)
-    if not args.site.is_dir():
-        print(f"FAIL  setup              {args.site} is not a folder")
-        return 1
-    report = check(args.site)
+    for label, folder in (("site", args.site), ("base", args.base)):
+        if folder is not None and not folder.is_dir():
+            print(f"FAIL  setup              --{label} {folder} is not a folder")
+            return 1
+    report = check(args.site, base=args.base, author=args.author or None, links=args.links)
     total = len(report.results)
     good = sum(ok for ok, _, _ in report.results)
     print(f"RESULT: {'PASS' if report.passed else 'FAIL'} ({good}/{total})")

@@ -21,7 +21,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Get the approved check scripts from main
         uses: actions/checkout@v7
@@ -37,5 +37,15 @@ jobs:
           path: proposed
           persist-credentials: false
 
+      # "trusted" is all of main, so it doubles as the copy to compare
+      # against: which files changed, which playbook entries are new.
+      # The author's login goes in through an environment variable, never
+      # straight into the command line.
       - name: Run the checks
-        run: python3 trusted/tools/check_site.py --site proposed
+        env:
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: >-
+          python3 trusted/tools/check_site.py
+          --site proposed
+          --base trusted
+          --author "$PR_AUTHOR"

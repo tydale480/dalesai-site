@@ -1,0 +1,23 @@
+# Playbooks backlog
+
+Grok Bot takes the top open topic for the audience that's due. Audiences take turns: business, creator, business, creator.
+Mark a topic done by changing `[ ]` to `[x]` and adding the entry's slug in brackets.
+Skipped topics stay open with a note saying why.
+
+## Business
+
+- [x] Text back every missed call (missed-call-text-back)
+- [x] Follow up with every new lead the same day (same-day-lead-follow-up)
+- [ ] Answer after-hours questions from your own FAQ
+- [ ] Keep client documents private with an AI assistant on your own hardware
+- [ ] Ask happy customers for reviews automatically
+- [ ] Book appointments by text (skipped for now: too close to "Text back every missed call". Only write it if it covers booking rules and calendars, not missed calls.)
+
+## Creator
+
+- [x] Turn your audience's questions into a product idea (audience-questions-to-product-idea)
+- [ ] From audience questions to a printable product (the planner path)
+- [ ] Write a product listing that answers buyers' questions
+- [ ] Test a product idea before you build it
+- [ ] How a 50/50 build partnership works
+- [ ] Use your audience's own words to plan a launch

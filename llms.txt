@@ -1,0 +1,17 @@
+# DalesAI
+
+> DalesAI is Ty Dale's studio in Arizona. He builds private AI systems for small businesses and finished digital products for creators, tested and run on his own hardware.
+
+There is no public price list. Every project starts with an email to hello@dalesai.com, and the reply is an honest read on whether the work is worth doing.
+
+## Services
+
+- [AI receptionists and lead follow up](https://dalesai.com/#services): missed call text back, appointment booking and fast lead response for service businesses.
+- [Private AI assistants](https://dalesai.com/#services): internal chat and document assistants on dedicated hardware, for businesses that don't want customer data sent to a third party cloud.
+- [Automation and integration](https://dalesai.com/#services): connecting AI to the tools a business already uses, such as CRMs, calendars, payment systems and email.
+- [Full product builds](https://dalesai.com/#services): auth, billing, dashboards and deployment for a new product.
+- [Creator partnerships](https://dalesai.com/#creators): turning what an audience keeps asking for into a finished product, with a 50/50 revenue split.
+
+## Contact
+
+- [Email](mailto:hello@dalesai.com): project inquiries from businesses and creators.
