@@ -5,7 +5,8 @@ Builds the site with tools/build.py (from the same folder as this script,
 never from the copy being checked) into a temporary folder, then tests the
 result. Each rule prints PASS or FAIL. Exit code 1 if any rule fails.
 
-Then runs the Playbooks rules (tools/playbooks.py) on playbooks/entries/.
+Then runs the Playbooks rules (tools/playbooks.py) on playbooks/entries/, and
+the Skills and AI news rules (tools/series.py) on skills/ and news/.
 
 Usage:
     python3 tools/check_site.py --site DIR [--base DIR --author LOGIN --branch NAME] [--links]
@@ -15,7 +16,8 @@ Usage:
           changed, new entry numbering, alternating audience, fresh dates, and
           loading each new source link.
 --author  the pull request author's GitHub login. Anyone but the owner may only
-          change playbooks/entries/*.md and playbooks/backlog.md.
+          change playbooks/entries/*.md and playbooks/backlog.md, or the skills
+          or news files when the branch is claude/skill-... or claude/news-...
 --branch  the pull request's branch. claude/ branches get the same limits as
           everyone else, even from the owner's account, because the weekly
           writing routine uses that account.
@@ -35,6 +37,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build as site_build  # noqa: E402  (the trusted copy next to this file)
 import playbooks  # noqa: E402  (the trusted copy next to this file)
+import series  # noqa: E402  (the trusted copy next to this file)
 
 REQUIRED = [
     "index.html",
@@ -96,6 +99,9 @@ def check(site: Path, today: dt.date | None = None, base: Path | None = None,
                     site, base=base, author=author, branch=branch, today=today,
                     check_links=links or base is not None, built=None):
                 report.add(ok, rule, detail)
+            for ok, rule, detail in series.check_series(
+                    site, base=base, today=today, check_links=links or base is not None, built=None):
+                report.add(ok, rule, detail)
             return report
         report.add(True, "build", f"{len(files)} files")
 
@@ -143,6 +149,9 @@ def check(site: Path, today: dt.date | None = None, base: Path | None = None,
         for ok, rule, detail in playbooks.check_playbooks(
                 site, base=base, author=author, branch=branch, today=today,
                 check_links=links or base is not None, built=out):
+            report.add(ok, rule, detail)
+        for ok, rule, detail in series.check_series(
+                site, base=base, today=today, check_links=links or base is not None, built=out):
             report.add(ok, rule, detail)
 
     return report
