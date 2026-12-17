@@ -444,6 +444,8 @@ html.js.loaded .fcard,html.js.loaded .fchip-w{opacity:calc(var(--op,1) * var(--f
 /* ---- footer ---- */
 footer{padding:28px 0}
 .foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-35)}
+.foot a{color:var(--ink-60);text-decoration:none}
+.foot a:hover{color:var(--bronze-2)}
 
 @media(max-width:920px){
   .proof{grid-template-columns:repeat(2,1fr)}
@@ -1011,6 +1013,7 @@ html.js .sl:not(.on) .sl-hub{opacity:0}
       <a href="#lab">The lab</a>
       <a href="#services">Services</a>
       <a href="#about">About</a>
+      <a href="/playbooks/">Playbooks</a>
       <span class="nav-time" id="navTime">Arizona</span>
       <a class="nav-btn" href="#contact">Contact</a>
       <button class="nav-burger" id="navBurger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><i></i><i></i></button>
@@ -1029,7 +1032,8 @@ html.js .sl:not(.on) .sl-hub{opacity:0}
     <a class="ml" style="--md:.24s" href="#about"><span class="n">06</span>About the builder</a>
     <a class="ml" style="--md:.28s" href="#work"><span class="n">07</span>Selected work</a>
     <a class="ml" style="--md:.32s" href="#demo"><span class="n">08</span>Demo</a>
-    <a class="ml" style="--md:.36s" href="#contact"><span class="n">09</span>Contact</a>
+    <a class="ml" style="--md:.36s" href="/playbooks/"><span class="n">09</span>Playbooks</a>
+    <a class="ml" style="--md:.4s" href="#contact"><span class="n">10</span>Contact</a>
     <div class="mnav-foot">
       <span id="mnavStatus" hidden><i class="mdot"></i>api.dalesai.com &middot; gateway healthy</span>
       <a href="mailto:hello@dalesai.com?subject=Project%20inquiry">hello@dalesai.com</a>
@@ -1549,6 +1553,7 @@ html.js .sl:not(.on) .sl-hub{opacity:0}
 <footer>
   <div class="wrap foot">
     <span>&copy; 2026 DalesAI &middot; Arizona</span>
+    <a href="/playbooks/">Playbooks</a>
     <span>Private infrastructure. Real systems.</span>
   </div>
 </footer>

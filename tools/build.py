@@ -3,7 +3,9 @@
 
 Only files on the allowlist below are copied to the output folder. Everything
 else in the repository (tools, workflows, notes, drafts) never reaches the
-live site, even by accident.
+live site, even by accident. Playbook entries (playbooks/entries/*.md) are not
+copied: tools/playbooks.py turns them into /playbooks/ pages and adds them to
+sitemap.xml and llms.txt.
 
 Usage:
     python3 tools/build.py [--site DIR] [--out DIR]
@@ -16,6 +18,9 @@ import argparse
 import shutil
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import playbooks  # noqa: E402  (the copy next to this file)
 
 # Top-level files published by exact name.
 TOP_LEVEL_NAMES = {
@@ -102,8 +107,12 @@ def build(site: Path, out: Path) -> list[Path]:
         dest = out / rel
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(site / rel, dest)
-    # Phase 2 adds the Playbooks pages, sitemap.xml and llms.txt here.
-    return files
+    # Playbooks pages, plus sitemap.xml and llms.txt with every playbook listed.
+    try:
+        made = playbooks.build_playbooks(site, out)
+    except playbooks.PlaybookError as exc:
+        raise BuildError(str(exc)) from exc
+    return sorted(set(files) | set(made))
 
 
 def main(argv: list[str] | None = None) -> int:
