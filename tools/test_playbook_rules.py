@@ -27,12 +27,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_site  # noqa: E402
 import playbooks  # noqa: E402
+import series  # noqa: E402
 
 TODAY = dt.date(2026, 12, 14)
 BOT = "playbooks-bot"  # any login that isn't the owner's
 ROUTINE = (playbooks.OWNER_LOGIN, "claude/playbook-test")  # the weekly routine: owner's account, claude/ branch
 OWNER_BRANCH = (playbooks.OWNER_LOGIN, "fix-the-footer")  # the owner on an ordinary branch
-SEEDS = 3  # cases build on the first three entries, so later entries don't change the results
+# Cases build on these first pieces, so later ones don't change the results.
+SEEDS, SEED_SKILLS, SEED_ISSUE = 3, 2, "2026-12-17"
 TEST_TOPIC = "- [ ] Throwaway topic for the rule tests"
 DEAD = "https://example.com/this-link-is-dead"
 
@@ -83,6 +85,19 @@ def fake_fetch(url: str) -> tuple[bool, str]:
 def copy_site(src: Path, dest: Path) -> Path:
     shutil.copytree(src, dest, ignore=shutil.ignore_patterns(*playbooks.IGNORE_PARTS))
     return dest
+
+
+def keep_seeds(site: Path) -> None:
+    """Remove later pieces from every section, because they may link to each other."""
+    for e in playbooks.load_entries(site):
+        if (e.number() or 0) > SEEDS:
+            (site / playbooks.ENTRY_DIR / e.name).unlink()
+    for e in series.load(site, series.SKILLS):
+        if (e.number() or 0) > SEED_SKILLS:
+            (site / series.SKILLS.folder / e.name).unlink()
+    for e in series.load(site, series.NEWS):
+        if e.stem != SEED_ISSUE:
+            (site / series.NEWS.folder / e.name).unlink()
 
 
 def run(site: Path, base: Path | None, who: str | tuple[str, str] | None) -> dict[str, bool]:
@@ -165,6 +180,10 @@ def main() -> int:
         ("links: outside site in text", BOT, lambda p: add_entry(p, **{"so treat early": "see [this shop](https://example.com/buy), so treat early"}), "pb-links"),
         ("links: look-alike domain", BOT, lambda p: add_entry(p, **{"https://dalesai.com/#creators": "https://dalesai.com.example.net/"}), "pb-links"),
         ("links: mailto elsewhere", BOT, lambda p: add_entry(p, **{"mailto:hello@dalesai.com": "mailto:someone@example.com"}), "pb-links"),
+        # links between our own pages
+        ("good: links to a playbook, a skill and a section", BOT, lambda p: add_entry(p, **{"so treat early": "see [this](/playbooks/missed-call-text-back/), [this](/skills/teach-ai-your-writing-voice/) and [this](https://dalesai.com/#services), so treat early"}), None),
+        ("site links: a playbook that doesn't exist", BOT, lambda p: add_entry(p, **{"so treat early": "see [this](/playbooks/not-a-real-playbook/), so treat early"}), "site-links"),
+        ("site links: a made-up section", BOT, lambda p: add_entry(p, **{"https://dalesai.com/#creators": "https://dalesai.com/#pricing"}), "site-links"),
         ("duplicates: same title idea", BOT, lambda p: add_entry(p, **{"title: Test a product idea before you build it": "title: Text back every single missed call"}), "pb-duplicates"),
         ("pages: CSP blocks the fonts", playbooks.OWNER_LOGIN, lambda p: edit(p / "_headers", "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com", "style-src 'self' 'unsafe-inline'"), "pb-pages"),
         ("build: broken entry stops build", playbooks.OWNER_LOGIN, lambda p: (p / entry).write_text("no front matter at all", encoding="utf-8"), "build"),
@@ -174,9 +193,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         real = copy_site(args.site, Path(tmp) / "real")
         base = copy_site(args.site, Path(tmp) / "base")
-        for e in playbooks.load_entries(base):
-            if (e.number() or 0) > SEEDS:
-                (base / playbooks.ENTRY_DIR / e.name).unlink()
+        keep_seeds(base)
         with (base / playbooks.BACKLOG).open("a", encoding="utf-8") as fh:
             fh.write(TEST_TOPIC + "\n")
         for i, (name, who, breaker, target) in enumerate(cases):

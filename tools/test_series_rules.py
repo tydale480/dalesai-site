@@ -21,14 +21,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import playbooks  # noqa: E402
 import series  # noqa: E402
 import test_playbook_rules as helpers  # noqa: E402
-from test_playbook_rules import DEAD, OWNER_BRANCH, copy_site, edit, run  # noqa: E402
+from test_playbook_rules import DEAD, OWNER_BRANCH, copy_site, edit, keep_seeds, run  # noqa: E402
 
 helpers.TODAY = dt.date(2026, 12, 24)  # a week after the first news issue
 SKILL_WRITER = (playbooks.OWNER_LOGIN, "claude/skill-test")
 NEWS_WRITER = (playbooks.OWNER_LOGIN, "claude/news-test")
 PLAYBOOK_WRITER = (playbooks.OWNER_LOGIN, "claude/playbook-test")
 OTHER_CLAUDE = (playbooks.OWNER_LOGIN, "claude/tidy-up")
-SEED_SKILLS, SEED_ISSUE = 2, "2026-12-17"  # cases build on these, so later entries don't change the results
 TOPIC = "- [ ] Throwaway topic for the rule tests"
 HOME = ("Replies within one business day", "Replies within a business day")
 
@@ -193,6 +192,20 @@ def main() -> int:
         ("news: two sources", NEWS_WRITER, issue({"- [Third source](https://three.example.org/story)\n": ""}), "nw-links"),
         ("news: dead source", NEWS_WRITER, issue({"https://three.example.org/story": DEAD}), "nw-links"),
         ("news: http source", NEWS_WRITER, issue({"https://three": "http://three"}), "nw-links"),
+        # links between our own pages
+        ("good: skill links to a skill, a playbook and itself", SKILL_WRITER, skill({"Check the list": "See [this](/skills/reply-to-a-bad-review/), [this](https://dalesai.com/playbooks/missed-call-text-back/) and [this](/skills/notes-to-a-to-do-list/). Check the list"}), None),
+        ("good: skill link without the last slash", SKILL_WRITER, skill({"Check the list": "See [this](/skills/reply-to-a-bad-review). Check the list"}), None),
+        ("good: news links to a skill", NEWS_WRITER, issue({"before you change tools.": "before you change tools. Start with [this](/skills/teach-ai-your-writing-voice/)."}), None),
+        ("good: an address _redirects sends elsewhere", OWNER_BRANCH, both(lambda p: (p / "_redirects").write_text("/old/* /skills/:splat 301\n", encoding="utf-8"), lambda p: edit(p / "404.html", 'href="/"', 'href="/old/page"')), None),
+        ("site links: a skill that doesn't exist", SKILL_WRITER, skill({"Check the list": "See [this](/skills/not-a-real-skill/). Check the list"}), "site-links"),
+        ("site links: same, as a full address", SKILL_WRITER, skill({"Check the list": "See [this](https://www.dalesai.com/skills/not-a-real-skill/). Check the list"}), "site-links"),
+        ("site links: right skill, wrong capitals", SKILL_WRITER, skill({"Check the list": "See [this](/skills/Reply-To-A-Bad-Review/). Check the list"}), "site-links"),
+        ("site links: the backlog, which isn't published", SKILL_WRITER, skill({"Check the list": "See [this](/skills/backlog.md). Check the list"}), "site-links"),
+        ("site links: news links to a missing issue", NEWS_WRITER, issue({"before you change tools.": "before you change tools. See [last week](/news/2026-12-10/)."}), "site-links"),
+        ("site links: dead link on the home page", OWNER_BRANCH, lambda p: edit(p / "index.html", 'href="/skills/"', 'href="/skill/"'), "site-links"),
+        ("site links: missing picture on the home page", OWNER_BRANCH, lambda p: (p / "img/boone-shelf.webp").unlink(), "site-links"),
+        ("site links: dead address in sitemap.xml", OWNER_BRANCH, lambda p: edit(p / "sitemap.xml", "<loc>https://dalesai.com/</loc>", "<loc>https://dalesai.com/gone/</loc>"), "site-links"),
+        ("site links: a linked skill is deleted", OWNER_BRANCH, both(skill({"Check the list": "See [this](/skills/reply-to-a-bad-review/). Check the list"}), lambda p: (p / "skills/entries/reply-to-a-bad-review.md").unlink()), "site-links"),
         # pages
         ("pages: CSP blocks the fonts", OWNER_BRANCH, lambda p: edit(p / "_headers", "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com", "style-src 'self' 'unsafe-inline'"), "sk-pages"),
         ("build: a broken skill stops the build", OWNER_BRANCH, lambda p: (p / "skills/entries/broken.md").write_text("no front matter", encoding="utf-8"), "build"),
@@ -202,12 +215,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         real = copy_site(args.site, Path(tmp) / "real")
         base = copy_site(args.site, Path(tmp) / "base")
-        for e in series.load(base, series.SKILLS):
-            if (e.number() or 0) > SEED_SKILLS:
-                (base / series.SKILLS.folder / e.name).unlink()
-        for e in series.load(base, series.NEWS):
-            if e.stem != SEED_ISSUE:
-                (base / series.NEWS.folder / e.name).unlink()
+        keep_seeds(base)
         with (base / "skills/backlog.md").open("a", encoding="utf-8") as fh:
             fh.write(TOPIC + "\n")
         for i, (name, who, breaker, target) in enumerate(cases):

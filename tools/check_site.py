@@ -5,6 +5,9 @@ Builds the site with tools/build.py (from the same folder as this script,
 never from the copy being checked) into a temporary folder, then tests the
 result. Each rule prints PASS or FAIL. Exit code 1 if any rule fails.
 
+One of them (tools/site_links.py) fails if any page links to a dalesai.com
+page, file or section that doesn't exist.
+
 Then runs the Playbooks rules (tools/playbooks.py) on playbooks/entries/, and
 the Skills and AI news rules (tools/series.py) on skills/ and news/.
 
@@ -38,6 +41,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build as site_build  # noqa: E402  (the trusted copy next to this file)
 import playbooks  # noqa: E402  (the trusted copy next to this file)
 import series  # noqa: E402  (the trusted copy next to this file)
+import site_links  # noqa: E402  (the trusted copy next to this file)
 
 REQUIRED = [
     "index.html",
@@ -145,6 +149,10 @@ def check(site: Path, today: dt.date | None = None, base: Path | None = None,
 
         big = sorted(p for p in published if (out / p).stat().st_size > MAX_FILE_BYTES)
         report.add(not big, "file-size", "all under 25 MiB" if not big else "too big: " + ", ".join(big))
+
+        dead, checked = site_links.dead_links(out)
+        report.add(not dead, "site-links",
+                   f"all {checked} dalesai.com addresses linked to exist" if not dead else "; ".join(dead))
 
         for ok, rule, detail in playbooks.check_playbooks(
                 site, base=base, author=author, branch=branch, today=today,
