@@ -1083,7 +1083,7 @@ html.js .sl:not(.on) .sl-hub{opacity:0}
           <span class="c">$</span> curl -s $API/health/readiness<br>
           <span id="fcHealth"><span class="dim">waiting for response</span></span><br>
           <span class="c">$</span> python run_eval.py<br>
-          <span class="v">48/48 passed</span> <span class="dim">&middot; 17.4 min</span><br>
+          <span class="v">48/48 passed</span> <span class="dim">&middot; 7 min</span><br>
           <span class="c">$</span> <span class="tcur"></span>
         </div>
       </div>
@@ -1093,9 +1093,9 @@ html.js .sl:not(.on) .sl-hub{opacity:0}
       <div class="fc-inner">
         <div class="fc-bar"><span>M5 Max &middot; measured</span></div>
         <div class="fc-sys">
-          <div class="fs-row"><span>MEM</span><span class="fs-bar"><i style="--w:72%"></i></span><b>92/128G</b></div>
+          <div class="fs-row"><span>MODEL</span><span class="fs-bar"><i style="--w:27%"></i></span><b>35/128G</b></div>
           <div class="fs-row"><span>EVAL</span><span class="fs-bar"><i style="--w:100%;animation:none"></i></span><b>48/48</b></div>
-          <div class="fs-row"><span>TOK/S</span><span class="eq"><i style="--d:820ms;height:34%"></i><i style="--d:940ms;--dl:120ms;height:58%"></i><i style="--d:760ms;--dl:220ms;height:42%"></i><i style="--d:1s;--dl:60ms;height:70%"></i><i style="--d:880ms;--dl:300ms;height:36%"></i><i style="--d:920ms;--dl:180ms;height:62%"></i><i style="--d:800ms;--dl:340ms;height:48%"></i><i style="--d:960ms;--dl:80ms;height:30%"></i></span><b>85</b></div>
+          <div class="fs-row"><span>TOK/S</span><span class="eq"><i style="--d:820ms;height:34%"></i><i style="--d:940ms;--dl:120ms;height:58%"></i><i style="--d:760ms;--dl:220ms;height:42%"></i><i style="--d:1s;--dl:60ms;height:70%"></i><i style="--d:880ms;--dl:300ms;height:36%"></i><i style="--d:920ms;--dl:180ms;height:62%"></i><i style="--d:800ms;--dl:340ms;height:48%"></i><i style="--d:960ms;--dl:80ms;height:30%"></i></span><b>153</b></div>
         </div>
       </div>
     </div>
@@ -1104,8 +1104,8 @@ html.js .sl:not(.on) .sl-hub{opacity:0}
       <div class="fc-inner">
         <div class="fc-bar"><span>Local models &middot; on device</span></div>
         <div class="fc-models">
-          <div class="fm-row"><b>Qwen 3.8 Flash Next</b><span class="fm-tag">107 GB</span><span class="fm-dot"></span></div>
-          <div class="fm-row"><b>Qwen 3.8 27B</b><span class="fm-tag">night jobs</span><span class="fm-dot idle"></span></div>
+          <div class="fm-row"><b>Qwen4 35B</b><span class="fm-tag">main brain</span><span class="fm-dot"></span></div>
+          <div class="fm-row"><b>Muse Glimmer 1.5</b><span class="fm-tag">backup</span><span class="fm-dot idle"></span></div>
           <div class="fm-row"><b>Qwen 3.5 9B</b><span class="fm-tag">light</span><span class="fm-dot idle"></span></div>
           <div class="fm-row"><b>ModernBERT embed</b><span class="fm-tag">search</span><span class="fm-dot"></span></div>
         </div>
@@ -1151,7 +1151,7 @@ html.js .sl:not(.on) .sl-hub{opacity:0}
   <div><strong>50 / 50</strong><span>revenue split for creators</span></div>
 </div>
 
-<div class="marq" aria-hidden="true"><div class="marq-track"><span>local models on my own silicon <b>&#10022;</b> qwen 3.8 flash next <b>&#10022;</b> qwen 3.8 27b <b>&#10022;</b> qwen 3.5 9b <b>&#10022;</b> mtplx <b>&#10022;</b> tensorfold <b>&#10022;</b> 48 task eval harness <b>&#10022;</b> 128gb unified memory <b>&#10022;</b> digital products for creators <b>&#10022;</b> </span><span>local models on my own silicon <b>&#10022;</b> qwen 3.8 flash next <b>&#10022;</b> qwen 3.8 27b <b>&#10022;</b> qwen 3.5 9b <b>&#10022;</b> mtplx <b>&#10022;</b> tensorfold <b>&#10022;</b> 48 task eval harness <b>&#10022;</b> 128gb unified memory <b>&#10022;</b> digital products for creators <b>&#10022;</b> </span></div></div>
+<div class="marq" aria-hidden="true"><div class="marq-track"><span>local models on my own silicon <b>&#10022;</b> qwen4 35b <b>&#10022;</b> muse glimmer 1.5 <b>&#10022;</b> qwen 3.8 flash next <b>&#10022;</b> omlx <b>&#10022;</b> mtplx <b>&#10022;</b> 48 task eval harness <b>&#10022;</b> 128gb unified memory <b>&#10022;</b> digital products for creators <b>&#10022;</b> </span><span>local models on my own silicon <b>&#10022;</b> qwen4 35b <b>&#10022;</b> muse glimmer 1.5 <b>&#10022;</b> qwen 3.8 flash next <b>&#10022;</b> omlx <b>&#10022;</b> mtplx <b>&#10022;</b> 48 task eval harness <b>&#10022;</b> 128gb unified memory <b>&#10022;</b> digital products for creators <b>&#10022;</b> </span></div></div>
 
 <main>
 <section class="section cre" id="creators">
@@ -1253,8 +1253,8 @@ html.js .sl:not(.on) .sl-hub{opacity:0}
           <div class="dnode wide" style="--i:0;top:16px" data-n="client"><b>A request comes in</b><span class="dchip">JARVIS &middot; NIGHT JOBS &middot; CREATOR SYSTEM</span></div>
           <div class="dnode" style="--i:1;top:126px" data-n="tunnel"><b>OpenAI style API</b><span class="dchip">LOCALHOST &middot; PORT 8001</span></div>
           <div class="dnode hub" style="--i:2;top:236px" data-n="gate"><b>Model switcher</b><span class="dchip">LOADS ON DEMAND &middot; IDLE UNLOAD</span></div>
-          <div class="dnode sm" style="--i:3;top:366px;left:17%" data-n="m1"><b>Qwen 3.8 27B</b><span class="dchip">TENSORFOLD</span></div>
-          <div class="dnode sm" style="--i:4;top:366px;left:50%" data-n="m2"><b>Qwen 3.8 Flash Next</b><span class="dchip">MTPLX &middot; 107 GB</span></div>
+          <div class="dnode sm" style="--i:3;top:366px;left:17%" data-n="m1"><b>Muse Glimmer 1.5</b><span class="dchip">OMLX &middot; BACKUP</span></div>
+          <div class="dnode sm" style="--i:4;top:366px;left:50%" data-n="m2"><b>Qwen4 35B</b><span class="dchip">OMLX &middot; 35 GB</span></div>
           <div class="dnode sm" style="--i:5;top:366px;left:83%" data-n="m3"><b>Qwen 3.5 9B</b><span class="dchip">MTPLX &middot; LIGHT</span></div>
           <div class="dnode wide" style="--i:6;top:486px" data-n="si"><b>Apple M5 Max &middot; 128 GB unified memory</b><span class="dchip">ONE BIG MODEL IN MEMORY AT A TIME</span></div>
         </div></div>
@@ -1264,7 +1264,7 @@ html.js .sl:not(.on) .sl-hub{opacity:0}
       <dl class="manifest">
         <div class="mrow">
           <dt>Models</dt>
-          <dd><h3>Three open models and an embedder</h3><p>Qwen 3.8 Flash Next, 107 GB on disk, is the main brain. A Qwen 3.8 27B runs every nightly job, a small Qwen 3.5 9B takes quick questions, and an embedding model powers search.</p></dd>
+          <dd><h3>Four open models and an embedder</h3><p>Qwen4 35B, 35 GB on disk, is the main brain and runs every nightly job. Muse Glimmer 1.5 is the backup for hard problems. Qwen 3.8 Flash Next, at 107 GB, is there for deep thinking, a small Qwen 3.5 9B takes quick questions, and an embedding model powers search.</p></dd>
         </div>
         <div class="mrow">
           <dt>Switching</dt>
@@ -1272,7 +1272,7 @@ html.js .sl:not(.on) .sl-hub{opacity:0}
         </div>
         <div class="mrow">
           <dt>Engines</dt>
-          <dd><h3>Chosen by measurement</h3><p>MTPLX runs Flash Next and TensorFold runs the 27B. Each one won a timed test against other engines before it got the job.</p></dd>
+          <dd><h3>Chosen by measurement</h3><p>oMLX runs Qwen4 and Glimmer. MTPLX runs Flash Next, which wrote code twice as fast there as on oMLX. Qwen4 passed all 48 of my agent tasks before it got the job.</p></dd>
         </div>
         <div class="mrow">
           <dt>Testing</dt>
@@ -1280,7 +1280,7 @@ html.js .sl:not(.on) .sl-hub{opacity:0}
         </div>
         <div class="mrow">
           <dt>Public API</dt>
-          <dd><h3>Built in 2026, parked now</h3><p>I also built an OpenAI compatible gateway with login, usage dashboards, and Stripe billing. Its health check still answers, and this page reads it live, but the models behind it were retired with my old engine, so it is not taking requests.</p></dd>
+          <dd><h3>Built in 2026, parked now</h3><p>I also built an OpenAI compatible gateway with login, usage dashboards, and Stripe billing. The models behind it were retired with my old engine, so it is offline and not taking requests.</p></dd>
         </div>
       </dl>
     </div>
@@ -1296,10 +1296,11 @@ html.js .sl:not(.on) .sl-hub{opacity:0}
 
     <div class="lab-top">
       <div class="panel">
-        <div class="panel-head"><h3>Running today</h3><span class="pill mono">Checked Nov 16, 2026</span></div>
+        <div class="panel-head"><h3>Running today</h3><span class="pill mono">Checked Dec 21, 2026</span></div>
         <ul class="lineup">
-          <li><div><b>Qwen 3.8 Flash Next</b><span>Main brain for my agent. About 177 billion parameters, with about 6 billion used per word.</span></div><i class="mono">MTPLX &middot; 107 GB</i></li>
-          <li><div><b>Qwen 3.8 27B, 4 bit</b><span>Every nightly job: study, review, voice notes, the weekly test run.</span></div><i class="mono">TensorFold &middot; 16 GB</i></li>
+          <li><div><b>Qwen4 35B</b><span>Main brain for my agent since Dec 5, and every nightly job: study, review, voice notes, the weekly test run.</span></div><i class="mono">oMLX &middot; 35 GB</i></li>
+          <li><div><b>Muse Glimmer 1.5 30B</b><span>Backup brain for hard, one time problems. Slower, and more careful.</span></div><i class="mono">oMLX &middot; 21 GB</i></li>
+          <li><div><b>Qwen 3.8 Flash Next</b><span>The main brain until Dec 5. Now loaded only for deep thinking.</span></div><i class="mono">MTPLX &middot; 107 GB</i></li>
           <li><div><b>Qwen 3.5 9B</b><span>Quick, light questions.</span></div><i class="mono">MTPLX &middot; 8 GB</i></li>
           <li><div><b>ModernBERT embed</b><span>Search by meaning across my agent's skills.</span></div><i class="mono">oMLX &middot; 288 MB</i></li>
         </ul>
@@ -1481,13 +1482,13 @@ html.js .sl:not(.on) .sl-hub{opacity:0}
         <div class="visual v-llm">
           <div class="rack">
             <div class="rack-head mono"><span>M5 Max</span><span>128 GB unified memory</span></div>
-            <div class="rack-row"><span class="ok"></span><b>Qwen 3.8 Flash Next</b><span class="mono">107 GB &middot; Jarvis brain</span></div>
-            <div class="rack-row"><span class="ok"></span><b>Qwen 3.8 27B</b><span class="mono">night jobs</span></div>
+            <div class="rack-row"><span class="ok"></span><b>Qwen4 35B</b><span class="mono">35 GB &middot; Jarvis brain</span></div>
+            <div class="rack-row"><span class="ok"></span><b>Muse Glimmer 1.5</b><span class="mono">backup brain</span></div>
             <div class="rack-row"><span class="ok"></span><b>ModernBERT embed</b><span class="mono">search</span></div>
             <div class="rack-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           </div>
         </div>
-        <div class="proj-body"><span class="proj-n mono">03</span><h3>Local Model Server</h3><p>Large open models served from one Mac: a 107 GB model with multi token prediction, a lighter 27B for night jobs, and embeddings for search. It powers Jarvis and my creator product system.</p><ul class="svc-tags mono"><li>MTPLX</li><li>TensorFold</li><li>oMLX</li><li>Apple Silicon</li></ul></div>
+        <div class="proj-body"><span class="proj-n mono">03</span><h3>Local Model Server</h3><p>Large open models served from one Mac: Qwen4 for everyday work and night jobs, a 107 GB model on demand, and embeddings for search. It powers Jarvis and my creator product system.</p><ul class="svc-tags mono"><li>oMLX</li><li>MTPLX</li><li>Apple Silicon</li></ul></div>
       </article>
       <article class="proj">
         <div class="visual v-book">
