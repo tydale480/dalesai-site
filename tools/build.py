@@ -6,7 +6,7 @@ else in the repository (tools, workflows, notes, drafts) never reaches the
 live site, even by accident. Playbook entries (playbooks/entries/*.md) are not
 copied: tools/playbooks.py turns them into /playbooks/ pages and adds them to
 sitemap.xml and llms.txt. tools/series.py does the same for skills/entries/*.md
-and news/issues/*.md.
+and news/ (issues/*.md and mac-tests/*.md).
 
 Usage:
     python3 tools/build.py [--site DIR] [--out DIR]

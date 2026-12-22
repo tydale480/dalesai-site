@@ -106,6 +106,40 @@ A platform updated its labels for AI images.[^3]
 - [Third source](https://three.example.org/story)
 """
 
+MAC_TEST = """---
+title: Two sample models on one sample Mac
+slug: two-sample-models
+summary: A made-up test for the rule checks. One sample model is faster, the other makes fewer mistakes, and neither one is real.
+published: 2026-12-19
+tested_on: a sample Mac
+---
+
+## The short version
+
+{filler}
+
+## The results
+
+| Test | First | Second |
+|---|---|---|
+| Sample puzzles (40) | 38 | **40** |
+| Sample wait | **4 seconds** | 21 seconds |
+
+The first one was five times faster and got 38 out of 40 right.
+
+## What it means for your Mac
+
+- Check your memory first.
+
+## How I tested
+
+A script graded every answer.
+
+## Sources
+
+- [First source](https://one.example.org/model)
+"""
+
 
 def main() -> int:
     parser = argparse.ArgumentParser()
@@ -125,6 +159,10 @@ def main() -> int:
 
     def issue(swap: dict[str, str] | None = None, name: str = "2026-12-24"):
         return put(f"news/issues/{name}.md", ISSUE, swap or {})
+
+    def mac_test(swap: dict[str, str] | None = None, name: str = "two-sample-models"):
+        write = put(f"news/mac-tests/{name}.md", MAC_TEST, swap or {})
+        return lambda p: ((p / "news/mac-tests").mkdir(exist_ok=True), write(p))
 
     def both(*steps):
         return lambda p: [s(p) for s in steps]
@@ -192,6 +230,22 @@ def main() -> int:
         ("news: two sources", NEWS_WRITER, issue({"- [Third source](https://three.example.org/story)\n": ""}), "nw-links"),
         ("news: dead source", NEWS_WRITER, issue({"https://three.example.org/story": DEAD}), "nw-links"),
         ("news: http source", NEWS_WRITER, issue({"https://three": "http://three"}), "nw-links"),
+        # Mac tests: listed with the news, two days after an issue here, with their own rules
+        ("good: owner adds a Mac test", OWNER_BRANCH, mac_test(), None),
+        ("good: a Mac test doesn't hold up the weekly issue", OWNER_BRANCH, both(mac_test({"published: 2026-12-19": "published: 2026-12-23"}), issue()), None),
+        ("good: the home page links to a Mac test", OWNER_BRANCH, both(mac_test(), lambda p: edit(p / "index.html", 'href="/skills/"', 'href="/news/two-sample-models/"')), None),
+        ("files: news writer adds a Mac test", NEWS_WRITER, mac_test(), "pb-files"),
+        ("mac test: address is a date", OWNER_BRANCH, mac_test({"slug: two-sample-models": "slug: 2026-12-19"}, "2026-12-19"), "mt-entries"),
+        ("mac test: doesn't say which Mac", OWNER_BRANCH, mac_test({"tested_on: a sample Mac\n": ""}), "mt-entries"),
+        ("mac test: a month old", OWNER_BRANCH, mac_test({"published: 2026-12-19": "published: 2026-11-19"}), "mt-entries"),
+        ("mac test: section missing", OWNER_BRANCH, mac_test({"## How I tested": "## Method"}), "mt-format"),
+        ("mac test: no results table", OWNER_BRANCH, mac_test({"| Test | First | Second |\n|---|---|---|\n| Sample puzzles (40) | 38 | **40** |\n| Sample wait | **4 seconds** | 21 seconds |\n": ""}), "mt-format"),
+        ("mac test: a table row is missing a cell", OWNER_BRANCH, mac_test({"| 38 | **40** |": "| 38 |"}), "mt-format"),
+        ("mac test: table has no |---| row", OWNER_BRANCH, mac_test({"|---|---|---|\n": ""}), "mt-format"),
+        ("mac test: a price with no source", OWNER_BRANCH, mac_test({"Check your memory first.": "The Mac costs $3,000."}), "mt-truth"),
+        ("mac test: footnote to nowhere", OWNER_BRANCH, mac_test({"Check your memory first.": "Check your memory first.[^4]"}), "mt-truth"),
+        ("mac test: HTML in the table", OWNER_BRANCH, mac_test({"Sample puzzles (40)": "<b>Sample puzzles</b>"}), "mt-truth"),
+        ("mac test: dead source", OWNER_BRANCH, mac_test({"https://one.example.org/model": DEAD}), "mt-links"),
         # links between our own pages
         ("good: skill links to a skill, a playbook and itself", SKILL_WRITER, skill({"Check the list": "See [this](/skills/reply-to-a-bad-review/), [this](https://dalesai.com/playbooks/missed-call-text-back/) and [this](/skills/notes-to-a-to-do-list/). Check the list"}), None),
         ("good: skill link without the last slash", SKILL_WRITER, skill({"Check the list": "See [this](/skills/reply-to-a-bad-review). Check the list"}), None),

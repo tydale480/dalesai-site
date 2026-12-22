@@ -842,9 +842,10 @@ def style_problems(e: Entry) -> list[str]:
     return probs
 
 
-def truth_problems(e: Entry, prices_need_source: bool = False) -> list[str]:
+def truth_problems(e: Entry, prices_need_source: bool = False, own_numbers: bool = False) -> list[str]:
     """Prices, claims and numbers. With prices_need_source (news), a price is
-    allowed when its sentence has a footnote; otherwise any price fails."""
+    allowed when its sentence has a footnote; otherwise any price fails.
+    With own_numbers (Mac tests), statistics are our own results and need no footnote."""
     probs = []
     nsrc = len(e.sources())
     text_lines = e.prose_lines() + [e.meta.get("title", ""), e.meta.get("summary", "")]
@@ -859,7 +860,7 @@ def truth_problems(e: Entry, prices_need_source: bool = False) -> list[str]:
     for phrase in BANNED_PHRASES:
         if phrase in low:
             probs.append(f"{e.name}: uses '{phrase}'")
-    patterns = STAT_PATTERNS + (PRICE_PATTERNS if prices_need_source else [])
+    patterns = ([] if own_numbers else STAT_PATTERNS) + (PRICE_PATTERNS if prices_need_source else [])
     for sent in _sentences(e.prose_lines()):
         clean = BARE_URL_RE.sub(" ", LINK_RE.sub(r"\1", sent))
         if any(p.search(FOOTNOTE_RE.sub("", clean)) for p in patterns) and not FOOTNOTE_RE.search(sent):
