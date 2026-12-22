@@ -912,7 +912,7 @@ html.js .barchart.on .bar em i{transform:scaleX(1)}
 .entry > p:not(.entry-x){flex:1}
 .entry .entry-x{margin-top:14px;padding-top:12px;border-top:1px solid var(--line-soft);color:var(--ink)}
 .entry.wide{grid-column:1/-1}
-/* fig. 04: the daily SEO agent loop (11/26) */
+/* fig. 05: the daily SEO agent loop (11/26) */
 .sl{position:relative;margin:0;border:1px solid var(--line-soft);border-radius:22px;overflow:hidden;background:radial-gradient(ellipse 58% 52% at 50% 50%,rgba(181,131,90,.11),transparent 72%),linear-gradient(170deg,rgba(26,20,15,.7),rgba(10,9,8,.94))}
 .sl-stage{position:relative;height:640px;perspective:1300px;perspective-origin:50% 50%}
 .sl-world{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--trx,15deg)) rotateY(var(--try,0deg))}
@@ -1111,7 +1111,73 @@ html.js .sl:not(.on) .sl-hub{opacity:0}
   .cap-top .obj3{top:-20px;height:226px}
 }
 @media(max-width:380px){.m3l b{font-size:.56rem}.m3l i{font-size:.54rem}}
-@media (prefers-reduced-motion: reduce){.vault-wrap,.mac3,.bars3,.book3,.obj3,.why3 canvas,.env3 canvas,.phone3,.phone-float,.core-wrap,.dio-vp,.bars2,.sheet{transition:none}}
+/* the three-model test: lights and labels sit on the front of each blade */
+.lab-bench{margin-top:56px}
+.lab-bench + .lab-top{margin-top:18px}
+.bench-lead{font-size:.95rem;color:var(--ink-60);max-width:720px;margin-bottom:26px}
+.bench-lead b{color:var(--ink);font-weight:600}
+.tb{position:relative;list-style:none}
+.tb3{position:absolute;inset:-14px -20px -30px;pointer-events:none;opacity:0;transition:opacity .7s ease}
+.tb3 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.g3-bench .tb3{opacity:1}
+.tb-r{position:relative}
+.tb-r + .tb-r{margin-top:30px}
+.tb-h{display:grid;grid-template-columns:auto 1fr auto auto;align-items:baseline;gap:0 14px;padding:0 4px 12px}
+.tb-h h4{font-family:'Bricolage Grotesque',sans-serif;font-size:1.16rem;font-weight:650;line-height:1.2;letter-spacing:-.01em}
+.tb-h p{font-size:.86rem;color:var(--ink-60);white-space:nowrap}
+.tb-h .tb-n{order:3}
+.tb-h .tb-t{order:4;position:relative;min-width:74px;text-align:right}
+.tb-t b{font-family:'Bricolage Grotesque',sans-serif;font-size:1.5rem;font-weight:650;line-height:1;color:var(--bronze-2);font-variant-numeric:tabular-nums}
+.tb-live{display:none}
+.tb-lane{height:38px;display:flex;align-items:center;padding:0 18px}
+.tb-lane i{flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,#B5835A,#F3D3AC) no-repeat 0 0/calc(var(--p)*100%) 100%,rgba(242,236,228,.08);transition:opacity .5s}
+.tb-gs{--u:65;list-style:none;display:flex;gap:0 calc(100%/65);padding:15px 18px 12px;border-radius:10px;background:linear-gradient(180deg,#211B16,#14110E);box-shadow:inset 0 0 0 1px rgba(226,181,138,.14);transition:background-color .5s}
+.tb-g{flex:none;width:calc(100%/65*var(--c));white-space:nowrap}
+.tb-d{position:relative;aspect-ratio:var(--c)/4;background:radial-gradient(circle,#FFD9A6 0 16%,#F0A35C 26%,#C46F31 36%,transparent 40%) 0 0/calc(100%/var(--c)) 25%;transition:opacity .5s}
+.tb-d i{position:absolute;left:calc(100%/var(--c)*var(--x));top:calc(25%*var(--y));width:calc(100%/var(--c));height:25%;background:radial-gradient(circle,#0B0908 0 34%,#8A3A1E 37% 43%,#1A1512 46%)}
+.tb-g b{display:block;margin-top:8px;font-family:'Bricolage Grotesque',sans-serif;font-size:1.02rem;font-weight:650;line-height:1.1;color:var(--ink)}
+.tb-g small{font-size:.72em;font-weight:500;color:var(--ink-60)}
+.tb-g u{text-decoration:none}
+.tb-g span{display:block;font-family:'JetBrains Mono',monospace;font-size:.56rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-60);margin-top:3px}
+.g3-bench .tb-d,.g3-bench .tb-lane i{opacity:0}
+.g3-bench .tb-gs{background:none;box-shadow:none}
+.bench-say{display:grid}
+.bench-say > span{grid-area:1/1}
+.bench-say .say-3d{visibility:hidden}
+@media (prefers-reduced-motion: no-preference){
+  .g3-bench .bench-say .say-flat{visibility:hidden}
+  .g3-bench .bench-say .say-3d{visibility:visible}
+  .g3-bench .tb-f{position:absolute;opacity:0}
+  .g3-bench .tb-live{display:inline}
+}
+.bench .diagram-cap{padding:14px 0 0;margin-top:34px;line-height:1.7}
+.tb-q{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 30px;margin:26px 0 0}
+.tb-q dt{font-size:.96rem;font-weight:600;color:var(--ink)}
+.tb-q dd{font-size:.86rem;color:var(--ink-60);margin-top:3px}
+.bench .note{border-top:1px solid var(--line-soft);padding-top:16px;margin-top:26px;max-width:none}
+.bench .note + .note{border-top:none;padding-top:0;margin-top:10px}
+.bench .note b{color:var(--ink);font-weight:600}
+.bench .note a{color:var(--bronze-2);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:920px){.tb-q{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+  .tb3{inset:-10px -16px -26px}
+  .tb-r + .tb-r{margin-top:26px}
+  .tb-h{grid-template-columns:1fr auto;padding:0 2px 10px}
+  .tb-h h4{font-size:1.08rem}
+  .tb-h p{font-size:.78rem}
+  .tb-h .tb-t{order:1}
+  .tb-h h4 + p{order:2}
+  .tb-t b{font-size:1.24rem}
+  .tb-lane{height:30px;padding:0 12px}
+  .tb-gs{flex-wrap:wrap;gap:12px calc(100%/33.05);padding:12px 12px 10px}
+  .tb-g{width:calc(100%/33.05*var(--c))}
+  .tb-g b{font-size:.92rem;margin-top:6px}
+  .tb-g span{font-size:.52rem;letter-spacing:0}
+  .tb-g u{display:none}
+}
+@media(max-width:380px){.tb-h h4{font-size:1rem;white-space:nowrap}.tb-h p{font-size:.74rem}}
+@media(max-width:560px){.tb-q{grid-template-columns:1fr;gap:14px}}
+@media (prefers-reduced-motion: reduce){.vault-wrap,.mac3,.bars3,.tb3,.tb-d,.tb-lane i,.tb-gs,.book3,.obj3,.why3 canvas,.env3 canvas,.phone3,.phone-float,.core-wrap,.dio-vp,.bars2,.sheet{transition:none}}
 </style>
 </head>
 <body>
@@ -1433,6 +1499,42 @@ html.js .sl:not(.on) .sl-hub{opacity:0}
     <h2>Three months of testing, <em class="metal">written down.</em></h2>
     <p class="lead">I don't pick models by hype. Every model and engine on this Mac had to win a measured test first. Here is what I ran from mid September to late December 2026, what I decided, and why.</p>
 
+    <div class="lab-bench">
+      <div class="panel bench">
+        <div class="panel-head"><h3>Three models, the same tests</h3><span class="pill mono">Run on this Mac, Dec 20 to 22</span></div>
+        <p class="bench-lead">Anyone can quote a score from the internet, so I ran my own. <b>Each light is one answer</b>, checked by a script against a known result. A dark light is a miss.</p>
+        <ul class="tb" id="bench3">
+          <li class="tb3" aria-hidden="true"><canvas></canvas></li>
+          <li class="tb-r" data-s="4.03" style="--p:1.000">
+            <div class="tb-h"><h4>Qwen4 35B</h4><p>Main brain &middot; 35 GB</p><p class="tb-t"><b class="tb-f">4 s</b><b class="tb-live" aria-hidden="true">4 s</b></p><p class="tb-n">229 of 240 right</p></div>
+            <div class="tb-lane" aria-hidden="true"><i></i></div>
+            <ul class="tb-gs"><li class="tb-g" style="--c:20"><div class="tb-d" aria-hidden="true"><i style="--x:1;--y:1"></i><i style="--x:2;--y:2"></i><i style="--x:6;--y:1"></i><i style="--x:11;--y:2"></i><i style="--x:11;--y:3"></i><i style="--x:12;--y:0"></i><i style="--x:15;--y:3"></i></div><b>73<small>/80</small></b><span>Hard logic</span></li><li class="tb-g" style="--c:12"><div class="tb-d" aria-hidden="true"><i style="--x:1;--y:0"></i><i style="--x:8;--y:2"></i></div><b>46<small>/48</small></b><span>Reasoning</span></li><li class="tb-g" style="--c:8"><div class="tb-d" aria-hidden="true"><i style="--x:2;--y:3"></i></div><b>31<small>/32</small></b><span>Code</span></li><li class="tb-g" style="--c:5"><div class="tb-d" aria-hidden="true"><i style="--x:2;--y:0"></i></div><b>19<small>/20</small></b><span><u>Long </u>chat</span></li><li class="tb-g" style="--c:12"><div class="tb-d" aria-hidden="true"></div><b>48<small>/48</small></b><span>Agent tasks</span></li><li class="tb-g" style="--c:3"><div class="tb-d" aria-hidden="true"></div><b>12<small>/12</small></b><span>Skills</span></li></ul>
+          </li>
+          <li class="tb-r" data-s="8.6" style="--p:0.469">
+            <div class="tb-h"><h4>Qwen 3.8 Flash Next</h4><p>Deep thinking &middot; 107 GB</p><p class="tb-t"><b class="tb-f">9 s</b><b class="tb-live" aria-hidden="true">9 s</b></p><p class="tb-n">232 of 240 right</p></div>
+            <div class="tb-lane" aria-hidden="true"><i></i></div>
+            <ul class="tb-gs"><li class="tb-g" style="--c:20"><div class="tb-d" aria-hidden="true"><i style="--x:1;--y:3"></i><i style="--x:2;--y:0"></i><i style="--x:3;--y:2"></i><i style="--x:6;--y:1"></i></div><b>76<small>/80</small></b><span>Hard logic</span></li><li class="tb-g" style="--c:12"><div class="tb-d" aria-hidden="true"><i style="--x:8;--y:2"></i></div><b>47<small>/48</small></b><span>Reasoning</span></li><li class="tb-g" style="--c:8"><div class="tb-d" aria-hidden="true"></div><b>32<small>/32</small></b><span>Code</span></li><li class="tb-g" style="--c:5"><div class="tb-d" aria-hidden="true"><i style="--x:2;--y:0"></i><i style="--x:3;--y:3"></i></div><b>18<small>/20</small></b><span><u>Long </u>chat</span></li><li class="tb-g" style="--c:12"><div class="tb-d" aria-hidden="true"><i style="--x:9;--y:3"></i></div><b>47<small>/48</small></b><span>Agent tasks</span></li><li class="tb-g" style="--c:3"><div class="tb-d" aria-hidden="true"></div><b>12<small>/12</small></b><span>Skills</span></li></ul>
+          </li>
+          <li class="tb-r" data-s="20.7" style="--p:0.195">
+            <div class="tb-h"><h4>Muse Glimmer 1.5 30B</h4><p>Backup for hard problems &middot; 21 GB</p><p class="tb-t"><b class="tb-f">21 s</b><b class="tb-live" aria-hidden="true">21 s</b></p><p class="tb-n">239 of 240 right</p></div>
+            <div class="tb-lane" aria-hidden="true"><i></i></div>
+            <ul class="tb-gs"><li class="tb-g" style="--c:20"><div class="tb-d" aria-hidden="true"></div><b>80<small>/80</small></b><span>Hard logic</span></li><li class="tb-g" style="--c:12"><div class="tb-d" aria-hidden="true"></div><b>48<small>/48</small></b><span>Reasoning</span></li><li class="tb-g" style="--c:8"><div class="tb-d" aria-hidden="true"></div><b>32<small>/32</small></b><span>Code</span></li><li class="tb-g" style="--c:5"><div class="tb-d" aria-hidden="true"></div><b>20<small>/20</small></b><span><u>Long </u>chat</span></li><li class="tb-g" style="--c:12"><div class="tb-d" aria-hidden="true"></div><b>48<small>/48</small></b><span>Agent tasks</span></li><li class="tb-g" style="--c:3"><div class="tb-d" aria-hidden="true"><i style="--x:0;--y:0"></i></div><b>11<small>/12</small></b><span>Skills</span></li></ul>
+          </li>
+        </ul>
+        <p class="diagram-cap bench-say"><span class="say-flat">fig. 03 &middot; same 600 tokens, about 450 words &middot; the top lane shows how far each one got in the 4 seconds Qwen4 needed</span><span class="say-3d">fig. 03 &middot; same 600 tokens, about 450 words &middot; the runner on top moves at each model's real speed</span></p>
+        <dl class="tb-q">
+          <div><dt>Hard logic</dt><dd>Dates, probability, routes and counting. 40 questions, each asked twice.</dd></div>
+          <div><dt>Reasoning</dt><dd>Puzzles that take several steps. 24 questions, each asked twice.</dd></div>
+          <div><dt>Code</dt><dd>16 small programs to write, twice each. One failed check counts as a miss.</dd></div>
+          <div><dt>Long chat</dt><dd>20 questions about facts buried in a very long conversation.</dd></div>
+          <div><dt>Agent tasks</dt><dd>48 everyday jobs, like editing files, running commands and reading web pages.</dd></div>
+          <div><dt>Skills</dt><dd>12 requests where it had to pick the right saved instructions by itself.</dd></div>
+        </dl>
+        <p class="note"><b>What I decided:</b> Qwen4 stays the main brain. It writes about twice as fast as Flash Next and got only three fewer answers right. Glimmer missed only one answer in 240, so it stays the backup for hard problems. Flash Next loads only when I ask for deep thinking.</p>
+        <p class="note">All three ran on the same 128 GB MacBook Pro. A gap of one or two answers can be luck. These are community copies, not the official releases, which may score differently: Qwen4 and Glimmer were modified, and Flash Next was compressed to fit. <a href="/news/qwen4-vs-muse-glimmer/">Read the full Qwen4 and Glimmer test</a>.</p>
+      </div>
+    </div>
+
     <div class="lab-top">
       <div class="panel">
         <div class="panel-head"><h3>Running today</h3><span class="pill mono">Checked Dec 21, 2026</span></div>
@@ -1462,7 +1564,7 @@ html.js .sl:not(.on) .sl-hub{opacity:0}
           <div class="b3g"><span class="b3t">Qwen 3.8 Flash Next &middot; Sep 18 to 19</span><div class="b3i" data-v="13"><b>13</b><span>Out of the box</span></div><div class="b3i" data-v="48"><b>48</b><span>oMLX, tuned</span></div><div class="b3i win" data-v="98"><b>98</b><span>MTPLX</span></div></div>
           <div class="b3g"><span class="b3t">Qwen 3.8 27B &middot; Oct 1 &middot; four of nine setups</span><div class="b3i" data-v="25.2"><b>25.2</b><span>Ollama</span></div><div class="b3i" data-v="33.4"><b>33.4</b><span>oMLX</span></div><div class="b3i" data-v="56.2"><b>56.2</b><span>MTPLX</span></div><div class="b3i win" data-v="69.7"><b>69.7</b><span>TensorFold</span></div></div>
         </div></div></div>
-        <p class="diagram-cap">fig. 03 &middot; measured on this Mac &middot; a token is about three quarters of a word</p>
+        <p class="diagram-cap">fig. 04 &middot; measured on this Mac &middot; a token is about three quarters of a word</p>
       </div>
     </div>
 
@@ -1497,7 +1599,7 @@ html.js .sl:not(.on) .sl-hub{opacity:0}
           </ol>
         </div>
       </div>
-      <figcaption class="diagram-cap">fig. 04 &middot; the daily SEO agent &middot; runs at 5 every morning &middot; nothing goes live without my OK</figcaption>
+      <figcaption class="diagram-cap">fig. 05 &middot; the daily SEO agent &middot; runs at 5 every morning &middot; nothing goes live without my OK</figcaption>
     </figure>
 
     <p class="sub-label mono">What the testing taught me</p>
@@ -1692,7 +1794,7 @@ html.js .sl:not(.on) .sl-hub{opacity:0}
             <div class="p-thread" id="pThread"></div>
           </div></div>
         <div class="phone3" id="phone3" aria-hidden="true"><canvas></canvas></div>
-        <p class="diagram-cap" id="figcap2" style="border:none;padding:16px 6px 0;text-align:center">fig. 05 &middot; missed call text back, as the customer sees it</p>
+        <p class="diagram-cap" id="figcap2" style="border:none;padding:16px 6px 0;text-align:center">fig. 06 &middot; missed call text back, as the customer sees it</p>
       </div>
     </div>
   </div>
@@ -1732,7 +1834,7 @@ html.js .sl:not(.on) .sl-hub{opacity:0}
   const cap = document.getElementById('figcap2');
   const scenarios = [
     { av:'DG', name:'Desert Glow Spa', sub:'AI receptionist · SMS',
-      cap:'fig. 05 · missed call text back, as the customer sees it',
+      cap:'fig. 06 · missed call text back, as the customer sees it',
       steps:[
         {kind:'chip',  text:'Missed call · 6:42 PM', wait:900},
         {kind:'in',    text:"Hi Sarah! This is Desert Glow Spa's assistant, sorry we missed your call. Want me to find you an appointment?", typing:1100, wait:1700},
@@ -1742,7 +1844,7 @@ html.js .sl:not(.on) .sl-hub{opacity:0}
         {kind:'chipok',text:'✓ Booked · Tue 2:15 PM · reminder sent', wait:4000}
       ]},
     { av:'AI', name:'Private assistant', sub:'on premises · your documents',
-      cap:'fig. 06 · a private assistant, answering from local files only',
+      cap:'fig. 07 · a private assistant, answering from local files only',
       steps:[
         {kind:'chip',  text:'Internal · secure channel', wait:900},
         {kind:'out',   text:"What's our liability cap in the Henderson contract?", wait:1500},
@@ -2280,7 +2382,7 @@ html.js .sl:not(.on) .sl-hub{opacity:0}
 })();
 </script>
 <script>
-/* fig. 04: the daily SEO agent loop. Cards sit on a tilted ellipse at real 3D depth;
+/* fig. 05: the daily SEO agent loop. Cards sit on a tilted ellipse at real 3D depth;
    a bronze light travels the ring and lights each step it passes. Phones/tablets get a
    vertical timeline. Pauses off screen; still under reduced motion. (11/26) */
 (function(){
@@ -2669,7 +2771,7 @@ html.js .sl:not(.on) .sl-hub{opacity:0}
 })();
 (function(){
   /* Real 3D (2026-12-22): vault rings in the hero, the Mac's memory in the platform
-     section, the engine speed columns in the lab, the planner booklet, a machined object
+     section, the model tests and engine speed columns in the lab, the planner booklet, a machined object
      in each card and the demo phone.
      One WebGL renderer draws every scene, then copies each frame to that scene's own
      canvas. It loads after the page does. If anything is missing (no WebGL2, data
@@ -2691,7 +2793,7 @@ html.js .sl:not(.on) .sl-hub{opacity:0}
       .then(m => start(m[0], glc, gl))
       .catch(off);
   }
-  function off(){ html.classList.remove('g3-hero', 'g3-mac', 'g3-bars', 'g3-book', 'g3-phone', 'g3-why', 'g3-env'); document.querySelectorAll('.on3').forEach(e => e.classList.remove('on3')); }
+  function off(){ html.classList.remove('g3-hero', 'g3-mac', 'g3-bars', 'g3-bench', 'g3-book', 'g3-phone', 'g3-why', 'g3-env'); document.querySelectorAll('.on3').forEach(e => e.classList.remove('on3')); }
   if (document.readyState === 'complete') idle(load, {timeout: 1200});
   else addEventListener('load', () => idle(load, {timeout: 1200}));
 
@@ -3343,6 +3445,97 @@ html.js .sl:not(.on) .sl-hub{opacity:0}
             pin(v, c.name, LP.set(x, y - .16, .85), -50, 10);
           });
           rows.forEach(w => { P1.set(0, w.y + w.top, -.46).project(v.cam); w.title.style.transform = 'translate(0,' + ((-P1.y * .5 + .5) * v.ch - 42).toFixed(1) + 'px)'; });
+        }
+      };
+    });
+
+    /* ====================================================================
+       3b. Lab: three models, the same tests. Each blade is one model. Its front
+           has a light for every graded answer (dark = missed), and on top a
+           runner writes the same 600 tokens in the time that model really took.
+           The page's own layout places everything, so the labels stay plain text.
+       ==================================================================== */
+    const bench = document.getElementById('bench3');
+    if (bench) view(bench, bench.querySelector('canvas'), 'g3-bench', 2, v => {
+      const S = v.scene, cam = new T.OrthographicCamera(-1, 1, 1, -1, .1, 90), U = 56, EL = .5, SE = Math.sin(EL), CE = Math.cos(EL);
+      const body = metal('#5A4736', .72, .4), face = metal('#261E18', .5, .5), trim = metal('#A87850', 1, .32), pale = metal('#D3A67C', 1, .26), rail = metal('#8A6443', 1, .42), dark = metal('#070605', .5, .4), rim = metal('#3A2A1E', 1, .4);
+      v.glow = .62; v.spin = .4;
+      const root = new T.Group(); S.add(root);
+      const pos = el => { let x = 0, y = 0; for (let e = el; e && e !== bench; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } return {x, y, w: el.offsetWidth, h: el.offsetHeight}; };
+      const dome = new T.SphereGeometry(1, 16, 5, 0, Math.PI * 2, 0, Math.PI / 2); dome.rotateX(Math.PI / 2);
+      const hole = new T.TorusGeometry(1.1, .17, 5, 16), post = new T.CylinderGeometry(.5, .5, 1, 14), screw = (() => { const g = plate(rr(.115, .115, .057), .04, .012, 10); return g; })();
+      const lamps = () => new T.ShaderMaterial({toneMapped: false, uniforms: {f: {value: 0}, x: {value: -99}, t: {value: 0}},
+        vertexShader: 'attribute vec2 a;varying vec2 u,w;varying float q;void main(){u=position.xy;w=a;vec4 p=instanceMatrix*vec4(position,1.);q=p.x;gl_Position=projectionMatrix*modelViewMatrix*p;}',
+        fragmentShader: 'uniform float f,x,t;varying vec2 u,w;varying float q;void main(){float d=length(u),s=smoothstep(.34,.0,length(u-vec2(-.3,.38)));vec3 off=vec3(.03,.024,.02)+s*vec3(.16,.13,.1);float on=smoothstep(w.x,w.x+.06,f);vec3 lit=mix(vec3(1.04,.83,.53),vec3(.78,.32,.08),smoothstep(.05,.98,d));float near=exp(-pow((q-x)*1.5,2.));lit*=1.+.3*near+.35*(1.-smoothstep(0.,.3,f-w.x));vec3 bad=vec3(.006)+s*vec3(.03)+vec3(1.,.2,.06)*smoothstep(.6,.86,d)*(.8+.15*sin(t*1.6+q))*on;gl_FragColor=vec4(w.y>.5?bad:mix(off,lit,on),1.);}'});
+      const strip = () => new T.ShaderMaterial({toneMapped: false, transparent: true, uniforms: {p: {value: 0}, t: {value: 0}, k: {value: 1}},
+        vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+        fragmentShader: 'uniform float p,t,k;varying vec2 u;void main(){float n=u.x*60.,q=fract(n),w=fwidth(n);float bar=smoothstep(0.,w,q-.14)*smoothstep(0.,w,.86-q)*smoothstep(0.,.18,u.y)*smoothstep(0.,.18,1.-u.y);float i=(floor(n)+.5)/60.,on=step(i,p),h=exp(-max(0.,p-i)*13.);vec3 c=mix(vec3(.82,.3,.07),vec3(1.,.78,.46),h);gl_FragColor=vec4(vec3(.03,.023,.017)+c*bar*on*(.5+.75*h)*k,1.);}'});
+      const rows = [...bench.querySelectorAll('.tb-r')].map(el => {
+        const r = {el, secs: parseFloat(el.dataset.s), front: el.querySelector('.tb-gs'), lane: el.querySelector('.tb-lane'), groups: [...el.querySelectorAll('.tb-d')], live: el.querySelector('.tb-live'), done: el.querySelector('.tb-f').textContent, f: 0, g: new T.Group()};
+        /* a lamp for every answer, in the order the questions were asked */
+        r.set = []; r.groups.forEach((d, k) => { const n = Math.round(parseFloat(d.parentNode.style.getPropertyValue('--c'))), bad = new Set([...d.children].map(e => (+e.style.getPropertyValue('--x')) * 4 + (+e.style.getPropertyValue('--y')))); for (let i = 0; i < n * 4; i++) r.set.push({k, c: i >> 2, r: i & 3, n, bad: bad.has(i) ? 1 : 0}); });
+        const g = dome.clone(), a = new Float32Array(r.set.length * 2); r.set.forEach((q, i) => { a[i * 2 + 1] = q.bad; }); g.setAttribute('a', r.a = new T.InstancedBufferAttribute(a, 2));
+        r.lamps = new T.InstancedMesh(g, lamps(), r.set.length); r.holes = new T.InstancedMesh(hole, rim, r.set.length); r.lamps.frustumCulled = r.holes.frustumCulled = false;
+        r.strip = new T.Mesh(new T.PlaneGeometry(1, 1), strip()); r.strip.rotation.x = -Math.PI / 2;
+        /* the runner: a bronze slider with a lit window */
+        r.run = new T.Group();
+        const sled = new T.Mesh(slab(.5, .5, .2, .1, .035, 3), metal('#9A7250', 1, .4)), win = new T.Mesh(slab(.27, .3, .03, .06, .008), lit('#FFD9A6', .95)), nose = new T.Mesh(slab(.09, .4, .1, .03, .012), trim); sled.position.y = .16; win.position.y = .265; nose.position.set(.27, .13, 0); sled.castShadow = nose.castShadow = true;
+        r.glow = pool(.95, '#FF9A4C'); r.glow.rotation.x = -Math.PI / 2; r.glow.position.y = .03; r.run.add(sled, win, nose, r.glow);
+        r.gate = new T.Group(); [-.33, .33].forEach(z => { const p = new T.Mesh(post, trim); p.scale.set(.09, .28, .09); p.position.set(0, .14, z); p.castShadow = true; r.gate.add(p); });
+        const bar = new T.Mesh(post, pale); bar.rotation.x = Math.PI / 2; bar.scale.set(.08, .76, .08); bar.position.y = .29; bar.castShadow = true; r.flag = new T.Mesh(new T.SphereGeometry(.075, 16, 10), lit('#FFFFFF')); r.flag.position.y = .36; r.gate.add(bar, r.flag);
+        r.fixed = new T.Group(); r.g.add(r.fixed, r.lamps, r.holes, r.strip, r.run, r.gate); root.add(r.g);
+        return r;
+      });
+      const most = Math.max(...rows.map(r => r.secs)), HOLD = 6, dim = new T.Color('#3A2414'), hot = new T.Color('#FFD9A6').multiplyScalar(1.3);
+      key(S, -7, 13, 10, 2.5, 11, 44);
+      const near = new T.PointLight('#FFEBD4', 30, 26, 1.5); S.add(near);
+      const wipe = g => { g.children.slice().forEach(m => { g.remove(m); m.geometry.dispose(); }); };
+      let size = '', clock = 0, prev = 0, go = false;
+      /* after a pause the runners slide back and it starts again */
+      const at = (r, c) => c < 0 ? smooth(-c) : clamp(c / r.secs);
+      return {
+        cam,
+        frame(){
+          const w = v.cw / U / 2, h = v.ch / U / 2; cam.left = -w; cam.right = w; cam.top = h; cam.bottom = -h; cam.updateProjectionMatrix(); near.intensity = 30 * clamp(v.cw / 1060, .42, 1);
+          const box0 = pos(v.canvas.parentNode), id = v.cw + 'x' + v.ch; if (id === size) return; size = id;
+          const X = px => (px - box0.x - v.cw / 2) / U, Y = py => (box0.y + v.ch / 2 - py) / U;
+          rows.forEach(r => {
+            const F = pos(r.front), L = pos(r.lane), W = F.w / U, D = L.h / U / SE, H = F.h / U / CE, zf = D / 2, yt = (Y(F.y) + zf * SE) / CE;
+            r.W = W; r.y = yt; wipe(r.fixed);
+            const add = (g, m, x, y, z, cast) => { const e = new T.Mesh(g, m); e.position.set(x, y, z); e.castShadow = !!cast; e.receiveShadow = true; r.fixed.add(e); return e; };
+            add(slab(W, D, H, .13, .04, 4), body, 0, yt - H / 2, 0, true);
+            add(slab(W - .03, D + .03, .03, .12, .008), trim, 0, yt - .075, 0); add(slab(W - .03, D + .03, .03, .12, .008), trim, 0, yt - H + .06, 0);
+            add(plate(rr(W - .16, H - .24, .07), .03, .008), face, 0, yt - H / 2 - .008, zf + .004);
+            if (F.w > 600) [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(([a, b]) => { const e = add(screw.clone(), trim, a * (W / 2 - .17), yt - H / 2 + b * (H / 2 - .24), zf + .03); e.rotation.z = a * b * .4 + a; });
+            const xa = -W / 2 + .42, xb = W / 2 - .42, LN = xb - xa, laneZ = .02; r.xa = xa; r.xb = xb;
+            add(slab(LN + .3, .56, .03, .1, .008), dark, 0, yt + .004, laneZ);
+            [-.31, .31].forEach(z => { const e = add(new T.CylinderGeometry(.024, .024, LN + .3, 10), rail, 0, yt + .045, laneZ + z); e.rotation.z = Math.PI / 2; });
+            for (let i = 1; i < 6; i++) add(slab(.03, .12, .03, .008, .004), trim, lerp(xa, xb, i / 6), yt + .02, laneZ - .44);
+            r.strip.scale.set(LN, .3, 1); r.strip.position.set((xa + xb) / 2, yt + .024, laneZ);
+            r.run.position.set(xa, yt, laneZ); r.gate.position.set(xb + .1, yt, laneZ);
+            const boxes = r.groups.map(pos), M = new T.Matrix4(), q = new T.Quaternion(), zl = zf + .02;
+            r.set.forEach((o, i) => {
+              const b = boxes[o.k], p = b.w / o.n, x = X(b.x + (o.c + .5) * p), y = (Y(b.y + (o.r + .5) * b.h / 4) + zl * SE) / CE, s = p / U * .345;
+              r.a.array[i * 2] = .12 + (x / W + .5) * .8 + o.r * .012;
+              r.lamps.setMatrixAt(i, M.compose(P0.set(x, y, zl), q, P1.set(s, s, s * .55))); r.holes.setMatrixAt(i, M.compose(P0.set(x, y, zl), q, P1.set(s, s, s)));
+            });
+            r.a.needsUpdate = r.lamps.instanceMatrix.needsUpdate = r.holes.instanceMatrix.needsUpdate = true;
+          });
+        },
+        update(v, dt, r, still){
+          /* the race runs on the real clock, so the times are true even if frames drop */
+          const now = performance.now(), gap = prev ? Math.min(.25, (now - prev) / 1000) : 0; prev = now;
+          if (still) { clock = rows[0].secs; } else { if (!go && r.top < innerHeight * .66) go = true; if (go) { clock += gap; if (clock > most + HOLD) clock = -1; } }
+          const el = EL + v.my * .03, az = v.mx * .05, D = 34;
+          cam.position.set(Math.sin(az) * Math.cos(el) * D, Math.sin(el) * D, Math.cos(az) * Math.cos(el) * D); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(); near.position.set(-3 + v.mx * 8, 5, 7);
+          rows.forEach((w, i) => {
+            const p = at(w, clock), end = clock >= w.secs, x = lerp(w.xa, w.xb, p);
+            if (still) w.f = 2; else if (r.top < innerHeight * .8 - i * 60) w.f = Math.min(2, w.f + dt * .85);
+            const m = w.lamps.material.uniforms; m.f.value = w.f; m.x.value = clock > 0 && !end ? x : -99; m.t.value = v.t;
+            w.strip.material.uniforms.p.value = p; w.strip.material.uniforms.k.value = end ? .8 : 1;
+            w.run.position.x = x; w.glow.material.uniforms.k.value = clock > 0 ? (end ? .35 : .8) : .3; w.flag.material.color.copy(end ? hot : dim);
+            const txt = still || end ? w.done : Math.max(0, clock).toFixed(1) + ' s'; if (txt !== w.txt) { w.txt = txt; w.live.textContent = txt; }
+          });
         }
       };
     });
