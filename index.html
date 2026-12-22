@@ -1291,8 +1291,8 @@ html.js .sl:not(.on) .sl-hub{opacity:0}
   <div class="bgword" aria-hidden="true">TESTED</div>
   <div class="wrap">
     <p class="sec-label">04 / The Lab</p>
-    <h2>Two months of testing, <em class="metal">written down.</em></h2>
-    <p class="lead">I don't pick models by hype. Every model and engine on this Mac had to win a measured test first. Here is what I ran from mid September to late November 2026, what I decided, and why.</p>
+    <h2>Three months of testing, <em class="metal">written down.</em></h2>
+    <p class="lead">I don't pick models by hype. Every model and engine on this Mac had to win a measured test first. Here is what I ran from mid September to late December 2026, what I decided, and why.</p>
 
     <div class="lab-top">
       <div class="panel">
@@ -1320,7 +1320,7 @@ html.js .sl:not(.on) .sl-hub{opacity:0}
       </div>
     </div>
 
-    <p class="sub-label mono">Test log &middot; Sep 15 to Nov 26, 2026</p>
+    <p class="sub-label mono">Test log &middot; Sep 15 to Dec 20, 2026</p>
     <ol class="log">
       <li class="entry"><span class="entry-d mono">Sep 18</span><h3>Tuning a 107 GB model</h3><p>Out of the box, Flash Next wrote about 13 tokens per second. Turning on multi token prediction and finding the right draft depth took it to 31 on code. Setting the fans to max, with nothing else changed, took it to 40.</p><p class="entry-x"><b>Decision</b>Keep the fans up. Heat was costing about 30%.</p></li>
       <li class="entry"><span class="entry-d mono">Sep 19</span><h3>Engine showdown</h3><p>Same model, two engines. oMLX wrote code at 48 tokens per second, MTPLX at 98. On my 48 task test the scores tied at 47 and 46, but the median task took 15 seconds instead of 42.</p><p class="entry-x"><b>Decision</b>Moved the main brain to MTPLX: 2.5 times faster on real work.</p></li>
@@ -1330,7 +1330,8 @@ html.js .sl:not(.on) .sl-hub{opacity:0}
       <li class="entry"><span class="entry-d mono">Oct 31</span><h3>An update, tested before trusted</h3><p>Before keeping a new MTPLX version I reran everything: 48 of 48 in 18.5 minutes, and a chat grown to 86,000 tokens with memory flat.</p><p class="entry-x"><b>Decision</b>Kept the update, with the old version saved as a one step rollback.</p></li>
       <li class="entry"><span class="entry-d mono">Nov 5 to 8</span><h3>A win that was not real</h3><p>The same model on a different engine finished my 48 tasks minutes faster. Before switching I looked for the reason: my test setup was breaking the current engine's cache, so it reread its instructions 35 to 41 times a round instead of 3. I fixed the test and ran both again. They came out level.</p><p class="entry-x"><b>Decision</b>Kept the current engine and deleted the 98.7 GB download. Test runs can no longer change my agent's real memory or skills.</p></li>
       <li class="entry"><span class="entry-d mono">Nov 14</span><h3>A blind writing test</h3><p>Three writers wrote the same product from the same research: my local model, Claude Opus 5.5, and Claude Fable 5.2. Each draft was printed in the same design and labeled A, B, or C at random. I picked one without knowing who wrote it.</p><p class="entry-x"><b>Decision</b>Fable 5.2 won and wrote the first product. The local model builds and checks. Writing that customers read goes to a Claude model.</p></li>
-      <li class="entry wide"><span class="entry-d mono">Nov 26</span><h3>An SEO agent for this site</h3><p>I set up an agent that audits dalesai.com every morning at 5. The audit tool runs on my home server, Claude does the fixing, and nothing uses a paid data service. The first run found a page title too long for search results, and a quieter problem: any wrong address on the site showed the home page instead of a "page not found." Both fixes were live the same day, and a second audit came back clean.</p><p class="entry-x"><b>Decision</b>Judge it on real Google search numbers, not on its own reports.</p></li>
+      <li class="entry"><span class="entry-d mono">Nov 26</span><h3>An SEO agent for this site</h3><p>I set up an agent that audits dalesai.com every morning at 5. The audit tool runs on my home server, Claude does the fixing, and nothing uses a paid data service. The first run found a page title too long for search results, and a quieter problem: any wrong address on the site showed the home page instead of a "page not found." Both fixes were live the same day, and a second audit came back clean.</p><p class="entry-x"><b>Decision</b>Judge it on real Google search numbers, not on its own reports.</p></li>
+      <li class="entry"><span class="entry-d mono">Dec 20</span><h3>Fast or careful</h3><p>I tested my main brain, Qwen4, against Muse Glimmer 1.5. Glimmer got every question right on four hard tests. Qwen4 missed at least one on each, with date math its weak spot, but it writes about five times faster. Both finished all 48 agent tasks. These were community modified copies, not the official releases, which may score differently. <a href="/news/qwen4-vs-muse-glimmer/">Read the full test</a>.</p><p class="entry-x"><b>Decision</b>Qwen4 stays the main brain. Glimmer is the backup for hard problems.</p></li>
     </ol>
 
     <p class="sub-label mono">How the SEO agent works</p>
