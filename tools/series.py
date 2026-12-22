@@ -3,6 +3,11 @@
 
   skills/entries/<slug>.md   one short how-to lesson each  -> /skills/<slug>/
   news/issues/<date>.md      one weekly news issue each    -> /news/<date>/
+  news/mac-tests/<slug>.md   one hands-on Mac test each    -> /news/<slug>/
+
+Mac tests are listed on the AI news page with the issues, but have their own
+sections and rules, so publishing one never holds up the weekly issue. The
+writing routines can't add or change them (see LANES in playbooks.py).
 
 Built on tools/playbooks.py (same parser, page shell and link rules). Used by
 tools/build.py and tools/check_site.py. Standard library only.
@@ -25,7 +30,12 @@ NEWS_GAP_DAYS = 5      # two issues can't be closer together than this
 NEWS_FRESH_DAYS = 4    # a new issue's date must be this recent when it's checked
 NEWS_NOTE = ("These issues are drafted with Claude, an AI made by Anthropic, which is one of the companies covered here. "
              "Ty Dale reads and approves each one before it goes up.")
+TESTS_NOTE = ("Claude, an AI made by Anthropic, wrote and ran these tests on Ty Dale's Mac and drafted this article. "
+              "Anthropic makes models that compete with the ones tested here. Ty reads and approves each test before it goes up.")
 FENCE_RE = re.compile(r"^```\s*$")
+TABLE_RE = re.compile(r"^\s*\|.*\|\s*$")
+TABLE_RULE_RE = re.compile(r"^\s*\|(?:\s*:?-+:?\s*\|)+\s*$")
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
 @dataclass(frozen=True)
@@ -68,11 +78,19 @@ NEWS = Series(
     hub_title="AI news of the week, for small businesses and creators",
     hub_desc="The week's AI news in plain English: a few stories that matter to small businesses and creators, what they mean for you, and a source for each one.",
     hub_h1='AI news of the week, <em class="metal">in plain English.</em>',
-    hub_intro="A short weekly read on what changed in AI and whether it matters to a small business or a creator. Every story links to its source.",
+    hub_intro="A short weekly read on what changed in AI and whether it matters to a small business or a creator. Every story links to its source. Now and then there's a hands-on test from my own Mac, too.",
     go="Read the issue", empty="The first issue is on the way.",
     llms_intro="A weekly plain-English summary of AI news, with a source for every story.",
 )
-ALL = (SKILLS, NEWS)
+TESTS = Series(  # shares the /news/ list page, so the hub_ texts are never used
+    key="news", code="mt", folder="news/mac-tests", label="AI news",
+    fields=("title", "slug", "summary", "published", "tested_on"),
+    sections=("The short version", "The results", "What it means for your Mac", "How I tested", "Sources"),
+    words=(300, 1000), sources=(1, 10), title_max=75,
+    hub_title="", hub_desc="", hub_h1="", hub_intro="", go="Read the test", empty="",
+    llms_intro="Hands-on tests of AI models running on a Mac, listed with the AI news.",
+)
+ALL = (SKILLS, NEWS, TESTS)
 
 
 # --------------------------------------------------------------------------
@@ -95,6 +113,36 @@ def newest_first(s: Series, entries: list[Entry]) -> list[Entry]:
     if s is SKILLS:
         return sorted(entries, key=lambda e: e.number() or 0, reverse=True)
     return sorted(entries, key=lambda e: e.meta.get("published", ""), reverse=True)
+
+
+def split_tables(lines: list[str]) -> list[tuple[bool, list[str]]]:
+    """Split lines into (is_table, lines) runs. A table is lines that start and end with |."""
+    runs: list[tuple[bool, list[str]]] = []
+    for line in lines:
+        is_table = bool(TABLE_RE.match(line))
+        if not runs or runs[-1][0] != is_table:
+            runs.append((is_table, []))
+        runs[-1][1].append(line)
+    return runs
+
+
+def table_cells(line: str) -> list[str]:
+    return [c.strip() for c in line.strip().strip("|").split("|")]
+
+
+def table_errors(e: Entry) -> list[str]:
+    """Every table needs a heading row, a |---| row, then rows with the same number of cells."""
+    errs = []
+    for h, lines in e.sections:
+        for is_table, rows in split_tables(lines):
+            if not is_table:
+                continue
+            width = len(table_cells(rows[0]))
+            if len(rows) < 3 or not TABLE_RULE_RE.match(rows[1]):
+                errs.append(f"table in '{h}' needs a heading row, a |---| row and at least one result")
+            elif any(len(table_cells(r)) != width for r in rows):
+                errs.append(f"table in '{h}' has rows with different numbers of cells")
+    return errs
 
 
 def split_fences(lines: list[str]) -> list[tuple[bool, list[str]]]:
@@ -143,8 +191,10 @@ def field_errors(s: Series, e: Entry) -> list[str]:
         pub, chk = e.date("published"), e.date("last_checked")
         if pub and chk and chk < pub:
             errs.append("last_checked is before published")
-    elif slug and meta.get("published") and slug != meta["published"]:
+    elif s is NEWS and slug and meta.get("published") and slug != meta["published"]:
         errs.append(f"slug '{slug}' must be the published date, {meta['published']}")
+    elif s is TESTS and DATE_RE.match(slug):
+        errs.append(f"slug '{slug}' can't be a date, because weekly issues use those addresses")
     return errs
 
 
@@ -172,7 +222,7 @@ def format_errors(s: Series, e: Entry) -> list[str]:
                 if m and len(m.group(1)) != 3:
                     errs.append(f"heading '{line.strip()}' (use ## for sections, ### inside them)")
         blocks = [part for fenced, part in runs if fenced]
-        if s is NEWS and blocks:
+        if s is not SKILLS and blocks:
             errs.append(f"section '{h}' has a ``` block (skills only)")
         if s is SKILLS and h == "The prompt":
             words = len(" ".join(blocks[0]).split()) if blocks else 0
@@ -182,6 +232,10 @@ def format_errors(s: Series, e: Entry) -> list[str]:
                 errs.append(f"the prompt is {words} words (needs at least {PROMPT_MIN_WORDS})")
     if s is SKILLS and not any(re.match(r"^\s*1[.)]\s", l) for l in e.section("Steps")):
         errs.append("'Steps' must be a numbered list")
+    if s is TESTS:
+        errs += table_errors(e)
+        if not any(is_table for is_table, _ in split_tables(e.section("The results"))):
+            errs.append("'The results' needs a table")
     if s is NEWS:
         items = news_items(e)
         if not NEWS_ITEMS_MIN <= len(items) <= NEWS_ITEMS_MAX:
@@ -215,6 +269,16 @@ CSS = """
 .copy{cursor:pointer;font:inherit;letter-spacing:.12em;text-transform:uppercase;color:#170F09;background:var(--bronze-2);border:0;border-radius:7px;padding:9px 16px}
 .copy:hover{filter:brightness(1.08)}
 .note{font-size:.88rem;color:var(--ink-60);margin:34px 0 0}
+.table{overflow-x:auto;margin:0 0 24px;border:1px solid var(--line);border-radius:12px;background:var(--bg-2)}
+.table table{width:100%;border-collapse:collapse;font-size:.95rem;line-height:1.45}
+.table th,.table td{padding:13px 18px;text-align:left;vertical-align:top;font-weight:400}
+.table tr>*+*{white-space:nowrap}
+.table thead th{font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.table tbody tr{border-top:1px solid var(--line-soft)}
+.table tbody th{color:rgba(242,236,228,.84)}
+.table tbody td{color:var(--ink-60)}
+.table strong{color:var(--bronze-2)}
+@media(max-width:560px){.table table{font-size:.88rem}.table th,.table td{padding:11px 12px}.table tr>*+*{white-space:normal}.table thead th{letter-spacing:.04em}}
 #f-business:checked~.cards .card[data-audience=both],#f-creator:checked~.cards .card[data-audience=both]{display:list-item}
 """.strip()
 
@@ -227,9 +291,22 @@ if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){done('C
 </script>"""
 
 
+def render_table(rows: list[str], heading: str, nsources: int) -> str:
+    head, body = table_cells(rows[0]), [table_cells(r) for r in rows[2:]]
+    cell = lambda c: pb.inline(c, nsources)
+    return ('<div class="table" role="region" tabindex="0" aria-label="' + _esc(heading) + '"><table><thead><tr>'
+            + "".join(f'<th scope="col">{cell(c)}</th>' for c in head) + "</tr></thead><tbody>"
+            + "".join(f'<tr><th scope="row">{cell(r[0])}</th>' + "".join(f"<td>{cell(c)}</td>" for c in r[1:]) + "</tr>" for r in body)
+            + "</tbody></table></div>")
+
+
 def _render_section(s: Series, heading: str, lines: list[str], nsources: int) -> str:
     out = []
     for fenced, part in split_fences(lines):
+        if not fenced and s is TESTS:
+            out += [render_table(p, heading, nsources) if is_table else pb.render_blocks(p, nsources)
+                    for is_table, p in split_tables(part)]
+            continue
         if not fenced:
             out.append(pb.render_blocks(part, nsources))
             continue
@@ -265,6 +342,13 @@ def render_entry(s: Series, e: Entry, year: int) -> str:
         facts = [f"<b>{tag}</b>", f"No. {e.number():02d}", f"Takes about {m['minutes']} min", f"Checked {pb.nice_date(chk)}"]
         cta = ("Want this done for you?", "I set up AI that handles jobs like this one automatically, using your own words and rules. Tell me what takes up your time, and I'll reply with an honest read on whether it's worth building.")
         back = "All skills"
+    elif s is TESTS:
+        tag = "Mac test"
+        crumb = tag
+        minutes = max(1, round(word_count(e) / 200))
+        facts = [f"<b>{tag}</b>", pb.nice_date(pub), f"Tested on {_esc(m['tested_on'])}", f"{minutes} min read"]
+        cta = ("Want private AI on your own computer?", "I can set up AI models that run on your own Mac, so your data stays with you. Tell me which Mac you have and what you want to do, and I'll reply with an honest read on whether it's worth it.")
+        back = "All AI news"
     else:
         tag = s.label
         crumb = pb.nice_date(pub)
@@ -272,7 +356,7 @@ def render_entry(s: Series, e: Entry, year: int) -> str:
         facts = [f"<b>{tag}</b>", pb.nice_date(pub), f"{len(news_items(e))} stories", f"{minutes} min read"]
         cta = ("Not sure what this means for you?", "Tell me what your business or channel does, and I'll reply with an honest read on whether any of this is worth your time.")
         back = "All issues"
-    note = f'\n  <p class="note">{NEWS_NOTE}</p>' if s is NEWS else ""
+    note = "" if s is SKILLS else f'\n  <p class="note">{NEWS_NOTE if s is NEWS else TESTS_NOTE}</p>'
     spans = "".join(f"<span>{f}</span>" for f in facts)
     main = f"""<article class="wrap"><div class="entry">
   <p class="crumbs"><a href="/">Home</a><span>/</span><a href="/{s.key}/">{s.label}</a><span>/</span>{crumb}</p>
@@ -298,11 +382,17 @@ def render_entry(s: Series, e: Entry, year: int) -> str:
                     extra_css=CSS, script=COPY_JS if s is SKILLS else "")
 
 
-def render_hub(s: Series, entries: list[Entry], year: int) -> str:
+def render_hub(s: Series, entries: list[Entry], year: int, tests: list[Entry] = ()) -> str:
+    """The list page. For AI news, tests are the Mac tests, mixed in by date."""
+    listed = [(s, e) for e in entries] + [(TESTS, e) for e in tests]
+    if tests:
+        listed.sort(key=lambda x: x[1].meta["published"], reverse=True)
     cards = []
-    for e in entries:
+    for kind, e in listed:
         m = e.meta
-        if s is SKILLS:
+        if kind is TESTS:
+            attr, left, tag = "", pb.nice_date(e.date("published")), "Mac test"
+        elif s is SKILLS:
             attr, left, tag = f' data-audience="{m["audience"]}"', f"No. {e.number():02d} &middot; {m['minutes']} min", AUDIENCES[m["audience"]]
         else:
             attr, left, tag = "", pb.nice_date(e.date("published")), f"{len(news_items(e))} stories"
@@ -310,7 +400,7 @@ def render_hub(s: Series, entries: list[Entry], year: int) -> str:
     <span class="card-top"><span>{left}</span><span class="tag">{tag}</span></span>
     <h2>{_esc(m["title"])}</h2>
     <p>{_esc(m["summary"])}</p>
-    <span class="go">{s.go} &rarr;</span>
+    <span class="go">{kind.go} &rarr;</span>
   </a></li>""")
     listing = '<ul class="cards">\n' + "\n".join(cards) + "\n</ul>" if cards else f'<p class="empty">{s.empty}</p>'
     filters = pb.filters_html("skills") if s is SKILLS else ""
@@ -329,7 +419,7 @@ def render_hub(s: Series, entries: list[Entry], year: int) -> str:
                "description": s.hub_desc, "url": url,
                "mainEntity": {"@type": "ItemList", "itemListElement": [
                    {"@type": "ListItem", "position": i, "url": url_of(s, e), "name": e.meta["title"]}
-                   for i, e in enumerate(entries, 1)]}}
+                   for i, (_, e) in enumerate(listed, 1)]}}
     crumbs = pb._crumb_ld([("Home", SITE_URL + "/"), (s.label, url)])
     return pb._page(title=s.hub_title + " · DalesAI", description=s.hub_desc, url=url, og_type="website",
                     jsonld=[page_ld, crumbs], main=main, current=s.key, year=year, extra_css=CSS)
@@ -343,6 +433,7 @@ def build_series(site: Path, out: Path, today: dt.date | None = None) -> list[Pa
     today = today or dt.date.today()
     written: list[Path] = []
     rows, llms = [], []
+    loaded: dict[str, list[Entry]] = {}
     for s in ALL:
         entries = load(site, s)
         problems = []
@@ -354,8 +445,13 @@ def build_series(site: Path, out: Path, today: dt.date | None = None) -> list[Pa
             problems.append("two skills share the same number")
         if problems:
             raise PlaybookError(f"{s.key} entries can't be built: " + " | ".join(problems))
-        entries = newest_first(s, entries)
-        pages = {f"{s.key}/index.html": render_hub(s, entries, today.year)}
+        loaded[s.code] = newest_first(s, entries)
+    tests = loaded[TESTS.code]
+    for s in ALL:
+        entries = loaded[s.code]
+        pages = {}
+        if s is not TESTS:
+            pages[f"{s.key}/index.html"] = render_hub(s, entries, today.year, tests if s is NEWS else [])
         for e in entries:
             pages[f"{s.key}/{e.slug}/index.html"] = render_entry(s, e, today.year)
         for rel, text in pages.items():
@@ -367,9 +463,13 @@ def build_series(site: Path, out: Path, today: dt.date | None = None) -> list[Pa
         def changed(e: Entry) -> str:
             return (e.date("last_checked") or e.date("published")).isoformat()
 
-        rows.append((f"{SITE_URL}/{s.key}/", max(map(changed, entries)) if entries else None))
+        if s is not TESTS:
+            on_page = entries + (tests if s is NEWS else [])
+            rows.append((f"{SITE_URL}/{s.key}/", max(map(changed, on_page)) if on_page else None))
         rows += [(url_of(s, e), changed(e)) for e in entries]
-        llms += ["", f"## {s.label}", "", f"{s.llms_intro} Index: {SITE_URL}/{s.key}/", ""]
+        if s is TESTS and not entries:
+            continue
+        llms += ["", f"## {'Mac tests' if s is TESTS else s.label}", "", f"{s.llms_intro} Index: {SITE_URL}/{s.key}/", ""]
         llms += [f"- [{e.meta['title']}]({url_of(s, e)}): {e.meta['summary']}" for e in entries]
 
     sm = out / "sitemap.xml"
@@ -434,6 +534,11 @@ def check_series(site: Path, base: Path | None = None, today: dt.date | None = N
                         score = pb.similarity(ma.get(key, ""), mb.get(key, ""))
                         if score > pb.DUPLICATE_LIMIT:
                             probs.append(f"{na} and {nb}: {key}s overlap {score:.0%}")
+        elif s is TESTS:
+            for e in new:
+                d = e.date("published")
+                if d and not today - dt.timedelta(days=pb.FRESH_DAYS) <= d <= today + dt.timedelta(days=1):
+                    probs.append(f"{e.name}: published {d} must be within the past {pb.FRESH_DAYS} days")
         else:
             dates = sorted((e.date("published"), e.name) for e in entries if e.date("published"))
             for (d1, _), (d2, n2) in zip(dates, dates[1:]):
@@ -453,10 +558,11 @@ def check_series(site: Path, base: Path | None = None, today: dt.date | None = N
         add("format", probs, f"sections in order, {min(counts.values())} to {max(counts.values())} words" if counts else "nothing yet")
 
         # House style and truth. News may quote a price or a number, but only with a source.
+        # A Mac test's numbers are its own results, so only its prices need one.
         probs = []
         for e in entries:
             probs += pb.style_problems(e)
-            probs += pb.truth_problems(e, prices_need_source=s is NEWS)
+            probs += pb.truth_problems(e, prices_need_source=s is not SKILLS, own_numbers=s is TESTS)
         add("truth", probs, "no unsourced numbers, claims, em dashes or HTML")
 
         # Sources and links

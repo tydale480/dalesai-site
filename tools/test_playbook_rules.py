@@ -98,6 +98,8 @@ def keep_seeds(site: Path) -> None:
     for e in series.load(site, series.NEWS):
         if e.stem != SEED_ISSUE:
             (site / series.NEWS.folder / e.name).unlink()
+    for e in series.load(site, series.TESTS):
+        (site / series.TESTS.folder / e.name).unlink()
 
 
 def run(site: Path, base: Path | None, who: str | tuple[str, str] | None) -> dict[str, bool]:
