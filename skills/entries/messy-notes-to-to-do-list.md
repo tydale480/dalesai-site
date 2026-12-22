@@ -11,15 +11,15 @@ last_checked: 2026-12-21
 
 ## When to use it
 
-Use this when your notes are a pile. Maybe you took them on a phone call, in a meeting, or while driving. You know there are things to do in there, but you can't see them.
+Use this when your notes from a call, a meeting or a busy day are a pile, and you can't see the tasks in them.
 
 ## Steps
 
 1. Gather the notes in one place. Typed notes, a voice memo transcript and a copied email all work.
-2. Take out private details you don't need, such as card numbers, passwords and full home addresses.
-3. Write down today's date and any deadlines you already know. The AI can't guess them.
-4. Paste the prompt below into any AI chat app. Put your notes where the brackets are.
-5. Check the list against your notes. Fix anything wrong, then copy the tasks into your calendar or task app.
+2. Take out private details, such as card numbers, passwords, health details and home addresses. Free chat apps may keep what you paste.
+3. Add any deadlines you know to your notes. The AI can't guess them.
+4. Paste the prompt below into any AI chat app. Fill in the brackets with today's date, a line about you and your notes.
+5. Check the list against your notes, then copy the tasks into your calendar or task app.
 
 ## The prompt
 
@@ -32,43 +32,42 @@ MY NOTES:
 [paste them here]
 
 Rules:
-- Only list tasks that are in my notes. Don't add ideas of your own.
-- Write each task as a short action starting with a verb.
-- If an owner isn't clear, write "Owner: unclear". If a date isn't clear, write "Date: none given". Don't guess either one.
-- Only use dates that I wrote or that you can work out from today's date. Show the date you worked out.
-- Put each task in one of three groups: Do today, Do this week, Later.
+- List every task in my notes, even small ones like "check" or "ask". Don't add ideas of your own.
+- Write each task as a short action starting with a verb. Show an owner and a date for every task.
+- If my notes name someone else to do a task, they own it. Otherwise write "Owner: me". If you can't tell, write "Owner: unclear".
+- Only use dates that I wrote or that you can work out from today's date. Show the date you worked out. If there isn't one, write "Date: none given".
+- Put each task in one of four groups: Today, This week, Later, No date given. Go only by what my notes say. Don't decide for me what's urgent.
 - Under the list, add a short section called "Questions for me" with anything unclear, such as a name, a number or a task that could mean two things.
 - Keep the whole answer under 250 words.
 ```
 
 ## Example
 
-This is a made-up business. "Example Plumbing" owner pasted these notes: "call Dana back about water heater quote, she wants it Thursday. order the 3/4 inch fittings, Mike said low. invoice for the Smith job still not sent?? maybe raise the service call fee someday. check van insurance date."
+"Example Plumbing" is made up. The owner's notes: "call Dana back about water heater quote, she wants it Thursday. order the 3/4 inch fittings, Mike said low. invoice for the Smith job still not sent?? maybe raise the service call fee someday. check van insurance date."
 
-The AI answered:
+With Monday, December 21 as today's date, the AI answered (shortened):
 
 ```
-Do today
-- Call Dana back about the water heater quote. Owner: me. Date: Thursday (quote due).
-- Send the invoice for the Smith job. Owner: me. Date: none given.
-
-Do this week
-- Order 3/4 inch fittings. Owner: me (Mike reported low stock). Date: none given.
+This week
+- Call Dana back about the water heater quote. Owner: me. Date: Thursday, Dec 24, 2026.
 
 Later
-- Think about raising the service call fee. Owner: me. Date: none given.
+- Consider raising the service call fee. Owner: me. Date: none given.
+
+No date given
+- Order the 3/4 inch fittings. Owner: me. Date: none given.
+- Send the invoice for the Smith job. Owner: me. Date: none given.
+- Check the van insurance date. Owner: me. Date: none given.
 
 Questions for me
-- What is the van insurance date? The notes say to check it, but give no date.
-- Was the Smith invoice already sent? Your note ends with "??".
+- Is the Smith invoice already sent? Your notes say "still not sent??"
+- Did Mike agree to order the fittings, or should you?
 ```
 
-It didn't invent a date for the insurance. It asked instead, which is what you want.
+All five tasks are there. Where the notes gave no date, it said so and didn't guess.
 
 ## Watch out for
 
-- **Missing tasks.** The AI can skip a line. Skim your notes once more and look for anything it left out.
-- **Wrong owners.** If notes say "we should," the AI can't know who "we" is. Check every owner by hand.
+- **Missing tasks.** The AI can skip a line. Skim your notes once more for anything it left out.
+- **Wrong owners.** The prompt gives you every task that doesn't name someone else. Check any note that says "we."
 - **Guessed dates.** "Next Friday" can mean two different days. Check any date it worked out.
-- **Private details.** Leave out passwords, card numbers, health details and anything a customer told you in confidence. Free chat apps may keep what you paste.
-- **Too many tasks.** If the list is long, pick the top three for today. A list you can't finish doesn't help.
