@@ -8,7 +8,7 @@ Skipped topics stay open with a note saying why. New ideas go at the bottom.
 - [x] Reply to a bad review without making it worse, business (reply-to-a-bad-review)
 - [x] Turn one video into a week of posts, creator (turn-one-video-into-a-week-of-posts)
 - [x] Turn messy notes into a clear to-do list, both (messy-notes-to-to-do-list)
-- [ ] Claim your business profile in ChatGPT, business (check OpenAI's help page for the current steps)
+- [x] Claim your business profile in ChatGPT, business (claim-your-business-profile-in-chatgpt)
 - [ ] Write a product description that answers buyers' questions, creator
 - [ ] Get a second opinion on a contract before you call a lawyer, business
 - [ ] Find the gaps in your FAQ, business
