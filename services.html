@@ -1212,6 +1212,11 @@ html{color-scheme:dark;scrollbar-color:#4A3A2C #0A0908}
 .srv b{font:700 1.9rem/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em;color:var(--ink)}
 .srv .svc-list{grid-template-columns:1fr;gap:7px;font-size:.8rem;line-height:1.25;letter-spacing:0;text-transform:none}
 @media(max-width:640px),(max-height:760px){.srv p{margin-bottom:9px}.srv b{font-size:1.5rem}.srv .svc-list{gap:4px;font-size:.74rem}}
+@media(min-width:921px){.contact h2{max-width:7em}}
+/* the reasons: where they take turns by themselves (phones, tablets) all three stay open and only the highlight moves */
+html:not(.pinwhy) .eli span{max-height:none;margin-top:10px;opacity:1;transition:none}html:not(.pinwhy) .eli:not(.on){color:var(--ink-60)}
+/* without scripts nothing places the seven SEO steps around their loop: show them as a list */
+html:not(.js) .sl-stage{height:auto;perspective:none;padding:22px}html:not(.js) .sl-world{position:relative;transform:none}html:not(.js) .sl-orbit{display:none}html:not(.js) .sl-world::before{display:none}html:not(.js) .sl-hub{position:relative;left:auto;top:auto;margin:0 auto 22px;transform:none}html:not(.js) .sl-steps{position:relative;inset:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(226px,1fr));gap:12px}html:not(.js) .sl-card{position:relative;width:auto;margin:0;transform:none}
 </style>
 </head>
 <body class="page p-services">
@@ -2220,14 +2225,26 @@ html{color-scheme:dark;scrollbar-color:#4A3A2C #0A0908}
   if (document.readyState === 'complete') idle(load, {timeout: 1200});
   else addEventListener('load', () => idle(load, {timeout: 1200}));
 
-  function start(T, glc, gl){
+  async function start(T, glc, gl){
     const R = new T.WebGLRenderer({canvas: glc, context: gl, alpha: true, antialias: true});
-    R.setPixelRatio(1); R.autoClear = false; R.setClearColor(0, 0);
+    R.setPixelRatio(1); R.autoClear = false; R.setClearColor(0, 0); R.debug.checkShaderErrors = false;
     let dead = false;
+    /* Every material is a small program for the graphics chip, and the first use of one can hold the page up.
+       So they are ordered side by side and waited for in the background, before anything needs them. */
+    const few = list => ({traverse: f => list.forEach(f), traverseVisible(){}});                 /* for R.compile: some objects, lit like their whole set */
+    const calm = () => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done, 0))));
+    let live = 1; const shy = !window.requestIdleCallback;                                                     /* Safari: asking the graphics chip anything holds the page up until it has caught up, so give it a few frames first */
+    const linked = async () => { if (shy && live) for (let i = 0; i < 4; i++) await calm(); const p = R.info.programs.filter(q => !q.isReady()); return new Promise(done => { (function look(){ dead || p.every(q => q.isReady()) ? done() : setTimeout(look, shy && live ? 40 : 8); })(); }); };
+    const caught = () => shy ? calm() : new Promise(done => { const s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); let n = 0; (function look(){ if (dead || !s || ++n > 400 || gl.getSyncParameter(s, gl.SYNC_STATUS) === gl.SIGNALED) { if (s) gl.deleteSync(s); done(); } else setTimeout(look, 4); })(); });   /* the graphics chip has done all it was told */
+    const apart = new T.WebGLRenderTarget(1, 1), darks = new Map(), turn = {[T.FrontSide]: T.BackSide, [T.BackSide]: T.FrontSide, [T.DoubleSide]: T.DoubleSide};
+    const dark = m => { const k = [m.side, !!m.map, !!m.alphaMap, m.alphaTest > 0].join(); if (!darks.has(k)) darks.set(k, new T.MeshDepthMaterial({side: turn[m.side], map: m.map, alphaMap: m.alphaMap, alphaTest: m.alphaTest})); return darks.get(k); };
+    function order(o, cam, scene, shadows){
+      R.compile(few([o]), cam, scene);
+      if (shadows && o.castShadow && R.shadowMap.enabled) { const m = o.material; o.material = Array.isArray(m) ? m.map(dark) : dark(m); R.setRenderTarget(apart); R.compile(few([o]), cam, scene); R.setRenderTarget(null); o.material = m; }
+    }
     /* Some devices get soft shadows wrong and put everything in the dark (seen in the iPhone
        Simulator). Draw one lit and one shaded spot, read them back, and use what works. */
-    R.shadowMap.enabled = true;
-    R.shadowMap.enabled = [T.PCFShadowMap, T.BasicShadowMap].some(type => {
+    async function shade(type){
       R.shadowMap.type = type;
       const s = new T.Scene(), c = new T.OrthographicCamera(-2, 2, 1, -1, .1, 10), l = new T.DirectionalLight('#FFFFFF', 3);
       const m = new T.MeshLambertMaterial({color: '#FFFFFF'}), g = new T.PlaneGeometry(8, 8), k = new T.PlaneGeometry(1.6, 1.6);
@@ -2235,13 +2252,14 @@ html{color-scheme:dark;scrollbar-color:#4A3A2C #0A0908}
       floor.receiveShadow = lid.castShadow = l.castShadow = true;
       c.position.z = 5; lid.position.set(-1, 0, 1); l.position.z = 4; l.shadow.mapSize.set(64, 64); l.shadow.bias = -.002;
       Object.assign(l.shadow.camera, {left: -2, right: 2, top: 2, bottom: -2, near: .5, far: 8});
-      s.add(floor, lid, l);
-      R.setSize(16, 8, false); R.clear(); R.render(s, c);
+      s.add(floor, lid, l); order(floor, c, s, true); order(lid, c, s, true); await linked(); if (dead) return false;
+      R.setRenderTarget(null); R.setSize(16, 8, false); R.clear(); R.render(s, c); await caught(); if (dead) return false;
       const at = x => { gl.readPixels(x, 4, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return px[0]; };
-      const dark = at(4), lit = at(12);
+      const dim = at(4), lit = at(12);
       l.dispose(); m.dispose(); g.dispose(); k.dispose(); lid.material.dispose();
-      return lit > 120 && dark < lit * .6;
-    });
+      return lit > 120 && dim < lit * .6;
+    }
+    R.shadowMap.enabled = true; const shading = shade(T.PCFShadowMap);
     glc.addEventListener('webglcontextlost', () => { dead = true; off(); });
 
     /* ---------- helpers ---------- */
@@ -2281,19 +2299,20 @@ html{color-scheme:dark;scrollbar-color:#4A3A2C #0A0908}
     function crease(g, limit){
       if (g.index) g = g.toNonIndexed();
       const p = g.attributes.position.array, n = p.length / 3, cos = Math.cos(limit), fn = new Float32Array(n), un = new Float32Array(n), out = new Float32Array(n * 3);
-      const head = new Map(), next = new Int32Array(n), keys = new Float64Array(n);          /* corners that share a point, as linked lists */
+      const mask = (1 << Math.ceil(Math.log2(n * 2 + 2))) - 1, head = new Int32Array(mask + 1).fill(-1), next = new Int32Array(n), at = new Int32Array(n), q = new Int32Array(n * 3);   /* corners that share a point, as linked lists */
       for (let f = 0; f < n; f += 3) {
         const i = f * 3, ax = p[i + 3] - p[i], ay = p[i + 4] - p[i + 1], az = p[i + 5] - p[i + 2], bx = p[i + 6] - p[i], by = p[i + 7] - p[i + 1], bz = p[i + 8] - p[i + 2];
         const x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx, l = Math.sqrt(x * x + y * y + z * z) || 1;
         fn[f] = x; fn[f + 1] = y; fn[f + 2] = z; un[f] = x / l; un[f + 1] = y / l; un[f + 2] = z / l;
         for (let c = f; c < f + 3; c++) {
-          const k = keys[c] = ((Math.round(p[c * 3] * 5e3) + 65536) * 131072 + Math.round(p[c * 3 + 1] * 5e3) + 65536) * 131072 + Math.round(p[c * 3 + 2] * 5e3) + 65536, h = head.get(k);
-          next[c] = h === undefined ? -1 : h; head.set(k, c);
+          const j = c * 3, X = q[j] = Math.round(p[j] * 5e3), Y = q[j + 1] = Math.round(p[j + 1] * 5e3), Z = q[j + 2] = Math.round(p[j + 2] * 5e3); let s = (Math.imul(X, 73856093) ^ Math.imul(Y, 19349663) ^ Math.imul(Z, 83492791)) & mask;
+          for (let o; (o = head[s] * 3) >= 0 && (q[o] !== X || q[o + 1] !== Y || q[o + 2] !== Z);) s = (s + 1) & mask;
+          at[c] = s; next[c] = head[s]; head[s] = c;
         }
       }
       for (let c = 0; c < n; c++) {
         const f = c - c % 3, ux = un[f], uy = un[f + 1], uz = un[f + 2]; let x = 0, y = 0, z = 0;
-        for (let q = head.get(keys[c]); q >= 0; q = next[q]) { const e = q - q % 3; if (un[e] * ux + un[e + 1] * uy + un[e + 2] * uz > cos) { x += fn[e]; y += fn[e + 1]; z += fn[e + 2]; } }
+        for (let k = head[at[c]]; k >= 0; k = next[k]) { const e = k - k % 3; if (un[e] * ux + un[e + 1] * uy + un[e + 2] * uz > cos) { x += fn[e]; y += fn[e + 1]; z += fn[e + 2]; } }
         const l = Math.sqrt(x * x + y * y + z * z) || 1; out[c * 3] = x / l; out[c * 3 + 1] = y / l; out[c * 3 + 2] = z / l;
       }
       g.setAttribute('normal', new T.BufferAttribute(out, 3));
@@ -2310,17 +2329,26 @@ html{color-scheme:dark;scrollbar-color:#4A3A2C #0A0908}
       g.translate(0, 0, -(t - 2 * b) / 2); g.rotateX(-H);
       return crease(g, .7);
     }
-    /* flat machined ring facing the camera; tooth() may cut the outer edge */
+    /* flat machined ring facing the camera; tooth() may cut the outer edge. Laid out point by point,
+       twelve around the section and 240 around the ring, which is far quicker than cutting it from a shape */
     function ring(ri, ro, t, b, tooth){
-      const s = new T.Shape(), N = 240;
-      for (let i = 0; i <= N; i++) {
-        const a = i / N * 2 * Math.PI, r = (tooth ? tooth(a, ro) : ro) - b;
-        i ? s.lineTo(Math.cos(a) * r, Math.sin(a) * r) : s.moveTo(r, 0);
+      const N = 240, K = 12, h = t / 2, c = b * Math.SQRT1_2, off = [0, 0, c, b, b, c, 0, 0, c, b, b, c], zs = [h, h, h - b + c, h - b, b - h, b - h - c, -h, -h, b - h - c, b - h, h - b, h - b + c];
+      const at = new Float64Array(N * K * 3), fn = new Float64Array(N * K * 3), un = new Float64Array(N * K * 3), pos = new Float32Array(N * K * 18), nor = new Float32Array(N * K * 18), id = (p, j) => ((j + N) % N * K + (p + K) % K) * 3;
+      const rim = Array.from({length: N}, (_, j) => { const a = j / N * 2 * Math.PI, r = (tooth ? tooth(a, ro) : ro) - b; return [Math.cos(a) * r, Math.sin(a) * r]; });
+      for (let j = 0; j < N; j++) {
+        const a = j / N * 2 * Math.PI, P = rim[(j + N - 1) % N], O = rim[j], Q = rim[(j + 1) % N], l0 = Math.hypot(O[0] - P[0], O[1] - P[1]), l1 = Math.hypot(Q[0] - O[0], Q[1] - O[1]);
+        const ux = (O[1] - P[1]) / l0, uy = (P[0] - O[0]) / l0, vx = (Q[1] - O[1]) / l1, vy = (O[0] - Q[0]) / l1, k = 1 / (1 + ux * vx + uy * vy);      /* the bevel grows square to the edge, round the teeth too */
+        for (let p = 0; p < K; p++) { const i = id(p, j), out = p > 0 && p < 7, r = ri + b - off[p]; at[i] = out ? O[0] + (ux + vx) * k * off[p] : Math.cos(a) * r; at[i + 1] = out ? O[1] + (uy + vy) * k * off[p] : Math.sin(a) * r; at[i + 2] = zs[p]; }
       }
-      const h = new T.Path(); h.absarc(0, 0, ri + b, 0, 2 * Math.PI, true); s.holes.push(h);
-      const g = new T.ExtrudeGeometry(s, {depth: t - 2 * b, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 2, curveSegments: 180});
-      g.translate(0, 0, -(t - 2 * b) / 2);
-      return radial(crease(g, .6));
+      for (let j = 0; j < N; j++) for (let p = 0; p < K; p++) {                    /* a normal per tile, as long as the tile is large */
+        const A = id(p, j), B = id(p + 1, j), C = id(p + 1, j + 1), D = id(p, j + 1), ax = at[C] - at[A], ay = at[C + 1] - at[A + 1], az = at[C + 2] - at[A + 2], bx = at[D] - at[B], by = at[D + 1] - at[B + 1], bz = at[D + 2] - at[B + 2];
+        const x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx, l = Math.sqrt(x * x + y * y + z * z) || 1; fn[A] = x; fn[A + 1] = y; fn[A + 2] = z; un[A] = x / l; un[A + 1] = y / l; un[A + 2] = z / l;
+      }
+      let o = 0; const cos = Math.cos(.6), put = (q, p, j) => {
+        let x = 0, y = 0, z = 0; for (let k = 0; k < 4; k++) { const e = id(p - (k & 1), j - (k >> 1)); if (un[e] * un[q] + un[e + 1] * un[q + 1] + un[e + 2] * un[q + 2] > cos) { x += fn[e]; y += fn[e + 1]; z += fn[e + 2]; } }
+        const i = id(p, j), l = Math.sqrt(x * x + y * y + z * z) || 1; pos[o] = at[i]; pos[o + 1] = at[i + 1]; pos[o + 2] = at[i + 2]; nor[o] = x / l; nor[o + 1] = y / l; nor[o + 2] = z / l; o += 3; };
+      for (let j = 0; j < N; j++) for (let p = 0; p < K; p++) { const q = id(p, j); put(q, p, j); put(q, p + 1, j); put(q, p + 1, j + 1); put(q, p, j); put(q, p + 1, j + 1); put(q, p, j + 1); }
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3)); return radial(g);
     }
     function radial(g){
       const p = g.attributes.position, n = g.attributes.normal, t = new Float32Array(p.count * 4);
@@ -2371,7 +2399,7 @@ html{color-scheme:dark;scrollbar-color:#4A3A2C #0A0908}
       fragmentShader: 'uniform float k;uniform vec3 c;varying vec2 u;void main(){float a=pow(max(0.,1.-length(u)),2.4)*k;gl_FragColor=vec4(c*a,a*.5);}'})); return m; };
 
     /* a dark studio with soft boxes: this is what the metal reflects */
-    const env = (() => {
+    const env = await (async () => {
       const s = new T.Scene(); s.background = new T.Color('#0B0A09');
       const box = (w, h, x, y, z, c, k, e) => {
         const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.ShaderMaterial({side: T.DoubleSide, transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: {c: {value: new T.Color(c).multiplyScalar(k)}, e: {value: e || .22}},
@@ -2382,12 +2410,17 @@ html{color-scheme:dark;scrollbar-color:#4A3A2C #0A0908}
       box(8, 3.4, 0, 7, 3, '#FFF6EA', 11); box(1.7, 9, -7, 1.5, 3, '#FFE2C2', 10); box(1.1, 9, 7, 2, 1.5, '#F4F6FF', 11);
       box(10, 1.1, 0, 2.4, -8, '#F6D3A8', 9); box(.5, 6, 3.6, 1, 7.2, '#FFFFFF', 5); box(.5, 6, -3.2, 2.5, 7.4, '#FFE9D2', 4);
       box(20, 9, -4, 3, 11, '#EADFD2', .8, .5); box(17, 7, 0, -7, 5, '#E0A772', .75, .5);
-      const pm = new T.PMREMGenerator(R), rt = pm.fromScene(s, .018); pm.dispose();
+      /* the reflections need programs of their own. A first run that draws nothing shows which; they are ordered, and the real run finds them done */
+      const want = new Set(), eye = new T.PerspectiveCamera(); let dry = true, cube;
+      const pm = new T.PMREMGenerator(new Proxy(R, {get: (r, k) => !dry ? r[k] : k === 'render' ? o => { if (o.isMesh) { want.add(o.material); cube = o.geometry; } } : k === 'setRenderTarget' ? () => {} : r[k]}));
+      pm.fromScene(s, .018).dispose(); R.setRenderTarget(apart); R.compile(s, eye); want.forEach(m => R.compile(new T.Mesh(cube, m), eye)); R.setRenderTarget(null);
+      await linked(); dry = false; const rt = pm.fromScene(s, .018); pm.dispose();
       return rt.texture;
     })();
 
     /* glow: bright spots spill a little light, the way a lens sees them. Works on the finished
        frame, so colours stay as they are: copy, keep the brightest, blur in steps, add back. */
+    let passes;
     const glow = (() => {
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array([0, 0, 2, 0, 0, 2]), 2));
       const quad = new T.Mesh(g), s = new T.Scene(), c = new T.Camera(), sets = new Map(), O = new T.Vector2(); quad.frustumCulled = false; s.add(quad);
@@ -2399,6 +2432,7 @@ html{color-scheme:dark;scrollbar-color:#4A3A2C #0A0908}
       const down = pass(four + 'void main(){gl_FragColor=vec4((s(vec2(-1.,-1.))+s(vec2(1.,-1.))+s(vec2(-1.,1.))+s(vec2(1.,1.)))*.125+s(vec2(0.))*.5,1.);}', {blending: T.NoBlending});
       const up = pass(four + 'void main(){gl_FragColor=vec4(((s(vec2(-1.,0.))+s(vec2(1.,0.))+s(vec2(0.,-1.))+s(vec2(0.,1.)))*.17+(s(vec2(-.7,-.7))+s(vec2(.7,-.7))+s(vec2(-.7,.7))+s(vec2(.7,.7)))*.08)*k,1.);}', {blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor});
       const mix = pass('void main(){vec2 e=min(u,1.-u);vec3 c=texture2D(t,u).rgb*k*smoothstep(0.,.07,e.x)*smoothstep(0.,.07,e.y);c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.99,78.23)))*43758.5)-.5)/300.*step(.002,c.r);gl_FragColor=vec4(max(c,0.),max(c.r,max(c.g,c.b))*.45);}', {transparent: true, blending: T.CustomBlending, blendSrc: T.OneMinusDstColorFactor, blendDst: T.OneFactor, blendSrcAlpha: T.OneFactor, blendDstAlpha: T.OneMinusSrcAlphaFactor});
+      passes = [pick, down, up, mix];
       const run = (m, tex, w, h, to) => { m.uniforms.t.value = tex; m.uniforms.p.value.set(1 / w, 1 / h); quad.material = m; R.setRenderTarget(to); R.render(s, c); };
       return v => {
         const key = v.w + 'x' + v.h; let q = sets.get(key);
@@ -2418,15 +2452,17 @@ html{color-scheme:dark;scrollbar-color:#4A3A2C #0A0908}
       };
     })();
 
+    R.shadowMap.enabled = await shading || await shade(T.BasicShadowMap); if (dead) return;
+
     const mouse = {x: innerWidth / 2, y: innerHeight / 2};
     if (fine && !reduced) addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; }, {passive: true});
 
     /* ---------- scene plumbing ---------- */
-    const views = [];
+    const views = [], ready = 1;
     let quality = 1;
     function view(host, canvas, cls, dprMax, build){
-      const v = {host, canvas, cls, dprMax, ctx: canvas.getContext('2d'), w: 0, h: 0, vis: false, near: false, built: false, mx: 0, my: 0, p: 0, t: 0, glow: .55, spin: .5, still: true};
-      v.make = () => { v.built = true; v.scene = new T.Scene(); v.scene.environment = env; Object.assign(v, build(v)); fit(v); };
+      const v = {host, canvas, cls, dprMax, ctx: canvas.getContext('2d'), w: 0, h: 0, vis: false, near: false, ready: false, mx: 0, my: 0, p: 0, t: 0, sweep: 0, glow: .55, spin: .5, still: true};
+      v.make = async () => { v.scene = new T.Scene(); v.scene.environment = env; Object.assign(v, await build(v)); v.built = true; fit(v); };   /* a builder may pause between its pieces */
       new IntersectionObserver(e => { v.near = e[e.length - 1].isIntersecting; kick(); }, {rootMargin: '70% 0px'}).observe(host);
       new IntersectionObserver(e => { v.vis = e[e.length - 1].isIntersecting; kick(); }).observe(host);
       if ('ResizeObserver' in window) new ResizeObserver(() => { v.dirty = v.still = true; kick(); }).observe(canvas);
@@ -2441,26 +2477,30 @@ html{color-scheme:dark;scrollbar-color:#4A3A2C #0A0908}
       if (v.canvas.width !== v.w || v.canvas.height !== v.h) { v.canvas.width = v.w; v.canvas.height = v.h; }
       if (v.built && v.frame) v.frame(v.cw / v.ch);
     }
-    function draw(v){
-      if (!v.w || !v.h) return;
-      if (glc.width < v.w || glc.height < v.h) R.setSize(Math.max(glc.width, v.w), Math.max(glc.height, v.h), false);
-      R.setViewport(0, 0, v.w, v.h); R.setScissor(0, 0, v.w, v.h); R.setScissorTest(true);
+    function shoot(v){
       R.toneMapping = v.tone === undefined ? T.ACESFilmicToneMapping : v.tone; R.toneMappingExposure = 1.25 * (v.expo || 1);
       /* the lights sweep across the metal as the page moves */
       if (v.scene.environment) v.scene.environmentRotation.set(0, v.mx * v.spin + v.sweep * v.spin, 0);
-      R.clear(); R.render(v.scene, v.cam);
+      R.render(v.scene, v.cam);
+    }
+    const room = (w, h) => { if (glc.width < w || glc.height < h) R.setSize(Math.max(glc.width, w), Math.max(glc.height, h), false); };
+    function draw(v){
+      if (!v.w || !v.h) return;
+      room(v.w, v.h); R.setRenderTarget(null);
+      R.setViewport(0, 0, v.w, v.h); R.setScissor(0, 0, v.w, v.h); R.setScissorTest(true);
+      R.clear(); shoot(v);
       if (v.glow && quality > .6) glow(v);
       v.ctx.clearRect(0, 0, v.w, v.h);
       v.ctx.drawImage(glc, 0, glc.height - v.h, v.w, v.h, 0, 0, v.w, v.h);
     }
     /* pin an HTML label to a point in the scene, so text stays sharp */
     function pin(v, el, p, ax, ay){
-      P1.copy(p).project(v.cam);
+      v.cam.updateMatrixWorld(); P1.copy(p).project(v.cam);   /* a still is placed once, before its camera was ever used */
       const x = (P1.x * .5 + .5) * v.cw, y = (-P1.y * .5 + .5) * v.ch;
       el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(' + ax + '%,' + ay + '%)';
     }
 
-    let raf = 0, last = 0, slow = 0, seen = 0;
+    let raf = 0, last = 0, slow = 0, seen = 0, downs = 0, base = 16.7, tried = false, rest = 0, bare = [];
     function kick(){ if (!raf && !dead) raf = requestAnimationFrame(tick); }
     function tick(now){
       raf = 0;
@@ -2468,28 +2508,73 @@ html{color-scheme:dark;scrollbar-color:#4A3A2C #0A0908}
       const gap = now - last, dt = Math.min(.05, gap / 1000 || .016); last = now;
       let busy = false;
       for (const v of views) {
-        if (!v.near) continue;
-        if (!v.built) { v.make(); busy = true; break; }          /* one build per frame */
+        if (!v.near || !v.ready) continue;
         if (!v.vis && v.shown) continue;
         if (v.dirty) { fit(v); v.dirty = false; }
-        const r = v.canvas.getBoundingClientRect(); v.sweep = reduced ? 0 : clamp((r.top + r.height / 2) / innerHeight - .5, -1, 1) * 1.6;
+        const r = v.canvas.getBoundingClientRect(); let mid = (r.top + r.height / 2) / innerHeight - .5; if (v.end) { v.more = Math.max(0, html.scrollHeight - innerHeight - scrollY) / innerHeight; mid = Math.min(mid, v.more); }   /* the last one stops where the page does, not in the middle */
+        v.sweep = reduced ? 0 : clamp(mid, -1, 1) * 1.6;
         if (reduced) { if (!v.still) continue; v.update(v, 0, r, true); draw(v); v.still = false; show(v); continue; }
         v.t += dt;
         const k = 1 - Math.exp(-dt * 4.5);
         /* the mouse leans each scene; on touch screens it sways slowly by itself */
         v.mx += ((fine ? clamp((mouse.x - r.left - r.width / 2) / innerWidth, -1, 1) : Math.sin(v.t * .62) * .42) - v.mx) * k;
-        v.my += ((fine ? clamp((mouse.y - r.top - r.height / 2) / innerHeight, -1, 1) : Math.sin(v.t * .47 + 1) * .24) - v.my) * k;
-        v.update(v, dt, r, false); draw(v); show(v);
+        v.my += ((fine ? clamp((mouse.y - r.top - r.height / 2) / innerHeight, v.end ? -.12 : -1, 1) : Math.sin(v.t * .47 + 1) * .24) - v.my) * k;   /* leaning further back, the envelope would mirror the top lamp */
+        if (!rest) { v.update(v, dt, r, false); draw(v); show(v); }
         if (v.vis) busy = true;
       }
       /* if the device can't keep up, draw fewer pixels instead of dropping frames */
-      if (busy && gap < 250) {
-        slow = slow * .95 + gap * .05;
-        if (++seen > 90 && slow > 24 && quality > .55) { quality *= .8; seen = 0; slow = 16; views.forEach(v => { v.dirty = true; }); }
+      if (busy && gap < 250 && !left) {
+        const sharp = q => { quality = Math.min(1, q); seen = 0; slow = 16; views.forEach(v => { v.dirty = true; }); }, less = () => { downs++; sharp(quality * .8); };
+        if (rest) {                                                                 /* a few frames without drawing: still slow? then the browser itself is held back (Low Power Mode gives 30 a second), and a blurry picture would not help */
+          bare.push(gap); if (!--rest) { bare = bare.slice(4).sort((a, b) => a - b); base = bare[bare.length >> 1]; seen = 0; if (slow > Math.max(24, base * 1.35)) less(); }
+        } else {
+          slow = slow * .95 + gap * .05; seen++; if (seen > 90 && slow < 20) { base = 16.7; tried = false; }
+          if (seen > 90 && slow > Math.max(24, base * 1.35) && quality > .55) { if (tried) less(); else { tried = true; rest = 9; bare = []; } }
+          else if (seen > 420 && slow < Math.max(17.6, base * 1.06) && quality < 1 && downs < 3) { downs += .5; sharp(quality / .8); }   /* it was a passing load: sharpen up again */
+        }
       }
       if (busy) kick();
     }
     function show(v){ if (!v.shown) { v.shown = true; if (v.cls) html.classList.add(v.cls); if (v.onshow) v.onshow(); } }
+
+    /* Getting ready, all in the background: a scene is built piece by piece, its programs are ordered, and every object is
+       drawn once in a corner of 8 by 8 pixels, because the first draw is the slow one. Nearest scene first. Only then is it
+       shown, so nothing holds the page up while you scroll. */
+    const met = new Set(); let t0 = 0;
+    const lull = () => new Promise(done => ready && window.requestIdleCallback ? requestIdleCallback(done, {timeout: 90}) : setTimeout(done, ready ? 12 : 0));
+    async function breath(now){ if (performance.now() - t0 < (ready ? now ? 0 : 4 : 12)) return; if (ready) await caught(); await lull(); t0 = performance.now(); }
+    function touch(v, o){
+      const up = [], cull = o.frustumCulled, n = o.count, w = glc.width, h = glc.height; let fresh = false;
+      for (let q = o; q; q = q.parent) if (!q.visible) { up.push(q); q.visible = true; }
+      o.frustumCulled = false; if (n === 0) o.count = 1; o.layers.enable(1); v.cam.layers.set(1);
+      R.setRenderTarget(null); R.setViewport(0, 0, 8, 8); shoot(v); R.setViewport(0, 0, w, h);
+      v.cam.layers.set(0); o.layers.disable(1); o.frustumCulled = cull; if (n === 0) o.count = 0; up.forEach(q => { q.visible = false; });
+      [].concat(o.material).forEach(m => { const p = R.properties.get(m).currentProgram; if (!met.has(p)) { met.add(p); fresh = true; } }); return fresh;
+    }
+    const made = v => v.pre || (v.pre = (async () => {                               /* build a set and order its programs */
+      await v.make(); const all = []; let shadows = false;
+      v.scene.traverse(o => { if (o.isLight) { let q = o; while (q && q.visible) q = q.parent; if (!q) { o.layers.enable(1); shadows = shadows || o.castShadow; } } else if (o.isMesh || o.isPoints || o.isLine) all.push(o); });
+      for (const o of all) { await breath(); if (dead) return all; R.toneMapping = v.tone === undefined ? T.ACESFilmicToneMapping : v.tone; order(o, v.cam, v.scene, shadows); }
+      await linked(); return all;
+    })());
+    async function prepare(v){ let fresh = false; for (const o of await made(v)) { await breath(fresh); if (dead) return; fresh = touch(v, o); } v.born = v.on ? 0 : 1; v.ready = true; }
+    let left = 1;
+    const far = v => { const r = v.host.getBoundingClientRect(); return r.bottom < 0 ? 2 - r.bottom / innerHeight * 2 : Math.max(0, r.top / innerHeight - 1); };
+    async function begin(){
+      const g = new T.PlaneGeometry(2, 2); g.deleteAttribute('normal');   /* a plane like the glow's own, or its programs would not match */
+      const q = new T.Mesh(g), s = new T.Scene(), c = new T.Camera(), pass = m => { q.material = m; order(q, c, s); }; s.add(q);
+      R.setRenderTarget(apart); passes.slice(0, 3).forEach(pass); R.setRenderTarget(null); pass(passes[3]);
+      views.forEach(fit); room(Math.max(16, ...views.map(v => v.w)), Math.max(16, ...views.map(v => v.h)));
+      const rest = views.slice().sort((a, b) => far(a) - far(b)); left = rest.length; made(rest[0]).catch(() => {}); await linked();
+      for (const m of passes) { await breath(true); if (dead) return; const p = R.properties.get(m).currentProgram; if (p) p.getUniforms(); }   /* Safari finishes a program on its first use: use the glow once, tiny, before anything is shown */
+      await breath(true); if (dead) return; R.setScissorTest(false); R.setViewport(0, 0, 64, 64); glow({w: 64, h: 64, glow: 0});
+      while (rest.length) {
+        rest.sort((a, b) => far(a) - far(b)); const v = rest.shift();
+        try { if (rest[0]) made(rest[0]).catch(() => {}); await prepare(v); } catch (e) { console.warn('3d', v.cls, e); }
+        if (dead) return; left = rest.length; seen = 0; slow = 16; kick();
+      }
+      html.classList.add('g3-all');
+    }
 
     /* ====================================================================
        5. Card objects: small machined pieces that replace the line icons.
@@ -2682,7 +2767,7 @@ html{color-scheme:dark;scrollbar-color:#4A3A2C #0A0908}
         let p = 0;
         return {
           cam, onshow(){ h.parentElement.classList.add('on3'); },
-          frame(a){ cam.position.z = Math.max(1.72, 1.86 / a) / Math.tan(cam.fov * Math.PI / 360); cam.aspect = a; cam.updateProjectionMatrix(); },
+          frame(a){ cam.position.z = Math.max({listen: 1.86, check: 2.02}[h.dataset.o] || 1.72, 1.86 / a) / Math.tan(cam.fov * Math.PI / 360); cam.aspect = a; cam.updateProjectionMatrix(); },
           update(v, dt, r, still){
             const c = (r.top + r.height / 2) / innerHeight, goal = still ? 1 : clamp((1.06 - c) / .24);
             p += (goal - p) * (still ? 1 : 1 - Math.exp(-dt * 6));
@@ -2700,73 +2785,88 @@ html{color-scheme:dark;scrollbar-color:#4A3A2C #0A0908}
           the messages floating just above the glass.
        ==================================================================== */
     const ph3 = document.getElementById('phone3'), thread = document.getElementById('pThread');
-    if (ph3 && thread) view(ph3, ph3.querySelector('canvas'), 'g3-phone', 2.5, v => {
+    if (ph3 && thread) view(ph3, ph3.querySelector('canvas'), 'g3-phone', 2.5, async v => {
       v.glow = .2; v.floor = .8;                                                  /* it carries text, so keep it sharp */
       const S = v.scene, cam = new T.PerspectiveCamera(20, 1, 1, 80), root = new T.Group(); S.add(root);
       const PW = 3, PH = 6.1, W = 720, H = Math.round(W * (PH - .2) / (PW - .2)), K = W / 300;
       const flat = (w, h, r) => { const g = new T.ShapeGeometry(rr(w, h, r), 16), p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) / w + .5, p.getY(i) / h + .5); return g; };
       put(root, plate(rr(PW, PH, .5), .34, .06, 24), metal('#A67B57', 1, .26)); put(root, plate(rr(PW - .06, PH - .06, .47), .3, .02, 24), MT.bk, 0, 0, .025);
-      put(root, plate(rr(PW - .1, PH - .1, .46), .05, .012, 24), metal('#7A6049', .62, .4), 0, 0, -.16);
+      await breath(); put(root, plate(rr(PW - .1, PH - .1, .46), .05, .012, 24), metal('#7A6049', .62, .4), 0, 0, -.16);
       { const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d'); x.font = '700 92px "Bricolage Grotesque","Instrument Sans",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#F0C79C'; x.fillText('DalesAI', 256, 66); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; const m = new T.Mesh(new T.PlaneGeometry(1.5, .375), new T.MeshStandardMaterial({map: t, transparent: true, metalness: .5, roughness: .3, emissive: '#5A3A20', emissiveMap: t, depthWrite: false})); m.rotation.y = Math.PI; m.position.set(0, -.5, -.206); root.add(m); }
-      [[-1.52, 1.5, .34], [-1.52, .95, .5], [-1.52, .3, .5], [1.52, .8, .8]].forEach(q => put(root, plate(rr(.07, q[2], .03), .14, .02), MT.pa, q[0], q[1], 0));
+      await breath(); [[-1.52, 1.5, .34], [-1.52, .95, .5], [-1.52, .3, .5], [1.52, .8, .8]].forEach(q => put(root, plate(rr(.07, q[2], .03), .14, .02), MT.pa, q[0], q[1], 0));
       put(root, plate(rr(1.36, 1.4, .36), .12, .04, 18), MT.dk, -.62, 2.15, -.24);
-      [[-.92, 2.45], [-.92, 1.85], [-.32, 2.15]].forEach(p => { put(root, coin(.25, .16), MT.br, p[0], p[1], -.33); put(root, coin(.19, .18), metal('#07080B', .6, .08), p[0], p[1], -.335); put(root, coin(.07, .19), metal('#1B2A44', .9, .1), p[0], p[1], -.337); });
-      const layer = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return {x: c.getContext('2d'), t}; };
-      const bg = layer(), fg = layer(), sg = flat(PW - .2, PH - .2, .41);
-      const base = new T.Mesh(sg, new T.MeshBasicMaterial({map: bg.t, toneMapped: false})); base.position.z = .182; root.add(base);
-      const msgs = new T.Mesh(sg, new T.MeshBasicMaterial({map: fg.t, transparent: true, depthWrite: false, toneMapped: false})); root.add(msgs);
+      await breath(); [[-.92, 2.45], [-.92, 1.85], [-.32, 2.15]].forEach(p => { put(root, coin(.25, .16), MT.br, p[0], p[1], -.33); put(root, coin(.19, .18), metal('#07080B', .6, .08), p[0], p[1], -.335); put(root, coin(.07, .19), metal('#1B2A44', .9, .1), p[0], p[1], -.337); });
+      await breath(); const layer = (w, h) => { const c = document.createElement('canvas'); c.width = Math.round(w * K); c.height = Math.round(h * K); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return {x: c.getContext('2d'), t}; };
+      const HH = H / K, U = (PW - .2) / 300, sg = flat(PW - .2, PH - .2, .41), bg = layer(300, HH), hd = layer(300, 60), skin = (t, clear) => new T.MeshBasicMaterial({map: t, transparent: !!clear, depthWrite: !clear, toneMapped: false});
+      const base = new T.Mesh(sg, skin(bg.t)); base.position.z = .182; root.add(base);
+      const headline = new T.Mesh(new T.PlaneGeometry(300 * U, 60 * U), skin(hd.t)); headline.position.set(0, (HH / 2 - 80) * U, .1835); root.add(headline);
+      /* every message is its own small picture, sent to the graphics chip once, when it arrives. The chip does all the moving:
+         sending the whole chat again and again is slow in Safari */
+      const CW = 272, CH = 164, FOOT = 134, msgs = new T.Group(), at = {in: 22, out: CW - 22, mid: CW / 2}, bubble = {}; root.add(msgs);
+      await breath(); for (const k in at) bubble[k] = new T.PlaneGeometry(CW * U, CH * U).translate((CW / 2 - at[k]) * U, (FOOT - CH / 2) * U, 0);
+      const slots = Array.from({length: 8}, (_, i) => { const q = layer(CW, CH), m = new T.Mesh(bubble.in, skin(q.t, true)); m.visible = false; m.renderOrder = i + 1; msgs.add(m); return {x: q.x, t: q.t, m, n: null, side: 'in', h: 0, gap: 0, y: 0}; });
+      const dots = [0, 1, 2].map(i => { const d = new T.Mesh(new T.CircleGeometry(3.4 * U, 22), lit('#8F857C')); d.position.set((18 + i * 11) * U, 17 * U, .006); return d; }), typing = new T.Group(); typing.add(...dots); typing.visible = false; msgs.add(typing);
       const glare = new T.Mesh(sg, new T.ShaderMaterial({transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: {k: {value: 0}},
         vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
         fragmentShader: 'uniform float k;varying vec2 u;void main(){float d=u.x+u.y*.55-k;float a=smoothstep(.0,.05,d)*smoothstep(.42,.36,d)*.075+smoothstep(.46,.48,d)*smoothstep(.56,.54,d)*.05;gl_FragColor=vec4(vec3(1.,.93,.84)*a,a);}'})); glare.position.z = .19; root.add(glare);
-      key(S, -4, 6, 9, 2.4, 5, 30); const rim = new T.DirectionalLight('#F0BE8C', 2.2); rim.position.set(5, 2, -4); S.add(rim);
+      await breath(); key(S, -4, 6, 9, 2.4, 5, 30); const rim = new T.DirectionalLight('#F0BE8C', 2.2); rim.position.set(5, 2, -4); S.add(rim);
 
       /* read the chat that is already running in the page */
       const born = new WeakMap(), av = document.querySelector('.p-avatar'), nm = document.querySelector('.p-name'), sb = document.querySelector('.p-sub');
       const sans = '"Instrument Sans",sans-serif', mono = '"JetBrains Mono",monospace';
-      let dirty = true, buzz = 0, drawn = -1, head = '';
+      let dirty = true, buzz = 0, head = '';
       new MutationObserver(l => { dirty = true; l.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && !born.has(n)) { born.set(n, v.t); if (v.shown && !n.classList.contains('typing') && !n.classList.contains('out')) buzz = 1; } })); if (reduced) { v.still = true; kick(); } }).observe(thread, {childList: true});
       const spaced = (x, s) => { if ('letterSpacing' in x) x.letterSpacing = s; };
       function wrap(x, s, w){ const out = []; let line = ''; s.split(' ').forEach(k => { const t = line ? line + ' ' + k : k; if (x.measureText(t).width > w && line) { out.push(line); line = k; } else line = t; }); out.push(line); return out; }
-      function top(){
-        const x = bg.x, h = [av, nm, sb].map(e => e ? e.textContent : ''); head = h.join('|');
-        x.setTransform(K, 0, 0, K, 0, 0); const HH = H / K, g = x.createLinearGradient(0, 0, 90, HH); g.addColorStop(0, '#241A12'); g.addColorStop(.45, '#130E0A'); g.addColorStop(1, '#0B0807'); x.fillStyle = g; x.fillRect(0, 0, 300, HH);
+      const back = (x, h) => { const g = x.createLinearGradient(0, 0, 90, HH); g.addColorStop(0, '#241A12'); g.addColorStop(.45, '#130E0A'); g.addColorStop(1, '#0B0807'); x.fillStyle = g; x.fillRect(0, 0, 300, h); };
+      function shell(){                                                          /* what never changes: clock, battery, message box */
+        const x = bg.x; x.setTransform(K, 0, 0, K, 0, 0); back(x, HH);
         x.fillStyle = '#F2ECE4'; x.textBaseline = 'middle'; x.textAlign = 'left'; spaced(x, '0px'); x.font = '600 14px ' + sans; x.fillText('6:43', 32, 30);
         x.fillStyle = '#000'; x.beginPath(); x.roundRect(105, 17, 90, 26, 13); x.fill();
         x.strokeStyle = 'rgba(242,236,228,.5)'; x.lineWidth = 1.2; x.beginPath(); x.roundRect(243, 24, 23, 12, 3.6); x.stroke(); x.fillStyle = '#F2ECE4'; x.beginPath(); x.roundRect(245, 26, 15, 8, 2); x.fill(); [0, 1, 2, 3].forEach(i => x.fillRect(222 + i * 4, 33 - i * 2.4, 2.6, 3 + i * 2.4));
-        x.fillStyle = 'rgba(181,131,90,.22)'; x.strokeStyle = 'rgba(226,181,138,.6)'; x.beginPath(); x.arc(40, 78, 19, 0, 7); x.fill(); x.stroke(); x.fillStyle = '#E8BE95'; x.textAlign = 'center'; x.font = '500 12px ' + mono; x.fillText(h[0], 40, 78.5);
-        x.textAlign = 'left'; x.fillStyle = '#F2ECE4'; x.font = '600 16px ' + sans; x.fillText(h[1], 69, 71); x.fillStyle = 'rgba(242,236,228,.62)'; x.font = '500 9.5px ' + mono; spaced(x, '.6px'); x.fillText(h[2].toUpperCase(), 69, 89, 214); spaced(x, '0px');
-        x.fillStyle = 'rgba(226,181,138,.16)'; x.fillRect(16, 108, 268, 1);
         x.fillStyle = 'rgba(242,236,228,.05)'; x.strokeStyle = 'rgba(226,181,138,.2)'; x.beginPath(); x.roundRect(16, HH - 62, 268, 34, 17); x.fill(); x.stroke(); x.fillStyle = 'rgba(242,236,228,.42)'; x.font = '400 13px ' + sans; x.fillText('Text message', 32, HH - 44.5);
         x.fillStyle = '#D9A06C'; x.beginPath(); x.arc(266, HH - 45, 12, 0, 7); x.fill(); x.strokeStyle = '#170F09'; x.lineWidth = 2; x.beginPath(); x.moveTo(266, HH - 39.5); x.lineTo(266, HH - 50); x.moveTo(261.5, HH - 46); x.lineTo(266, HH - 50.5); x.lineTo(270.5, HH - 46); x.stroke();
         x.fillStyle = 'rgba(242,236,228,.75)'; x.beginPath(); x.roundRect(103, HH - 12, 94, 4, 2); x.fill(); bg.t.needsUpdate = true;
       }
-      function chat(now){
-        const x = fg.x, kids = [...thread.children], fade = parseFloat(thread.style.opacity || 1), HH = H / K, rows = []; let y = 122, busy = false;
-        x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H); x.setTransform(K, 0, 0, K, 0, 0); x.textBaseline = 'middle';
-        kids.forEach(n => {
-          const c = n.classList, a = reduced ? 1 : clamp((now - (born.has(n) ? born.get(n) : -9)) / .38);
-          if (a < 1) busy = true;
-          if (c.contains('pchip')) { x.font = '500 9.5px ' + mono; spaced(x, '.5px'); const l = wrap(x, n.textContent.toUpperCase(), 236), w = Math.max(...l.map(s => x.measureText(s).width)) + 26, h = l.length * 14 + 12; rows.push({k: c.contains('ok') ? 'ok' : 'chip', l, w, h, y, a}); y += h + 11; spaced(x, '0px'); }
-          else if (c.contains('typing')) { busy = true; rows.push({k: 'typing', l: [], w: 58, h: 34, y, a}); y += 43; }
-          else { x.font = '500 14.5px ' + sans; const l = wrap(x, n.textContent, 196), w = Math.max(...l.map(s => x.measureText(s).width)) + 28, h = l.length * 20 + 18; rows.push({k: c.contains('out') ? 'out' : 'in', l, w, h, y, a}); y += h + 9; }
-        });
-        const over = Math.max(0, y - (HH - 72));
-        rows.forEach(q => {
-          const e = outC(q.a), s = .8 + .2 * e + Math.sin(q.a * Math.PI) * .05, out = q.k === 'out', mid = q.k === 'chip' || q.k === 'ok', px = mid ? 150 : out ? 284 : 16, py = q.y - over + q.h;
-          if (py < 116) return;
-          x.save(); x.globalAlpha = e * fade; x.translate(px, py); x.scale(s, s); const X = mid ? -q.w / 2 : out ? -q.w : 0;
-          if (!mid) { x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 16 * K; x.shadowOffsetY = 7 * K; }
-          const g = x.createLinearGradient(0, -q.h, 0, 0);
-          if (q.k === 'ok') { x.fillStyle = 'rgba(28,72,46,.95)'; } else if (mid) { x.fillStyle = 'rgba(58,46,36,.9)'; } else { (out ? ['#E6B487', '#BC8457'] : ['#43342A', '#2C211A']).forEach((k, i) => g.addColorStop(i, k)); x.fillStyle = g; }
-          x.beginPath(); x.roundRect(X, -q.h, q.w, q.h, mid ? Math.min(13, q.h / 2) : out ? [18, 18, 6, 18] : [18, 18, 18, 6]); x.fill(); x.shadowColor = 'transparent';
-          x.strokeStyle = q.k === 'ok' ? 'rgba(74,222,128,.45)' : out ? 'rgba(255,232,205,.5)' : 'rgba(226,181,138,.22)'; x.lineWidth = 1; x.stroke();
-          if (q.k === 'typing') { for (let i = 0; i < 3; i++) { x.fillStyle = 'rgba(242,236,228,' + (.35 + .5 * Math.max(0, Math.sin(now * 6.3 - i * .9))).toFixed(2) + ')'; x.beginPath(); x.arc(18 + i * 11, -17, 3.4, 0, 7); x.fill(); } }
-          else { x.fillStyle = q.k === 'ok' ? '#7CF0A6' : mid ? 'rgba(242,236,228,.78)' : out ? '#170F09' : '#F2ECE4'; x.textAlign = mid ? 'center' : 'left'; x.font = mid ? '500 9.5px ' + mono : '500 14.5px ' + sans; if (mid) spaced(x, '.5px'); const lh = mid ? 14 : 20; q.l.forEach((s, i) => x.fillText(s, mid ? 0 : X + 14, -q.h + (mid ? 6 : 9) + lh * (i + .5) + .5)); spaced(x, '0px'); }
-          x.restore();
-        });
-        fg.t.needsUpdate = true; return busy || fade < 1;
+      function top(){                                                            /* who is texting */
+        const x = hd.x, h = [av, nm, sb].map(e => e ? e.textContent : ''); head = h.join('|');
+        x.setTransform(K, 0, 0, K, 0, -50 * K); back(x, 112); x.textBaseline = 'middle'; x.lineWidth = 1.2; spaced(x, '0px');
+        x.fillStyle = 'rgba(181,131,90,.22)'; x.strokeStyle = 'rgba(226,181,138,.6)'; x.beginPath(); x.arc(40, 78, 19, 0, 7); x.fill(); x.stroke(); x.fillStyle = '#E8BE95'; x.textAlign = 'center'; x.font = '500 12px ' + mono; x.fillText(h[0], 40, 78.5);
+        x.textAlign = 'left'; x.fillStyle = '#F2ECE4'; x.font = '600 16px ' + sans; x.fillText(h[1], 69, 71); x.fillStyle = 'rgba(242,236,228,.62)'; x.font = '500 9.5px ' + mono; spaced(x, '.6px'); x.fillText(h[2].toUpperCase(), 69, 89, 214); spaced(x, '0px');
+        x.fillStyle = 'rgba(226,181,138,.16)'; x.fillRect(16, 108, 268, 1); hd.t.needsUpdate = true;
       }
-      if (document.fonts && document.fonts.load) Promise.all(['600 16px "Instrument Sans"', '500 14px "Instrument Sans"', '500 10px "JetBrains Mono"'].map(f => document.fonts.load(f))).then(() => { head = ''; dirty = v.still = true; kick(); }, () => {});
+      function write(q, n, i){                                                   /* one message onto its own picture */
+        const x = q.x, c = n.classList, kind = c.contains('pchip') ? c.contains('ok') ? 'ok' : 'chip' : c.contains('typing') ? 'typing' : c.contains('out') ? 'out' : 'in', mid = kind === 'ok' || kind === 'chip', out = kind === 'out'; let l = [], w = 58, h = 34;
+        x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, CW * K, CH * K); x.setTransform(K, 0, 0, K, 0, 0); x.textBaseline = 'middle'; spaced(x, '0px');
+        if (mid) { x.font = '500 9.5px ' + mono; spaced(x, '.5px'); l = wrap(x, n.textContent.toUpperCase(), 236); w = Math.max(...l.map(s => x.measureText(s).width)) + 26; h = l.length * 14 + 12; }
+        else if (kind !== 'typing') { x.font = '500 14.5px ' + sans; l = wrap(x, n.textContent, 196); w = Math.max(...l.map(s => x.measureText(s).width)) + 28; h = l.length * 20 + 18; }
+        q.n = n; q.kind = kind; q.h = h; q.gap = mid ? 11 : 9; q.side = mid ? 'mid' : out ? 'out' : 'in'; q.m.geometry = bubble[q.side];
+        x.save(); x.translate(at[q.side], FOOT); const X = mid ? -w / 2 : out ? -w : 0, g = x.createLinearGradient(0, -h, 0, 0);
+        if (!mid) { x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 16 * K; x.shadowOffsetY = 7 * K; }
+        if (kind === 'ok') x.fillStyle = 'rgba(28,72,46,.95)'; else if (mid) x.fillStyle = 'rgba(58,46,36,.9)'; else { (out ? ['#E6B487', '#BC8457'] : ['#43342A', '#2C211A']).forEach((k, i) => g.addColorStop(i, k)); x.fillStyle = g; }
+        x.beginPath(); x.roundRect(X, -h, w, h, mid ? Math.min(13, h / 2) : out ? [18, 18, 6, 18] : [18, 18, 18, 6]); x.fill(); x.shadowColor = 'transparent';
+        x.strokeStyle = kind === 'ok' ? 'rgba(74,222,128,.45)' : out ? 'rgba(255,232,205,.5)' : 'rgba(226,181,138,.22)'; x.lineWidth = 1; x.stroke();
+        x.fillStyle = kind === 'ok' ? '#7CF0A6' : mid ? 'rgba(242,236,228,.78)' : out ? '#170F09' : '#F2ECE4'; x.textAlign = mid ? 'center' : 'left'; const lh = mid ? 14 : 20; l.forEach((s, i) => x.fillText(s, mid ? 0 : X + 14, -h + (mid ? 6 : 9) + lh * (i + .5) + .5));
+        x.restore(); q.t.needsUpdate = true;
+      }
+      let rows = [], shift = 0, gone = 1; const cDot = new T.Color(), cLow = new T.Color('#382B22'), cHigh = new T.Color('#F2ECE4');
+      function chat(all){                                                        /* the thread changed: one new picture per frame, so no frame has to wait for two */
+        const kids = [...thread.children].slice(-slots.length); let y = 122, sent = 0; rows = [];
+        slots.forEach(q => { if (!kids.includes(q.n)) { q.n = null; q.m.visible = false; } });
+        for (const n of kids) { let q = slots.find(q => q.n === n); if (!q) { if (sent++ && !all) { dirty = true; break; } q = slots.find(q => !q.n); write(q, n); } rows.push(q); q.m.renderOrder = rows.length; q.y = y; y += q.h + q.gap; }
+        return Math.max(0, y - (HH - 72));
+      }
+      let over = 0;
+      function move(t, dt, still){
+        const f = parseFloat(thread.style.opacity || 1), ease = still ? 1 : 1 - Math.exp(-dt * 12); if (rows.length < 2) shift = over; shift += (over - shift) * ease; gone += (f - gone) * ease; typing.visible = false;
+        rows.forEach(q => {
+          const a = still ? 1 : clamp((t - (born.has(q.n) ? born.get(q.n) : -9)) / .38), e = outC(a), py = q.y - shift + q.h; q.m.visible = py >= 116 && e * gone > .004; q.m.material.opacity = e * gone;
+          q.m.position.set(((q.side === 'mid' ? 150 : q.side === 'out' ? 284 : 16) - 150) * U, (HH / 2 - py) * U, Math.sin(a * Math.PI) * .07); q.m.scale.setScalar(.8 + .2 * e + Math.sin(a * Math.PI) * .05);
+          if (q.kind === 'typing' && q.m.visible && e > .9) { typing.visible = true; typing.position.copy(q.m.position); typing.scale.copy(q.m.scale); dots.forEach((d, i) => d.material.color.copy(cLow).lerp(cHigh, (.35 + .5 * Math.max(0, Math.sin(t * 6.3 - i * .9))) * gone)); }
+        });
+      }
+      if (document.fonts && document.fonts.load) Promise.all(['600 16px "Instrument Sans"', '500 14px "Instrument Sans"', '500 10px "JetBrains Mono"'].map(f => document.fonts.load(f))).then(() => { head = ''; slots.forEach(q => { q.n = null; }); shell(); dirty = v.still = true; kick(); }, () => {});
+      shell();
       let p = 0;
       return {
         cam,
@@ -2775,8 +2875,9 @@ html{color-scheme:dark;scrollbar-color:#4A3A2C #0A0908}
           const c = (r.top + r.height / 2) / innerHeight, goal = still ? 1 : clamp((1.16 - c) / .56);
           p += (goal - p) * (still ? 1 : 1 - Math.exp(-dt * 4.5));
           const e = smooth(p), off = still ? 0 : clamp(.5 - c, -.7, .7), t = v.t;
-          if ([av, nm, sb].map(q => q ? q.textContent : '').join('|') !== head) top();
-          if ((dirty || thread.style.opacity === '0') && (still || t - drawn > .03)) { drawn = t; dirty = chat(t) || thread.style.opacity === '0'; }
+          const who = [av, nm, sb].map(q => q ? q.textContent : '').join('|') !== head; if (who) top();
+          if (dirty && (still || !who)) { dirty = false; over = chat(still); }
+          move(t, dt, still || reduced);
           buzz *= Math.exp(-dt * 5);
           root.rotation.set(lerp(.55, .07, e) - off * .28 + v.my * .22, lerp(-3.7, -.3, e) + off * .75 + v.mx * .62, lerp(.42, .03, e) + Math.sin(t * 70) * .014 * buzz);
           root.position.set(Math.sin(t * 83) * .02 * buzz, still ? 0 : Math.sin(t * .95) * .07 + (1 - e) * 1.05, 0); root.scale.setScalar(lerp(.72, 1, e));
@@ -2791,28 +2892,28 @@ html{color-scheme:dark;scrollbar-color:#4A3A2C #0A0908}
           lock; loose parts pull together into one system.
        ==================================================================== */
     const why = document.getElementById('why3');
-    if (why) view(why, why.querySelector('canvas'), 'g3-why', 2, v => {
+    if (why) view(why, why.querySelector('canvas'), 'g3-why', 2, async v => {
       const S = v.scene, cam = new T.PerspectiveCamera(22, 1, 1, 60), root = new T.Group(), box = new T.Group(); S.add(root); root.add(box);
       v.glow = .75; v.spin = .6;
       const items = [...document.querySelectorAll('#editList .eli')], HS = 1.3, rnd = () => Math.random() * 2 - 1;
       put(root, turned([[0, 0], [2.3, 0], [2.36, .04], [2.36, .16], [2.3, .2], [2.02, .2], [1.98, .25], [0, .25]], 110), MT.yd, 0, -2.02, 0);
       put(root, new T.TorusGeometry(2.36, .02, 10, 120).rotateX(Math.PI / 2), MT.pa, 0, -1.88, 0); const hoop = put(root, new T.TorusGeometry(2.1, .014, 8, 120).rotateX(Math.PI / 2), lit(), 0, -1.81, 0); hoop.castShadow = false;
       root.add(inst(new T.BoxGeometry(1, 1, 1), MT.br, 60, i => { const a = i / 60 * 2 * Math.PI, big = i % 5 === 0; return {p: V(Math.cos(a) * 2.2, -1.815, Math.sin(a) * 2.2), ry: -a, s: V(big ? .12 : .06, .012, .016)}; }));
-      /* the frame */
+      await breath(); /* the frame */
       const parts = [], bar = slab(.15, HS * 2 - .3, .15, .04, .03, 3), cor = slab(.32, .32, .32, .07, .045, 3);
       const part = (geo, mat, p) => { const m = put(box, geo, mat, p.x, p.y, p.z); parts.push({m, p: p.clone(), d: p.clone().normalize(), r: V(rnd(), rnd(), rnd()), q: V(m.rotation.x, 0, 0)}); return parts[parts.length - 1]; };
       [-1, 1].forEach(a => [-1, 1].forEach(b => {
         part(bar, MT.dk, V(a * HS, b * HS, 0)); let q = part(bar, MT.dk, V(0, a * HS, b * HS)); q.q.set(0, Math.PI / 2, 0); q = part(bar, MT.dk, V(a * HS, 0, b * HS)); q.q.set(Math.PI / 2, 0, 0);
         [-1, 1].forEach(c => part(cor, MT.br, V(a * HS, b * HS, c * HS)));
       }));
-      /* glass walls that ripple where the data turns back */
+      await breath(); /* glass walls that ripple where the data turns back */
       const walls = [[0, 0, 1, 0, 0], [0, 0, -1, 0, Math.PI], [1, 0, 0, 0, Math.PI / 2], [-1, 0, 0, 0, -Math.PI / 2], [0, 1, 0, -Math.PI / 2, 0], [0, -1, 0, Math.PI / 2, 0]].map(q => {
         const m = new T.Mesh(new T.PlaneGeometry(2 * HS, 2 * HS), new T.ShaderMaterial({transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: {k: {value: 1}, a: {value: 9}, c: {value: new T.Vector2()}, s: {value: 0}},
           vertexShader: 'varying vec2 u;void main(){u=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
           fragmentShader: 'uniform float k,a,s;uniform vec2 c;varying vec2 u;void main(){vec2 q=abs(u)/1.3;float e=pow(max(q.x,q.y),9.)*.16;float d=length(u-c),w=(d-a*1.5)*9.;float r=exp(-w*w)*exp(-a*2.6)*1.1+exp(-d*d*26.)*exp(-a*5.)*.9;float g=(u.x*.7+u.y*.5-s);float h=smoothstep(0.,.12,g)*smoothstep(.62,.5,g)*.055;float o=(.012+e+h+r)*k;gl_FragColor=vec4(mix(vec3(1.,.86,.7),vec3(1.,.62,.3),clamp(r*2.,0.,1.))*o,o*.6);}'}));
         m.position.set(q[0] * HS, q[1] * HS, q[2] * HS); m.rotation.set(q[3], q[4], 0); box.add(m); return m;
       });
-      /* what is inside: 27 blocks that can act as one core, three models, or a pile of parts */
+      await breath(); /* what is inside: 27 blocks that can act as one core, three models, or a pile of parts */
       const cg = slab(.5, .5, .5, .1, .045, 3), hot = lit('#FFC07E'), warm = [MT.br, MT.pa, MT.cu], cubes = [];
       for (let i = 0; i < 27; i++) { const p = V(i % 3 - 1, (i / 3 | 0) % 3 - 1, (i / 9 | 0) - 1), on = [5, 9, 13, 17, 21, 25].includes(i); const m = put(box, cg, on ? hot : warm[i % 3 === 1 ? 1 : 0], 0, 0, 0); cubes.push({m, p, d: V(rnd(), rnd() * .7 + .1, rnd()).normalize(), r: V(rnd(), rnd(), rnd())}); }
       const lamp = new T.PointLight('#FFA95E', 6, 7, 1.5); box.add(lamp);
@@ -2824,7 +2925,7 @@ html{color-scheme:dark;scrollbar-color:#4A3A2C #0A0908}
       const w = [1, 0, 0], c0 = new T.Color('#FF9A4C'); let clock = 0, was = 0, flash = 0, turn = .6, p = 0;
       return {
         cam,
-        frame(a){ cam.aspect = a; v.dist = Math.max(2.66, 2.8 / a) / Math.tan(cam.fov * Math.PI / 360); cam.updateProjectionMatrix(); },
+        frame(a){ cam.aspect = a; v.dist = Math.max(2.95, 2.95 / a) / Math.tan(cam.fov * Math.PI / 360); cam.updateProjectionMatrix(); },
         update(v, dt, r, still){
           const t = still ? 2 : v.t, at = Math.max(0, items.findIndex(e => e.classList.contains('on'))), c = (r.top + r.height / 2) / innerHeight;
           p += ((still ? 1 : clamp((1.05 - c) / .3)) - p) * (still ? 1 : 1 - Math.exp(-dt * 4));
@@ -2849,7 +2950,7 @@ html{color-scheme:dark;scrollbar-color:#4A3A2C #0A0908}
           hoop.material.color.copy(c0).multiplyScalar(.45 + .25 * Math.sin(t * 1.4) + flash * 1.2);
           turn += dt * (.22 + flash * .5); box.rotation.y = still ? .6 : turn; box.position.y = -.2 + (still ? 0 : Math.sin(t * .9) * .05); near.position.set(-2.4 + v.mx * 5, 2.4, 4.4);
           root.rotation.y = v.mx * .5; root.scale.setScalar(lerp(.7, 1, outC(p)));
-          const el = .3 + v.my * .22; cam.position.set(0, Math.sin(el) * v.dist, Math.cos(el) * v.dist); cam.lookAt(0, -.2, 0);
+          const el = .3 + v.my * .22; cam.position.set(0, Math.sin(el) * v.dist, Math.cos(el) * v.dist); cam.lookAt(0, -.36, 0);
         }
       };
     });
@@ -2859,7 +2960,7 @@ html{color-scheme:dark;scrollbar-color:#4A3A2C #0A0908}
        ==================================================================== */
     const envl = document.getElementById('env3');
     if (envl) view(envl, envl.querySelector('canvas'), 'g3-env', 2, v => {
-      const S = v.scene, cam = new T.PerspectiveCamera(22, 1, 1, 60), root = new T.Group(); S.add(root); v.glow = .45; v.spin = .6;
+      const S = v.scene, cam = new T.PerspectiveCamera(22, 1, 1, 60), root = new T.Group(); S.add(root); v.glow = .45; v.spin = .35; v.end = true;
       const poly = q => { const s = new T.Shape(); q.forEach((k, i) => i ? s.lineTo(k[0], k[1]) : s.moveTo(k[0], k[1])); s.closePath(); return s; };
       put(root, plate(rr(3.4, 2.2, .14), .08, .02), MT.dk, 0, 0, -.13); put(root, plate(rr(3.44, 2.24, .16), .03, .008), MT.br, 0, 0, -.16);
       /* pocket: three folded panels */
@@ -2879,7 +2980,7 @@ html{color-scheme:dark;scrollbar-color:#4A3A2C #0A0908}
         cam,
         frame(a){ cam.aspect = a; cam.position.z = Math.max(2.35, 2.3 / a) / Math.tan(cam.fov * Math.PI / 360); cam.updateProjectionMatrix(); },
         update(v, dt, r, still){
-          const c = (r.top + r.height / 2) / innerHeight, goal = still ? 1 : clamp((1.0 - c) / .42), t = still ? 0 : v.t; p += (goal - p) * (still ? 1 : 1 - Math.exp(-dt * 3.2));
+          const c = (r.top + r.height / 2) / innerHeight, goal = still ? 1 : Math.max(clamp((1.0 - c) / .42), clamp(1 - v.more / .3)), t = still ? 0 : v.t; p += (goal - p) * (still ? 1 : 1 - Math.exp(-dt * 3.2));
           const o = smooth(span(p, .15, .6)), up = smooth(span(p, .45, 1));
           flap.rotation.x = -o * Math.PI * .94; flap.position.z = .16 - o * .3; sheet.position.set(0, lerp(-.05, 1.12, up) + Math.sin(t * 1.1) * .03 * up, .02); lamp.intensity = o * 1.6;
           near.position.set(-2 + v.mx * 5, 2, 4); root.rotation.set(-.08 + v.my * .24, -.2 + v.mx * .42 + (1 - p) * -.8, .05); root.position.set(0, -.78 + Math.sin(t * .8) * .06, 0); root.scale.setScalar(lerp(.8, 1, p));
@@ -2887,7 +2988,7 @@ html{color-scheme:dark;scrollbar-color:#4A3A2C #0A0908}
       };
     });
 
-    kick();
+    begin(); kick();
     addEventListener('scroll', () => { if (!raf) kick(); }, {passive: true});
     document.addEventListener('visibilitychange', () => { if (!document.hidden) { last = performance.now(); kick(); } });
   }

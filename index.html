@@ -1020,7 +1020,7 @@ html:not(.trip) .big3d,html:not(.trip) .snd{display:none}html:not(.trip) .dots{d
       cam.position.add(P0.applyQuaternion(cam.quaternion)); cam.updateMatrixWorld();
     }
 
-    let last = 0, Ys = -1, Gs = 0, vel = 0, slow = 16, seen = 0, downs = 0, lead = null, ready = 0, clock = 0, again = false;
+    let last = 0, Ys = -1, Gs = 0, vel = 0, slow = 16, seen = 0, downs = 0, base = 16.7, tried = false, rest = 0, bare = [], lead = null, ready = 0, clock = 0, again = false;
     const tintA = new T.Color('#C27A3C'), tintB = new T.Color(), mine = [];
     function step(now){
       if (dead) return; requestAnimationFrame(step);
@@ -1071,13 +1071,17 @@ html:not(.trip) .big3d,html:not(.trip) .snd{display:none}html:not(.trip) .dots{d
       sx = clamp(sx, -60, W + 60); sy = clamp(sy, -60, IH + 60);
       spark.k += ((ready > .5 ? 1 : 0) - spark.k) * (1 - Math.exp(-dt * 2)); spark.put(sx, sy, dt, clock);
 
-      paint(G); texts(dt); if (window.__tripTick) window.__tripTick(vel, Ys);
+      if (!rest) paint(G); texts(dt); if (window.__tripTick) window.__tripTick(vel, Ys);
 
       /* fewer pixels rather than dropped frames */
       if (gap < 250 && ready > 1) {
-        slow = slow * .95 + gap * .05; seen++;
-        if (seen > 90 && slow > 23 && quality > .5) { quality *= .82; downs++; seen = 0; slow = 16; size(); paint(G); }   /* a new size empties the canvas, so draw again at once */
-        else if (seen > 420 && slow < 17.6 && quality < 1 && downs < 3) { quality = Math.min(1, quality / .82); downs += .5; seen = 0; size(); paint(G); }   /* it was a passing load: sharpen up again */
+        const less = () => { quality *= .82; downs++; seen = 0; slow = 16; size(); paint(G); };   /* a new size empties the canvas, so draw again at once */
+        if (rest) {                                                                 /* a few frames without drawing: still slow? then the browser itself is held back (Low Power Mode gives 30 a second), and a blurry picture would not help */
+          bare.push(gap); if (--rest) return; bare = bare.slice(4).sort((a, b) => a - b); base = bare[bare.length >> 1]; seen = 0; if (slow > Math.max(23, base * 1.35)) less(); return;
+        }
+        slow = slow * .95 + gap * .05; seen++; if (seen > 90 && slow < 20) { base = 16.7; tried = false; }
+        if (seen > 90 && slow > Math.max(23, base * 1.35) && quality > .5) { if (tried) less(); else { tried = true; rest = 9; bare = []; } }
+        else if (seen > 420 && slow < Math.max(17.6, base * 1.06) && quality < 1 && downs < 3) { quality = Math.min(1, quality / .82); downs += .5; seen = 0; size(); paint(G); }   /* it was a passing load: sharpen up again */
         else if (seen > 420 && slow < 17.6 && !again && vel < .02 && room < (small ? 1.6e6 : 5.3e6)) { again = true; pace(); paint(G); }   /* busy while loading? time it once more while nothing moves */
       }
     }
@@ -1531,9 +1535,23 @@ html:not(.trip) .big3d,html:not(.trip) .snd{display:none}html:not(.trip) .dots{d
       add(root, crease(new T.CylinderGeometry(.13, .13, 6.6, 24).rotateZ(Math.PI / 2), .6), deep, 0, TOP - .03, -3.05);
       const face = (w, h, r) => { const g = new T.ShapeGeometry(rr(w, h, r), 14), p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) / w + .5, p.getY(i) / h + .5); return g; };
       await breath(); const bezel = new T.Mesh(face(8.62, 5.57, .38), ink); bezel.rotation.x = Math.PI / 2; bezel.position.set(0, -.066, 2.94); lid.add(bezel);
-      const sc = document.createElement('canvas'); sc.width = 1536; sc.height = 960;
-      const sx = sc.getContext('2d'), stex = new T.CanvasTexture(sc); stex.colorSpace = T.SRGBColorSpace; stex.anisotropy = 8;
-      const screen = new T.Mesh(face(8.32, 5.2, .26), new T.MeshBasicMaterial({map: stex, toneMapped: false}));
+      /* The words are three thin strips, sent to the graphics chip only when they change: sending a whole screen picture
+         again and again is slow in Safari. All that moves is drawn by the chip: the memory bar, the counter, the answer lines */
+      const DEN = matchMedia('(max-width:820px)').matches ? 1 : 1.5, mono = '"JetBrains Mono",monospace';
+      const tape = h => { const c = document.createElement('canvas'), t = new T.CanvasTexture(c); c.width = 960 * DEN; c.height = h * DEN; t.anisotropy = 8; return {x: c.getContext('2d'), t, h, s: null}; };
+      const ask1 = tape(64), name1 = tape(128), mem1 = tape(112), words = [ask1, name1, mem1];
+      const letter = (q, s, draw) => { if (q.s === s) return; q.s = s; const x = q.x; x.setTransform(DEN, 0, 0, DEN, 0, 0); x.fillStyle = '#000'; x.fillRect(0, 0, 960, q.h); x.fillStyle = '#fff'; draw(x, s); q.t.needsUpdate = true; };
+      const SU = {a: {value: ask1.t}, b: {value: name1.t}, c: {value: mem1.t}, used: {value: 0}, n: {value: 0}, adv: {value: 24}};
+      const screen = new T.Mesh(face(8.32, 5.2, .26), new T.ShaderMaterial({toneMapped: false, uniforms: SU, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+        fragmentShader: 'uniform sampler2D a,b,c;uniform float used,n,adv;varying vec2 u;float box(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return min(max(q.x,q.y),0.)+length(max(q,0.))-r;}float within(vec2 p,vec2 s){vec2 q=step(vec2(0.),p)*step(p,s);return q.x*q.y;}'
+          + 'void main(){vec2 p=vec2(u.x*1024.,(1.-u.y)*640.),dx=dFdx(p),dy=dFdy(p),g=vec2(1./960.,-1./112.);float e=.6*max(length(dx),length(dy));vec3 k=mix(vec3(.110,.078,.051),vec3(.039,.031,.027),clamp(dot(p,vec2(1024.,640.))/1458176.,0.,1.));'
+          + 'vec2 q=p-vec2(64.,60.);k=mix(k,vec3(.886,.710,.541),within(q,vec2(960.,64.))*texture2D(a,vec2(q.x/960.,1.-q.y/64.)).r);q=p-vec2(60.,120.);k=mix(k,vec3(.867,.831,.792),within(q,vec2(960.,128.))*texture2D(b,vec2(q.x/960.,1.-q.y/128.)).r);'
+          + 'k=mix(k,vec3(.949,.925,.894),.13*(1.-smoothstep(-e,e,box(p-vec2(512.,275.),vec2(448.,13.),13.))));if(used>.5){float h=max(13.,448.*used/128.);k=mix(k,vec3(.851,.627,.424),1.-smoothstep(-e,e,box(p-vec2(64.+h,275.),vec2(h,13.),13.)));}'
+          /* the counter: its digits are picked out of a row of ten */
+          + 'q=p-vec2(64.,312.);float v=floor(used+.5),d=v>99.?3.:v>9.?2.:1.,i=floor(q.x/adv);vec2 s=vec2(q.x-d*adv,q.y+56.);if(q.x<d*adv){float z=d-1.-i;s=vec2(mod(floor(v/(z>1.5?100.:z>.5?10.:1.)),10.)*40.+q.x-i*adv,q.y);}'
+          + 'k=mix(k,vec3(.949,.925,.894),.72*within(q,vec2(960.,56.))*textureGrad(c,vec2(s.x/960.,1.-s.y/112.),dx*g,dy*g).r);'
+          + 'q=p-vec2(64.,420.);vec2 o=floor(q/vec2(82.,46.));float j=o.y*11.+o.x;if(o.x>=0.&&o.x<11.&&o.y>=0.&&o.y<4.&&j<n){float w=max(8.,(28.+.5*mod(j*37.,19.))*min(1.,n-j));k=mix(k,vec3(.886,.710,.541),.55*(1.-smoothstep(-e,e,box(q-o*vec2(82.,46.)-vec2(w,8.),vec2(w,8.),8.))));}'
+          + 'gl_FragColor=vec4(k,1.);}'}));
       screen.rotation.x = Math.PI / 2; screen.position.set(0, -.07, 2.94); lid.add(screen);
       const notch = new T.Mesh(face(1.05, .3, .1), new T.MeshBasicMaterial({color: '#000000'})); notch.rotation.x = Math.PI / 2; notch.position.set(0, -.073, 5.42); lid.add(notch);
       const shine = new T.Mesh(screen.geometry, new T.ShaderMaterial({transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: {k: {value: 0}}, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -1586,23 +1604,14 @@ html:not(.trip) .big3d,html:not(.trip) .snd{display:none}html:not(.trip) .dots{d
       const ground = new T.Mesh(new T.PlaneGeometry(40, 40), new T.ShadowMaterial({opacity: .6})); ground.rotation.x = -Math.PI / 2; ground.position.y = -.22; ground.receiveShadow = true; root.add(ground);
       key(S, -5, 13, 8, 3, 8.5, 34);
 
-      let which = 0, clock = 0, phase = -1, drawn = '', lines = 0;
+      let which = 0, clock = 0, phase = -1, lines = 0;
       function paint(m, state, used){
-        const tag = m.n + state + Math.round(used) + lines + ask.text;
-        if (tag === drawn) return; drawn = tag;
-        const mono = '"JetBrains Mono",monospace', disp = '"Bricolage Grotesque",sans-serif';
-        const g = sx.createLinearGradient(0, 0, 1024, 640); g.addColorStop(0, '#1C140D'); g.addColorStop(1, '#0A0807');
-        sx.setTransform(1.5, 0, 0, 1.5, 0, 0); sx.fillStyle = g; sx.fillRect(0, 0, 1024, 640);
-        sx.fillStyle = '#E2B58A'; sx.font = '500 34px ' + mono; sx.fillText(which ? state : '\u201C' + ask.text + '\u201D', 64, 104, 900);
-        sx.fillStyle = '#DDD4CA'; sx.font = '700 92px ' + disp; sx.fillText(m.n, 60, 212, 900);
-        sx.fillStyle = 'rgba(242,236,228,.13)'; sx.beginPath(); sx.roundRect(64, 262, 896, 26, 13); sx.fill();
-        if (used > .5) { sx.fillStyle = '#D9A06C'; sx.beginPath(); sx.roundRect(64, 262, Math.max(26, 896 * used / 128), 26, 13); sx.fill(); }
-        sx.fillStyle = 'rgba(242,236,228,.72)'; sx.font = '500 40px ' + mono; sx.fillText(Math.round(used) + ' of 128 GB' + (which ? '' : ', ' + state), 64, 352, 900);
-        sx.fillStyle = 'rgba(226,181,138,.55)';
-        for (let i = 0; i < Math.min(lines, 44); i++) { const row = i / 11 | 0, c = i % 11; sx.beginPath(); sx.roundRect(64 + c * 82, 420 + row * 46, 56 + ((i * 37) % 19), 16, 8); sx.fill(); }
-        stex.needsUpdate = true;
+        SU.used.value = used; SU.n.value = lines;
+        letter(ask1, which ? state : '\u201C' + ask.text + '\u201D', (x, s) => { x.font = '500 34px ' + mono; x.fillText(s, 0, 44, 900); });
+        letter(name1, m.n, (x, s) => { x.font = '700 92px "Bricolage Grotesque",sans-serif'; x.fillText(s, 0, 92, 900); });
+        letter(mem1, ' of 128 GB' + (which ? '' : ', ' + state), (x, s) => { x.font = '500 40px ' + mono; SU.adv.value = x.measureText('0').width; for (let i = 0; i < 10; i++) x.fillText(i, i * 40, 40); x.fillText(s, 0, 96, 900); });
       }
-      if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('700 92px "Bricolage Grotesque"'), document.fonts.load('500 34px "JetBrains Mono"')]).then(() => { drawn = ''; v.still = true; kick(); }, () => {});
+      if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('700 92px "Bricolage Grotesque"'), document.fonts.load('500 34px "JetBrains Mono"')]).then(() => { words.forEach(q => { q.s = null; }); v.still = true; kick(); }, () => {});
 
       let mode = '';
       function step(n, m){
@@ -1654,7 +1663,7 @@ html:not(.trip) .big3d,html:not(.trip) .snd{display:none}html:not(.trip) .dots{d
             else if (clock < end + L * .8) phase = 5;
             else { m.f = 0; clock = 0; which = (which + 1) % MODELS.length; m = MODELS[which]; phase = 0; lines = 0; }
             m.f = phase === 2 ? (clock - 1.5) / L : phase === 4 ? 1 : phase === 5 ? 1 - (clock - end) / (L * .8) : 0;
-            if (phase === 4) lines = Math.floor((clock - 1.5 - L) * 16); else if (phase !== 5) lines = 0;
+            if (phase === 4) lines = Math.min(44, (clock - 1.5 - L) * 16); else if (phase !== 5) lines = 0;
             if (phase === 0) bead(inPath, clock / 1.1 * 1.3); else if (phase === 5) bead(outPath, (clock - end) / 1.1 * 1.3); else bead(null, 0);
           } else bead(null, 0);
 
@@ -1762,7 +1771,7 @@ html:not(.trip) .big3d,html:not(.trip) .snd{display:none}html:not(.trip) .dots{d
     if (ph3 && thread) view(ph3, ph3.querySelector('canvas'), 'g3-phone', 2.5, async v => {
       v.glow = .2; v.floor = .8;                                                  /* it carries text, so keep it sharp */
       const S = v.scene, cam = new T.PerspectiveCamera(20, 1, 1, 80), root = new T.Group(); S.add(root);
-      const PW = 3, PH = 6.1, W = 720, H = Math.round(W * (PH - .2) / (PW - .2)), K = W / 300;
+      const PW = 3, PH = 6.1, W = small ? 540 : 720, H = Math.round(W * (PH - .2) / (PW - .2)), K = W / 300;
       const flat = (w, h, r) => { const g = new T.ShapeGeometry(rr(w, h, r), 16), p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) / w + .5, p.getY(i) / h + .5); return g; };
       put(root, plate(rr(PW, PH, .5), .34, .06, 24), metal('#A67B57', 1, .26)); put(root, plate(rr(PW - .06, PH - .06, .47), .3, .02, 24), MT.bk, 0, 0, .025);
       await breath(); put(root, plate(rr(PW - .1, PH - .1, .46), .05, .012, 24), metal('#7A6049', .62, .4), 0, 0, -.16);
@@ -1770,10 +1779,16 @@ html:not(.trip) .big3d,html:not(.trip) .snd{display:none}html:not(.trip) .dots{d
       await breath(); [[-1.52, 1.5, .34], [-1.52, .95, .5], [-1.52, .3, .5], [1.52, .8, .8]].forEach(q => put(root, plate(rr(.07, q[2], .03), .14, .02), MT.pa, q[0], q[1], 0));
       put(root, plate(rr(1.36, 1.4, .36), .12, .04, 18), MT.dk, -.62, 2.15, -.24);
       await breath(); [[-.92, 2.45], [-.92, 1.85], [-.32, 2.15]].forEach(p => { put(root, coin(.25, .16), MT.br, p[0], p[1], -.33); put(root, coin(.19, .18), metal('#07080B', .6, .08), p[0], p[1], -.335); put(root, coin(.07, .19), metal('#1B2A44', .9, .1), p[0], p[1], -.337); });
-      await breath(); const layer = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return {x: c.getContext('2d'), t}; };
-      const bg = layer(), fg = layer(), sg = flat(PW - .2, PH - .2, .41);
-      const base = new T.Mesh(sg, new T.MeshBasicMaterial({map: bg.t, toneMapped: false})); base.position.z = .182; root.add(base);
-      const msgs = new T.Mesh(sg, new T.MeshBasicMaterial({map: fg.t, transparent: true, depthWrite: false, toneMapped: false})); root.add(msgs);
+      await breath(); const layer = (w, h) => { const c = document.createElement('canvas'); c.width = Math.round(w * K); c.height = Math.round(h * K); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return {x: c.getContext('2d'), t}; };
+      const HH = H / K, U = (PW - .2) / 300, sg = flat(PW - .2, PH - .2, .41), bg = layer(300, HH), hd = layer(300, 60), skin = (t, clear) => new T.MeshBasicMaterial({map: t, transparent: !!clear, depthWrite: !clear, toneMapped: false});
+      const base = new T.Mesh(sg, skin(bg.t)); base.position.z = .182; root.add(base);
+      const headline = new T.Mesh(new T.PlaneGeometry(300 * U, 60 * U), skin(hd.t)); headline.position.set(0, (HH / 2 - 80) * U, .1835); root.add(headline);
+      /* every message is its own small picture, sent to the graphics chip once, when it arrives. The chip does all the moving:
+         sending the whole chat again and again is slow in Safari */
+      const CW = 272, CH = 164, FOOT = 134, msgs = new T.Group(), at = {in: 22, out: CW - 22, mid: CW / 2}, bubble = {}; root.add(msgs);
+      await breath(); for (const k in at) bubble[k] = new T.PlaneGeometry(CW * U, CH * U).translate((CW / 2 - at[k]) * U, (FOOT - CH / 2) * U, 0);
+      const slots = Array.from({length: 8}, (_, i) => { const q = layer(CW, CH), m = new T.Mesh(bubble.in, skin(q.t, true)); m.visible = false; m.renderOrder = i + 1; msgs.add(m); return {x: q.x, t: q.t, m, n: null, side: 'in', h: 0, gap: 0, y: 0}; });
+      const dots = [0, 1, 2].map(i => { const d = new T.Mesh(new T.CircleGeometry(3.4 * U, 22), lit('#8F857C')); d.position.set((18 + i * 11) * U, 17 * U, .006); return d; }), typing = new T.Group(); typing.add(...dots); typing.visible = false; msgs.add(typing);
       const glare = new T.Mesh(sg, new T.ShaderMaterial({transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: {k: {value: 0}},
         vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
         fragmentShader: 'uniform float k;varying vec2 u;void main(){float d=u.x+u.y*.55-k;float a=smoothstep(.0,.05,d)*smoothstep(.42,.36,d)*.075+smoothstep(.46,.48,d)*smoothstep(.56,.54,d)*.05;gl_FragColor=vec4(vec3(1.,.93,.84)*a,a);}'})); glare.position.z = .19; root.add(glare);
@@ -1782,50 +1797,59 @@ html:not(.trip) .big3d,html:not(.trip) .snd{display:none}html:not(.trip) .dots{d
       /* read the chat that is already running in the page */
       const born = new WeakMap(), av = document.querySelector('.p-avatar'), nm = document.querySelector('.p-name'), sb = document.querySelector('.p-sub');
       const sans = '"Instrument Sans",sans-serif', mono = '"JetBrains Mono",monospace';
-      let dirty = true, buzz = 0, drawn = -1, head = '';
+      let dirty = true, buzz = 0, head = '';
       new MutationObserver(l => { dirty = true; l.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && !born.has(n)) { born.set(n, v.t); if (v.shown && !n.classList.contains('typing') && !n.classList.contains('out')) buzz = 1; } })); if (reduced) { v.still = true; kick(); } }).observe(thread, {childList: true});
       const spaced = (x, s) => { if ('letterSpacing' in x) x.letterSpacing = s; };
       function wrap(x, s, w){ const out = []; let line = ''; s.split(' ').forEach(k => { const t = line ? line + ' ' + k : k; if (x.measureText(t).width > w && line) { out.push(line); line = k; } else line = t; }); out.push(line); return out; }
-      function top(){
-        const x = bg.x, h = [av, nm, sb].map(e => e ? e.textContent : ''); head = h.join('|');
-        x.setTransform(K, 0, 0, K, 0, 0); const HH = H / K, g = x.createLinearGradient(0, 0, 90, HH); g.addColorStop(0, '#241A12'); g.addColorStop(.45, '#130E0A'); g.addColorStop(1, '#0B0807'); x.fillStyle = g; x.fillRect(0, 0, 300, HH);
+      const back = (x, h) => { const g = x.createLinearGradient(0, 0, 90, HH); g.addColorStop(0, '#241A12'); g.addColorStop(.45, '#130E0A'); g.addColorStop(1, '#0B0807'); x.fillStyle = g; x.fillRect(0, 0, 300, h); };
+      function shell(){                                                          /* what never changes: clock, battery, message box */
+        const x = bg.x; x.setTransform(K, 0, 0, K, 0, 0); back(x, HH);
         x.fillStyle = '#F2ECE4'; x.textBaseline = 'middle'; x.textAlign = 'left'; spaced(x, '0px'); x.font = '600 14px ' + sans; x.fillText('6:43', 32, 30);
         x.fillStyle = '#000'; x.beginPath(); x.roundRect(105, 17, 90, 26, 13); x.fill();
         x.strokeStyle = 'rgba(242,236,228,.5)'; x.lineWidth = 1.2; x.beginPath(); x.roundRect(243, 24, 23, 12, 3.6); x.stroke(); x.fillStyle = '#F2ECE4'; x.beginPath(); x.roundRect(245, 26, 15, 8, 2); x.fill(); [0, 1, 2, 3].forEach(i => x.fillRect(222 + i * 4, 33 - i * 2.4, 2.6, 3 + i * 2.4));
-        x.fillStyle = 'rgba(181,131,90,.22)'; x.strokeStyle = 'rgba(226,181,138,.6)'; x.beginPath(); x.arc(40, 78, 19, 0, 7); x.fill(); x.stroke(); x.fillStyle = '#E8BE95'; x.textAlign = 'center'; x.font = '500 12px ' + mono; x.fillText(h[0], 40, 78.5);
-        x.textAlign = 'left'; x.fillStyle = '#F2ECE4'; x.font = '600 16px ' + sans; x.fillText(h[1], 69, 71); x.fillStyle = 'rgba(242,236,228,.62)'; x.font = '500 9.5px ' + mono; spaced(x, '.6px'); x.fillText(h[2].toUpperCase(), 69, 89, 214); spaced(x, '0px');
-        x.fillStyle = 'rgba(226,181,138,.16)'; x.fillRect(16, 108, 268, 1);
         x.fillStyle = 'rgba(242,236,228,.05)'; x.strokeStyle = 'rgba(226,181,138,.2)'; x.beginPath(); x.roundRect(16, HH - 62, 268, 34, 17); x.fill(); x.stroke(); x.fillStyle = 'rgba(242,236,228,.42)'; x.font = '400 13px ' + sans; x.fillText('Text message', 32, HH - 44.5);
         x.fillStyle = '#D9A06C'; x.beginPath(); x.arc(266, HH - 45, 12, 0, 7); x.fill(); x.strokeStyle = '#170F09'; x.lineWidth = 2; x.beginPath(); x.moveTo(266, HH - 39.5); x.lineTo(266, HH - 50); x.moveTo(261.5, HH - 46); x.lineTo(266, HH - 50.5); x.lineTo(270.5, HH - 46); x.stroke();
         x.fillStyle = 'rgba(242,236,228,.75)'; x.beginPath(); x.roundRect(103, HH - 12, 94, 4, 2); x.fill(); bg.t.needsUpdate = true;
       }
-      function chat(now){
-        const x = fg.x, kids = [...thread.children], fade = parseFloat(thread.style.opacity || 1), HH = H / K, rows = []; let y = 122, busy = false;
-        x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H); x.setTransform(K, 0, 0, K, 0, 0); x.textBaseline = 'middle';
-        kids.forEach(n => {
-          const c = n.classList, a = reduced ? 1 : clamp((now - (born.has(n) ? born.get(n) : -9)) / .38);
-          if (a < 1) busy = true;
-          if (c.contains('pchip')) { x.font = '500 9.5px ' + mono; spaced(x, '.5px'); const l = wrap(x, n.textContent.toUpperCase(), 236), w = Math.max(...l.map(s => x.measureText(s).width)) + 26, h = l.length * 14 + 12; rows.push({k: c.contains('ok') ? 'ok' : 'chip', l, w, h, y, a}); y += h + 11; spaced(x, '0px'); }
-          else if (c.contains('typing')) { busy = true; rows.push({k: 'typing', l: [], w: 58, h: 34, y, a}); y += 43; }
-          else { x.font = '500 14.5px ' + sans; const l = wrap(x, n.textContent, 196), w = Math.max(...l.map(s => x.measureText(s).width)) + 28, h = l.length * 20 + 18; rows.push({k: c.contains('out') ? 'out' : 'in', l, w, h, y, a}); y += h + 9; }
-        });
-        const over = Math.max(0, y - (HH - 72));
-        rows.forEach(q => {
-          const e = outC(q.a), s = .8 + .2 * e + Math.sin(q.a * Math.PI) * .05, out = q.k === 'out', mid = q.k === 'chip' || q.k === 'ok', px = mid ? 150 : out ? 284 : 16, py = q.y - over + q.h;
-          if (py < 116) return;
-          x.save(); x.globalAlpha = e * fade; x.translate(px, py); x.scale(s, s); const X = mid ? -q.w / 2 : out ? -q.w : 0;
-          if (!mid) { x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 16 * K; x.shadowOffsetY = 7 * K; }
-          const g = x.createLinearGradient(0, -q.h, 0, 0);
-          if (q.k === 'ok') { x.fillStyle = 'rgba(28,72,46,.95)'; } else if (mid) { x.fillStyle = 'rgba(58,46,36,.9)'; } else { (out ? ['#E6B487', '#BC8457'] : ['#43342A', '#2C211A']).forEach((k, i) => g.addColorStop(i, k)); x.fillStyle = g; }
-          x.beginPath(); x.roundRect(X, -q.h, q.w, q.h, mid ? Math.min(13, q.h / 2) : out ? [18, 18, 6, 18] : [18, 18, 18, 6]); x.fill(); x.shadowColor = 'transparent';
-          x.strokeStyle = q.k === 'ok' ? 'rgba(74,222,128,.45)' : out ? 'rgba(255,232,205,.5)' : 'rgba(226,181,138,.22)'; x.lineWidth = 1; x.stroke();
-          if (q.k === 'typing') { for (let i = 0; i < 3; i++) { x.fillStyle = 'rgba(242,236,228,' + (.35 + .5 * Math.max(0, Math.sin(now * 6.3 - i * .9))).toFixed(2) + ')'; x.beginPath(); x.arc(18 + i * 11, -17, 3.4, 0, 7); x.fill(); } }
-          else { x.fillStyle = q.k === 'ok' ? '#7CF0A6' : mid ? 'rgba(242,236,228,.78)' : out ? '#170F09' : '#F2ECE4'; x.textAlign = mid ? 'center' : 'left'; x.font = mid ? '500 9.5px ' + mono : '500 14.5px ' + sans; if (mid) spaced(x, '.5px'); const lh = mid ? 14 : 20; q.l.forEach((s, i) => x.fillText(s, mid ? 0 : X + 14, -q.h + (mid ? 6 : 9) + lh * (i + .5) + .5)); spaced(x, '0px'); }
-          x.restore();
-        });
-        fg.t.needsUpdate = true; return busy || fade < 1;
+      function top(){                                                            /* who is texting */
+        const x = hd.x, h = [av, nm, sb].map(e => e ? e.textContent : ''); head = h.join('|');
+        x.setTransform(K, 0, 0, K, 0, -50 * K); back(x, 112); x.textBaseline = 'middle'; x.lineWidth = 1.2; spaced(x, '0px');
+        x.fillStyle = 'rgba(181,131,90,.22)'; x.strokeStyle = 'rgba(226,181,138,.6)'; x.beginPath(); x.arc(40, 78, 19, 0, 7); x.fill(); x.stroke(); x.fillStyle = '#E8BE95'; x.textAlign = 'center'; x.font = '500 12px ' + mono; x.fillText(h[0], 40, 78.5);
+        x.textAlign = 'left'; x.fillStyle = '#F2ECE4'; x.font = '600 16px ' + sans; x.fillText(h[1], 69, 71); x.fillStyle = 'rgba(242,236,228,.62)'; x.font = '500 9.5px ' + mono; spaced(x, '.6px'); x.fillText(h[2].toUpperCase(), 69, 89, 214); spaced(x, '0px');
+        x.fillStyle = 'rgba(226,181,138,.16)'; x.fillRect(16, 108, 268, 1); hd.t.needsUpdate = true;
       }
-      if (document.fonts && document.fonts.load) Promise.all(['600 16px "Instrument Sans"', '500 14px "Instrument Sans"', '500 10px "JetBrains Mono"'].map(f => document.fonts.load(f))).then(() => { head = ''; dirty = v.still = true; kick(); }, () => {});
+      function write(q, n, i){                                                   /* one message onto its own picture */
+        const x = q.x, c = n.classList, kind = c.contains('pchip') ? c.contains('ok') ? 'ok' : 'chip' : c.contains('typing') ? 'typing' : c.contains('out') ? 'out' : 'in', mid = kind === 'ok' || kind === 'chip', out = kind === 'out'; let l = [], w = 58, h = 34;
+        x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, CW * K, CH * K); x.setTransform(K, 0, 0, K, 0, 0); x.textBaseline = 'middle'; spaced(x, '0px');
+        if (mid) { x.font = '500 9.5px ' + mono; spaced(x, '.5px'); l = wrap(x, n.textContent.toUpperCase(), 236); w = Math.max(...l.map(s => x.measureText(s).width)) + 26; h = l.length * 14 + 12; }
+        else if (kind !== 'typing') { x.font = '500 14.5px ' + sans; l = wrap(x, n.textContent, 196); w = Math.max(...l.map(s => x.measureText(s).width)) + 28; h = l.length * 20 + 18; }
+        q.n = n; q.kind = kind; q.h = h; q.gap = mid ? 11 : 9; q.side = mid ? 'mid' : out ? 'out' : 'in'; q.m.geometry = bubble[q.side];
+        x.save(); x.translate(at[q.side], FOOT); const X = mid ? -w / 2 : out ? -w : 0, g = x.createLinearGradient(0, -h, 0, 0);
+        if (!mid) { x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 16 * K; x.shadowOffsetY = 7 * K; }
+        if (kind === 'ok') x.fillStyle = 'rgba(28,72,46,.95)'; else if (mid) x.fillStyle = 'rgba(58,46,36,.9)'; else { (out ? ['#E6B487', '#BC8457'] : ['#43342A', '#2C211A']).forEach((k, i) => g.addColorStop(i, k)); x.fillStyle = g; }
+        x.beginPath(); x.roundRect(X, -h, w, h, mid ? Math.min(13, h / 2) : out ? [18, 18, 6, 18] : [18, 18, 18, 6]); x.fill(); x.shadowColor = 'transparent';
+        x.strokeStyle = kind === 'ok' ? 'rgba(74,222,128,.45)' : out ? 'rgba(255,232,205,.5)' : 'rgba(226,181,138,.22)'; x.lineWidth = 1; x.stroke();
+        x.fillStyle = kind === 'ok' ? '#7CF0A6' : mid ? 'rgba(242,236,228,.78)' : out ? '#170F09' : '#F2ECE4'; x.textAlign = mid ? 'center' : 'left'; const lh = mid ? 14 : 20; l.forEach((s, i) => x.fillText(s, mid ? 0 : X + 14, -h + (mid ? 6 : 9) + lh * (i + .5) + .5));
+        x.restore(); q.t.needsUpdate = true;
+      }
+      let rows = [], shift = 0, gone = 1; const cDot = new T.Color(), cLow = new T.Color('#382B22'), cHigh = new T.Color('#F2ECE4');
+      function chat(all){                                                        /* the thread changed: one new picture per frame, so no frame has to wait for two */
+        const kids = [...thread.children].slice(-slots.length); let y = 122, sent = 0; rows = [];
+        slots.forEach(q => { if (!kids.includes(q.n)) { q.n = null; q.m.visible = false; } });
+        for (const n of kids) { let q = slots.find(q => q.n === n); if (!q) { if (sent++ && !all) { dirty = true; break; } q = slots.find(q => !q.n); write(q, n); } rows.push(q); q.m.renderOrder = rows.length; q.y = y; y += q.h + q.gap; }
+        return Math.max(0, y - (HH - 72));
+      }
+      let over = 0;
+      function move(t, dt, still){
+        const f = parseFloat(thread.style.opacity || 1), ease = still ? 1 : 1 - Math.exp(-dt * 12); if (rows.length < 2) shift = over; shift += (over - shift) * ease; gone += (f - gone) * ease; typing.visible = false;
+        rows.forEach(q => {
+          const a = still ? 1 : clamp((t - (born.has(q.n) ? born.get(q.n) : -9)) / .38), e = outC(a), py = q.y - shift + q.h; q.m.visible = py >= 116 && e * gone > .004; q.m.material.opacity = e * gone;
+          q.m.position.set(((q.side === 'mid' ? 150 : q.side === 'out' ? 284 : 16) - 150) * U, (HH / 2 - py) * U, Math.sin(a * Math.PI) * .07); q.m.scale.setScalar(.8 + .2 * e + Math.sin(a * Math.PI) * .05);
+          if (q.kind === 'typing' && q.m.visible && e > .9) { typing.visible = true; typing.position.copy(q.m.position); typing.scale.copy(q.m.scale); dots.forEach((d, i) => d.material.color.copy(cLow).lerp(cHigh, (.35 + .5 * Math.max(0, Math.sin(t * 6.3 - i * .9))) * gone)); }
+        });
+      }
+      if (document.fonts && document.fonts.load) Promise.all(['600 16px "Instrument Sans"', '500 14px "Instrument Sans"', '500 10px "JetBrains Mono"'].map(f => document.fonts.load(f))).then(() => { head = ''; slots.forEach(q => { q.n = null; }); shell(); dirty = v.still = true; kick(); }, () => {});
+      shell();
       let p = 0; v.spark = o => { const n = thread.children.length, last = thread.lastElementChild, out = last && last.classList.contains('out'); o.set(out ? 1.25 : -1.25, clamp(1.6 - n * .72, -2.1, 1.6) + Math.sin(v.t * 1.6) * .08, .62); return root.localToWorld(o); };
       return {
         cam,
@@ -1834,8 +1858,9 @@ html:not(.trip) .big3d,html:not(.trip) .snd{display:none}html:not(.trip) .dots{d
           const c = (r.top + r.height / 2) / VH, goal = still ? 1 : clamp((1.16 - c) / .56);
           p += (goal - p) * (still ? 1 : 1 - Math.exp(-dt * 4.5));
           const e = smooth(p), off = still ? 0 : clamp(.5 - c, -.7, .7), t = v.t;
-          if ([av, nm, sb].map(q => q ? q.textContent : '').join('|') !== head) top();
-          if ((dirty || thread.style.opacity === '0') && (still || t - drawn > .03)) { drawn = t; dirty = chat(t) || thread.style.opacity === '0'; }
+          const who = [av, nm, sb].map(q => q ? q.textContent : '').join('|') !== head; if (who) top();
+          if (dirty && (still || !who)) { dirty = false; over = chat(still); }
+          move(t, dt, still || reduced);
           buzz *= Math.exp(-dt * 5);
           root.rotation.set(lerp(.55, .07, e) - off * .28 + v.my * .22, lerp(-3.7, -.3, e) + off * .75 + v.mx * .62, lerp(.42, .03, e) + Math.sin(t * 70) * .014 * buzz);
           root.position.set(Math.sin(t * 83) * .02 * buzz, still ? 0 : Math.sin(t * .95) * .07 + (1 - e) * 1.05, 0); root.scale.setScalar(lerp(.72, 1, e));
@@ -1963,6 +1988,10 @@ html:not(.trip) .big3d,html:not(.trip) .snd{display:none}html:not(.trip) .dots{d
         fragmentShader: 'uniform float p,k;varying vec2 u;void main(){float n=u.x*60.,q=fract(n),w=fwidth(n);float bar=smoothstep(0.,w,q-.14)*smoothstep(0.,w,.86-q)*smoothstep(0.,.18,u.y)*smoothstep(0.,.18,1.-u.y);float i=(floor(n)+.5)/60.,on=step(i,p),h=exp(-max(0.,p-i)*13.);vec3 c=mix(vec3(.82,.3,.07),vec3(1.,.78,.46),h);gl_FragColor=vec4(vec3(.03,.023,.017)+c*bar*on*(.5+.75*h)*k,1.);}'});
       const add = (g, geo, m, x, y, z, cast) => { const e = new T.Mesh(geo, m); e.position.set(x, y, z); e.castShadow = !!cast; e.receiveShadow = true; g.add(e); return e; };
       const xa = -L / 2 + .5, xb = L / 2 - .5, n = 60, pit = (L - .7) / n, q0 = new T.Quaternion();
+      /* the clocks are built from one picture of ready-made digits: nothing is redrawn while they count, which would be slow in Safari */
+      const FONT = '650 76px "Bricolage Grotesque",sans-serif', GLY = '0123456789.s', GW = 80, gc = document.createElement('canvas'); gc.width = GW * GLY.length; gc.height = 100; const gx = gc.getContext('2d'), gt = new T.CanvasTexture(gc); gt.colorSpace = T.SRGBColorSpace; gt.anisotropy = 8;
+      const digits = () => { gx.clearRect(0, 0, gc.width, 100); gx.font = FONT; gx.textBaseline = 'middle'; gx.textAlign = 'left'; gx.fillStyle = '#fff'; [...GLY].forEach((s, i) => gx.fillText(s, i * GW + 12, 54)); gt.needsUpdate = true; }; digits();
+      const name = w => { const x = w.x; x.clearRect(0, 0, 2048, 100); x.textBaseline = 'middle'; x.textAlign = 'left'; x.fillStyle = '#F2ECE4'; x.font = FONT; x.fillText(w.m.name, 4, 54); if (w.m.right !== null) { x.textAlign = 'center'; x.font = '500 ' + (small ? 68 : 54) + 'px "Instrument Sans",sans-serif'; x.fillStyle = 'rgba(242,236,228,.8)'; x.fillText(w.m.right + ' of 240 right', 1160, 55); } w.tx.needsUpdate = true; };
       const rows = [], row = (m, i) => {
         const g = new T.Group(), y = (1 - i) * HT, z = (i - 1) * 1.32; g.position.set(0, y, z); root.add(g);
         add(g, slab(L, D, HT, .16, .045, 4), body, 0, -HT / 2, 0, true); add(g, slab(L + .03, D + .03, .04, .17, .01), trim, 0, -.07, 0); add(g, slab(L + .03, D + .03, .04, .17, .01), trim, 0, -HT + .06, 0);
@@ -1975,14 +2004,20 @@ html:not(.trip) .big3d,html:not(.trip) .snd{display:none}html:not(.trip) .dots{d
         const N = m.bad.length, a = new Float32Array(N * 2), geo = dome.clone(), la = new T.InstancedMesh(geo, lamps(), N), ho = new T.InstancedMesh(hole, rim, N); la.frustumCulled = ho.frustumCulled = false;
         for (let k = 0; k < N; k++) { const X = -(L - .7) / 2 + ((k >> 2) + .5) * pit, Y = -HT + .24 + (3 - (k & 3)) * pit, s = pit * .36; a[k * 2] = clamp((X - xa) / (xb - xa)); a[k * 2 + 1] = m.bad[k]; la.setMatrixAt(k, M4.compose(P0.set(X, Y, D / 2 + .022), q0, P1.set(s, s, s * .55))); ho.setMatrixAt(k, M4.compose(P0.set(X, Y, D / 2 + .022), q0, P1.setScalar(s))); }
         geo.setAttribute('a', new T.InstancedBufferAttribute(a, 2)); g.add(la, ho);
-        /* name, live time, score: engraved on the front so they turn with it */
+        /* name and score: engraved on the front once, so they turn with it. The time sits on top of them */
         const c = document.createElement('canvas'); c.width = 2048; c.height = 100; const x = c.getContext('2d'), tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 8;
         const plq = new T.Mesh(new T.PlaneGeometry(L - .7, (L - .7) * 100 / 2048), new T.MeshBasicMaterial({map: tx, transparent: true, depthWrite: false, toneMapped: false})); plq.position.set(0, -.34, D / 2 + .024); g.add(plq);
-        return {m, st, run, gl, flag, la, x, tx, txt: ''};
+        const cg = new T.BufferGeometry(), ix = []; for (let k = 0; k < 24; k += 4) ix.push(k, k + 2, k + 1, k + 2, k + 3, k + 1); cg.setIndex(ix); cg.setAttribute('position', new T.BufferAttribute(new Float32Array(72), 3)); cg.setAttribute('uv', new T.BufferAttribute(new Float32Array(48), 2));
+        const ck = new T.Mesh(cg, new T.MeshBasicMaterial({map: gt, transparent: true, depthWrite: false, toneMapped: false})); ck.position.set(0, -.34, D / 2 + .025); ck.renderOrder = 1; ck.frustumCulled = false; g.add(ck);
+        const w = {m, st, run, gl, flag, la, x, tx, ck, txt: ''}; name(w); return w;
       };
       for (let i = 0; i < M.length; i++) { await breath(); rows.push(row(M[i], i)); }
-      const label = (w, secs, end) => { const s = end ? w.m.label + ' s' : secs.toFixed(1) + ' s', id = s + end; if (id === w.txt) return; w.txt = id; const x = w.x; x.clearRect(0, 0, 2048, 100); x.textBaseline = 'middle'; x.textAlign = 'left'; x.fillStyle = '#F2ECE4'; x.font = '650 76px "Bricolage Grotesque",sans-serif'; x.fillText(w.m.name, 4, 54); x.textAlign = 'right'; x.fillStyle = end ? '#FFD9A6' : '#E2B58A'; x.fillText(s, 2044, 54); if (w.m.right !== null) { x.textAlign = 'center'; x.font = '500 ' + (small ? 68 : 54) + 'px "Instrument Sans",sans-serif'; x.fillStyle = 'rgba(242,236,228,.8)'; x.fillText(w.m.right + ' of 240 right', 1160, 55); } w.tx.needsUpdate = true; };
-      fontsReady.then(() => rows.forEach(w => { w.txt = ''; }), () => {});
+      const wide = s => gx.measureText(s).width, U = (L - .7) / 2048, tell = (w, s) => {
+        if (s === w.txt) return; w.txt = s; gx.font = FONT; const p = w.ck.geometry.attributes.position, u = w.ck.geometry.attributes.uv, x0 = 2044 - wide(s) - 1024; let n = 0; p.array.fill(0);
+        [...s].forEach((c, i) => { const g = GLY.indexOf(c); if (g < 0 || n > 5) return; const cw = wide(c), a = x0 + wide(s.slice(0, i + 1)) - cw - 6, b = a + cw + 12, ua = (g * GW + 6) / gc.width, ub = ua + (b - a) / gc.width; for (let k = 0; k < 4; k++) { p.setXYZ(n * 4 + k, (k & 1 ? b : a) * U, (k & 2 ? -50 : 50) * U, 0); u.setXY(n * 4 + k, k & 1 ? ub : ua, k & 2 ? 0 : 1); } n++; });
+        p.needsUpdate = u.needsUpdate = true;
+      }, cRun = new T.Color('#E2B58A'), cEnd = new T.Color('#FFD9A6');
+      fontsReady.then(() => { digits(); rows.forEach(w => { w.txt = ''; name(w); }); }, () => {});
       const ground = new T.Mesh(new T.PlaneGeometry(40, 30), new T.ShadowMaterial({opacity: .5})); ground.rotation.x = -Math.PI / 2; ground.position.y = -2 * HT - .01; ground.receiveShadow = true; root.add(ground);
       const spill = pool(9, '#FF8A3C'); spill.rotation.x = -Math.PI / 2; spill.position.set(0, -2 * HT + .01, 3); spill.material.uniforms.k.value = .14; root.add(spill);
       key(S, -7, 13, 10, 2.5, 10, 44); const near = new T.PointLight('#FFEBD4', 40, 30, 1.5); S.add(near);
@@ -1995,7 +2030,7 @@ html:not(.trip) .big3d,html:not(.trip) .snd{display:none}html:not(.trip) .dots{d
           /* the race runs on the real clock, so the times are true even if frames drop */
           const now = performance.now(), gap = prev ? Math.min(.25, (now - prev) / 1000) : 0; prev = now; if (v.a > -.16) { clk += gap; if (clk > most + HOLD) clk = -1.2; }
           const az = (small ? -.34 : -.5) + v.mx * .22 + (v.q - .5) * .12, el = .4 + v.my * .12, d = v.dist; cam.position.set(Math.sin(az) * Math.cos(el) * d, -HT / 2 + Math.sin(el) * d, Math.cos(az) * Math.cos(el) * d); cam.lookAt(0, -HT / 2 - .1, 0); near.position.set(-4 + v.mx * 8, 5, 8);
-          rows.forEach((w, i) => { const p = clamp(clk / w.m.secs), end = clk >= w.m.secs, x = lerp(xa, xb, p); w.p = p; w.run.position.x = x; w.st.material.uniforms.p.value = clk < 0 ? 0 : p; w.st.material.uniforms.k.value = end ? .8 : 1; w.gl.material.uniforms.k.value = clk > 0 ? (end ? .35 : .85) : .3; w.flag.material.color.copy(end ? hotc : dim); const u = w.la.material.uniforms; u.f.value = clk < 0 ? 0 : p * 1.03; u.x.value = clk > 0 && !end ? x : -99; u.t.value = v.t; label(w, Math.max(0, Math.min(clk, w.m.secs)), end); });
+          rows.forEach((w, i) => { const p = clamp(clk / w.m.secs), end = clk >= w.m.secs, x = lerp(xa, xb, p); w.p = p; w.run.position.x = x; w.st.material.uniforms.p.value = clk < 0 ? 0 : p; w.st.material.uniforms.k.value = end ? .8 : 1; w.gl.material.uniforms.k.value = clk > 0 ? (end ? .35 : .85) : .3; w.flag.material.color.copy(end ? hotc : dim); const u = w.la.material.uniforms; u.f.value = clk < 0 ? 0 : p * 1.03; u.x.value = clk > 0 && !end ? x : -99; u.t.value = v.t; tell(w, (end ? w.m.label : Math.max(0, Math.min(clk, w.m.secs)).toFixed(1)) + ' s'); w.ck.material.color.copy(end ? cEnd : cRun); });
         },
         /* it rides with the first one still running */
         spark(o){ const i = clk < 0 ? 0 : Math.max(0, rows.findIndex(w => w.p < 1)), w = rows[i]; o.set(w.run.position.x + .1, .62 + Math.sin(v.t * 3) * .06, 0); w.run.parent.localToWorld(o); }
