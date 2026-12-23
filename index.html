@@ -65,6 +65,17 @@ html.menu .mnav{opacity:1;visibility:visible;transition:opacity .35s}html.menu,h
 .dots a.on::before{background:var(--bronze-2);transform:scale(1.7);box-shadow:0 0 .875rem rgba(226,181,138,.7)}
 .dots span{position:absolute;right:1.75rem;top:50%;transform:translate(.375rem,-50%);opacity:0;white-space:nowrap;font-size:.82rem;color:var(--ink);transition:opacity .2s,transform .2s;pointer-events:none}.dots a:hover span,.dots a:focus-visible span{opacity:1;transform:translate(0,-50%)}
 
+/* the round button of the ride: it pauses while the page plays, and goes on when the page rests. The ring fills until the next move */
+.ride{position:fixed;right:1rem;bottom:1.375rem;z-index:36;display:flex;align-items:center;height:2.75rem;padding:0;border:0;border-radius:6.1875rem;background:rgba(14,11,9,.84);color:var(--ink);font:600 .95rem 'Instrument Sans',sans-serif;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
+.ride.show{opacity:1;visibility:visible;transition:opacity .35s}
+.ride span{white-space:nowrap;overflow:hidden;max-width:0;opacity:0;transition:max-width .45s cubic-bezier(.22,.7,.16,1),opacity .3s,padding .45s cubic-bezier(.22,.7,.16,1)}
+.ride.say span,.ride.on:hover span,.ride:focus-visible span{max-width:8rem;opacity:1;padding:0 .75rem 0 1.25rem}
+.ride svg{flex:none;width:2.75rem;height:2.75rem;fill:none;stroke:rgba(226,181,138,.38);stroke-width:1.5;transition:filter .2s}.ride:hover svg{filter:brightness(1.25)}
+.ride .ride-r{stroke:var(--bronze-2);stroke-width:3;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--r,0));transform:rotate(-90deg);transform-origin:center}
+.ride .ride-p{fill:var(--bronze-2);stroke:none}.ride .ride-h{stroke:var(--ink);stroke-width:3.4;stroke-linecap:round;display:none}.ride.on .ride-p{display:none}.ride.on .ride-h{display:block}
+.ride.tap{animation:tap .75s ease-out 2}@keyframes tap{from{box-shadow:0 0 0 0 rgba(226,181,138,.75)}to{box-shadow:0 0 0 1.125rem rgba(226,181,138,0)}}
+html:not(.trip) .ride,html:not(.trip) .on3,.trip .off3,html:not(.trip) .ask button svg{display:none}
+
 /* words */
 .eyebrow{font-size:.95rem;font-weight:500;color:var(--gold);margin-bottom:1.25rem}.eyebrow i{font-style:normal;color:var(--ink-35);margin:0 .6em}
 h1{font-size:clamp(2.7rem,min(6.6vw,11.4vh),7rem);line-height:.92}
@@ -79,8 +90,8 @@ h2{font-size:clamp(2.1rem,4.3vw,4.3rem);line-height:1.02}
 .ask{margin-top:2.125rem;width:min(38.75rem,100%)}.ask label{display:block;font-size:.95rem;color:var(--ink);margin-bottom:.625rem}
 .ask-row{display:flex;gap:.375rem;padding:.375rem;border:1px solid rgba(226,181,138,.42);border-radius:6.1875rem;background:rgba(14,11,9,.78);transition:border-color .2s,box-shadow .2s}.ask-row:focus-within{border-color:var(--bronze-2);box-shadow:0 0 0 .25rem rgba(226,181,138,.14),0 0 3.125rem rgba(226,150,80,.18)}
 .ask input{flex:1;min-width:0;background:none;border:0;color:var(--ink);font:500 1.06rem 'Instrument Sans',sans-serif;padding:.75rem .5rem .75rem 1.25rem;outline:none}.ask input::placeholder{color:rgba(242,236,228,.55)}
-.ask button{border:0;border-radius:6.1875rem;font:600 1rem 'Instrument Sans',sans-serif;padding:0 1.5rem;cursor:pointer;white-space:nowrap}
-.beat .ask-n{font-size:.88rem;color:rgba(242,236,228,.8);margin-top:.75rem;text-shadow:0 0 .625rem #0A0908,0 0 .25rem #0A0908,0 0 2px #0A0908}
+.ask button{border:0;border-radius:6.1875rem;font:600 1rem 'Instrument Sans',sans-serif;padding:0 1.5rem;cursor:pointer;white-space:nowrap}.ask button svg{width:.625rem;height:.75rem;fill:currentColor;margin-right:.5625rem}
+.ask-n>span{display:inline-block}.beat .ask-n{max-width:none;font-size:.88rem;color:rgba(242,236,228,.8);margin-top:.75rem;text-shadow:0 0 .625rem #0A0908,0 0 .25rem #0A0908,0 0 2px #0A0908}
 .why{flex:none;list-style:none;margin-top:1.875rem;display:grid;gap:2px;max-width:35em}
 .eli{padding:.875rem 0 .875rem 1.25rem;border-left:2px solid var(--line);transition:border-color .4s}.eli h3{font-size:1.18rem;font-weight:600;letter-spacing:-.01em;color:var(--ink-60);transition:color .4s}.eli p{margin-top:.5rem}
 .eli.on{border-color:var(--bronze-2)}.eli.on h3{color:var(--ink)}
@@ -89,7 +100,7 @@ h2{font-size:clamp(2.1rem,4.3vw,4.3rem);line-height:1.02}
 .why,.m3s,.svc{width:100%}.svc{list-style:none;margin-top:1.75rem;max-width:33em;border-top:1px solid var(--line)}.svc a{display:flex;justify-content:space-between;padding:.8125rem 2px;border-bottom:1px solid var(--line);text-decoration:none;font-weight:500;transition:padding-left .25s,color .25s}.svc a::after{content:'\2192';color:var(--bronze-2)}.svc a:hover{padding-left:.625rem;color:var(--bronze-2)}
 .mail{display:inline-flex;border:1px solid rgba(226,181,138,.42);border-radius:6.1875rem;padding:.375rem;background:rgba(14,11,9,.78)}.beat .mail{color:var(--ink);max-width:none}.mail a{text-decoration:none;padding:.75rem 1.375rem;border-radius:6.1875rem;font-weight:600}
 footer{position:relative;z-index:2}.foot{display:flex;flex-wrap:wrap;gap:.625rem 1.625rem;max-width:97.5rem;margin:0 auto;padding:1.625rem 2.5rem;font-size:.88rem;color:var(--ink-60)}.foot span{margin-right:auto}.foot a{text-decoration:none;color:var(--ink-60)}.foot a:hover{color:var(--ink)}
-.feed{position:absolute;width:18.75rem;left:-9999px;top:0;visibility:hidden}
+.feed{display:none}
 .m3l{position:absolute;left:0;top:0;white-space:nowrap;text-align:center;line-height:1.3;will-change:transform}.m3l u{text-decoration:none}.m3l b{display:block;font-size:.84rem;font-weight:600;color:var(--ink-60)}.m3l i{display:block;font-style:normal;font-size:.8rem;color:var(--ink-60)}.m3l.on b{color:var(--ink)}.m3l.on i{color:var(--bronze-2)}
 #mac3{position:absolute;inset:0;opacity:0}
 #tprobe{position:absolute;top:0;left:0;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none}
@@ -98,14 +109,14 @@ footer{position:relative;z-index:2}.foot{display:flex;flex-wrap:wrap;gap:.625rem
 #trip3{display:none}
 .trip #trip3{display:block;position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:0;pointer-events:none;overflow:hidden}
 .trip #trip3>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.6s ease}
-.trip.trip-on #trip3>canvas{opacity:1}
+.trip.trip-on #trip3>canvas{opacity:1}.trip:not(.trip-on) #trip3{background:radial-gradient(70% 55% at 50% 48%,rgba(194,122,60,.17),rgba(194,122,60,.05) 55%,transparent)}   /* a glow while the 3D loads */
 main{position:relative;z-index:1}
 .trip .stop{position:relative;height:calc(var(--h)*1vh);height:calc(var(--h)*1svh);pointer-events:none}
 .trip .stop+.stop{margin-top:-30vh;margin-top:-30svh}
 .s-home{--h:202}.s-creators{--h:345}.s-why{--h:195}.s-stack{--h:185}.s-lab{--h:180}.s-work{--h:290}.s-demo{--h:195}.s-contact{--h:130}
 .trip .st-in{position:sticky;top:0;height:100vh;height:100svh;overflow:clip}
 .trip .anc{position:absolute;left:0;top:6vh;top:6svh;width:1px;height:1px}.trip #home{top:0}
-.trip .beat{position:absolute;opacity:0;will-change:opacity}.trip .beat[data-first]{opacity:1}
+html:not(.trip) .beat{opacity:1!important}.trip .beat{position:absolute;opacity:0;will-change:opacity}.trip .beat[data-first]{opacity:1}
 .trip .beat.live{pointer-events:auto}
 .trip .beat>*{transform:translate3d(0,calc((1 - var(--i,1))*2.875rem - var(--o,0)*2.875rem),0)}
 .trip .beat>*:nth-child(2){transform:translate3d(0,calc((1 - var(--i,1))*4.75rem - var(--o,0)*4.375rem),0)}.trip .beat>*:nth-child(n+3){transform:translate3d(0,calc((1 - var(--i,1))*6.875rem - var(--o,0)*5.625rem),0)}
@@ -125,11 +136,14 @@ main{position:relative;z-index:1}
   body{font-size:1rem}
   .nav-inner{padding:0 1.125rem;height:3.75rem}.nav-right{gap:.5rem}.nav-right a.nav-btn{padding:.5rem .9375rem}
   .dots{display:none}
+  .ride{right:1.25rem;bottom:auto;top:var(--ry,50%);height:2rem;margin-top:-1.2rem;font-size:.85rem}.ride svg{width:2rem;height:2rem}.ride::after{content:'';position:absolute;inset:-.375rem}
+  .ride.mid{top:auto;bottom:1.5rem;right:50%;transform:translateX(50%);margin:0}.ride.slim span{display:none}
   h1{font-size:clamp(2.35rem,11.4vw,3.4rem)}h2{font-size:clamp(1.8rem,8.3vw,2.9rem)}.mega{font-size:calc(clamp(2.8rem,14vw,5rem)*(.35 + .65*var(--ql,1)))}
   .eyebrow,.beat .eyebrow{margin-bottom:.625rem;font-size:.9rem}.beat p{margin-top:.75rem;line-height:1.48}.sub{font-size:1rem}
   .trip .L,.trip .R{left:1.25rem;right:1.25rem;width:auto;top:auto;bottom:0;height:52vh;height:52svh;justify-content:flex-start}
   .trip .s-creators .L,.trip .s-creators .R{height:max(38svh,18.25rem)}.trip .s-work .L{height:max(38svh,14.75rem)}
-  .trip .L::before,.trip .R::before{content:'';position:absolute;inset:-2.125rem -1.25rem 0;z-index:-1;background:linear-gradient(transparent,rgba(9,8,7,.72) 15%,rgba(9,8,7,.86))}
+  .trip .L::before,.trip .R::before{content:'';position:absolute;inset:-2.125rem -1.25rem -7rem;bottom:calc(100svh - 100lvh - 7rem);z-index:-1;background:linear-gradient(transparent,rgba(9,8,7,.72) 3.75rem,rgba(9,8,7,.86) calc(100% - 7rem),transparent)}
+  .trip .stop:not(.s-home,.s-contact) .st-in{overflow-y:visible}   /* the backing runs on below the screen and fades: no edge when the address bar tucks away or the words leave */
   .trip .C{padding:0 1.25rem}.trip .s-home .beat[data-first]{justify-content:flex-end;padding-bottom:max(1.125rem,3.4svh)}
   .trip .s-home .beat[data-first]::before{left:0;top:auto;bottom:0;width:100%;height:64%;transform:none;background:linear-gradient(transparent,rgba(9,8,7,.9) 22%,rgba(9,8,7,.94))}
   .ask{margin-top:1.125rem}.ask label{margin-bottom:.5rem}.ask input{padding:.625rem .25rem .625rem 1rem;font-size:max(16px,1rem)}.ask button{padding:0 1.125rem}.ask-n{margin-top:.5rem!important}
@@ -164,6 +178,7 @@ html:not(.trip) .st-in{display:grid;grid-template-columns:minmax(0,1fr);gap:3.5r
 html:not(.trip) .big3d,html:not(.trip) .snd{display:none}html:not(.trip) .dots{display:none}html:not(.trip) .top{background:rgba(10,9,8,.92)}
 .still{width:100%;height:auto;border-radius:1.125rem}html:not(.trip) .s-home{max-width:none;padding-bottom:6.875rem;overflow:clip}html:not(.trip) .s-home .st-in{position:relative;z-index:1;max-width:77.5rem;margin:0 auto}html:not(.trip) .s-home .still{position:absolute;left:50%;top:50%;width:max(68.75rem,100%);max-width:none;transform:translate(-50%,-50%);opacity:.34;border-radius:0;-webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent);mask-image:radial-gradient(closest-side,#000 55%,transparent)}html:not(.trip) .anc{position:absolute;left:0;top:0}html:not(.trip) .s-creators .still,html:not(.trip) .s-work .still{position:sticky;top:6.875rem;align-self:start}html:not(.trip) .s-contact .still{max-width:28.75rem;margin:0 auto 1.625rem;display:block}
 @media(max-width:820px){html:not(.trip) .stop{grid-template-columns:minmax(0,1fr);padding:4rem 1.25rem}html:not(.trip) .s-creators .still,html:not(.trip) .s-work .still{position:static}}
+@media(max-width:380px){.ask input{padding-left:.75rem}.ask button{padding:0 .875rem}.ask button svg{margin-right:.375rem}}@media(max-width:350px){.ask button svg{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -211,6 +226,7 @@ html:not(.trip) .big3d,html:not(.trip) .snd{display:none}html:not(.trip) .dots{d
   <a href="#demo"><span>Services</span></a>
   <a href="#contact"><span>Contact</span></a>
 </nav>
+<button class="ride" id="ride" type="button" aria-label="Keep going"><span>Keep going</span><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20.5"/><circle class="ride-r" cx="22" cy="22" r="20.5" pathLength="1"/><path class="ride-p" d="M18.500 14.800 29.500 22 18.500 29.200z"/><path class="ride-h" d="M18 15.500v13M26 15.500v13"/></svg></button>
 
 <div id="trip3" aria-hidden="true">
   <div id="mac3"><span class="m3l"><b>Qwen4 35B</b><i>35 GB</i></span><span class="m3l"><b><u>Muse </u>Glimmer 1.5</b><i>21 GB</i></span><span class="m3l"><b><u>Qwen 3.8 </u>Flash Next</b><i>107 GB</i></span><span class="m3l"><b>Qwen 3.5 9B</b><i>8 GB</i></span></div>
@@ -228,11 +244,11 @@ html:not(.trip) .big3d,html:not(.trip) .snd{display:none}html:not(.trip) .dots{d
       <p class="sub">Finished digital products for creators, built from what their audience keeps asking for. Private AI for businesses that want to own their stack.</p>
       <form class="ask" id="ask" action="#creators">
         <label for="askq">Type a question your audience keeps asking</label>
-        <div class="ask-row"><input id="askq" type="text" maxlength="80" placeholder="Where do I even start?" autocomplete="off" enterkeyhint="go"><button type="submit">Follow it</button></div>
-        <p class="ask-n">Or just scroll. Your words ride along and stay in this tab.</p>
+        <div class="ask-row"><input id="askq" type="text" maxlength="80" placeholder="Where do I even start?" autocomplete="off" enterkeyhint="go"><button type="submit"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0 10 6 0 12z"/></svg>Follow it</button></div>
+        <p class="ask-n"><span class="on3">Plays start to finish. Scroll any time to take over.</span> <span>Your words <span class="off3">ride along and </span>stay in this tab.</span></p>
       </form>
     </div>
-    <div class="beat C big3d" data-a=".46,.8,.18"><p class="eyebrow">It starts with one question</p><p class="mega">&ldquo;<span data-q>Where do I even start?</span>&rdquo;</p></div>
+    <div class="beat C big3d" data-a=".46,.8,.18" data-stay="2.2"><p class="eyebrow">It starts with one question</p><p class="mega">&ldquo;<span data-q>Where do I even start?</span>&rdquo;</p></div>
   </div>
   <img class="still" src="img/trip-vault.webp" alt="Bronze rings leading into a vault" width="1000" height="1000" loading="lazy" decoding="async">
 </header>
@@ -300,7 +316,7 @@ html:not(.trip) .big3d,html:not(.trip) .snd{display:none}html:not(.trip) .dots{d
 
 <section class="stop s-lab" data-k="lab"><i class="anc" id="lab"></i>
   <div class="st-in">
-    <div class="beat L" data-a="0,.8">
+    <div class="beat L" data-a="0,.8" data-stay="13">
       <p class="eyebrow">The lab</p>
       <h2>Tested, <em>not guessed.</em></h2>
       <p>Anyone can quote a score from the internet, so I ran my own. Three models write the same 600 tokens, about 450 words, in real time.</p>
@@ -346,7 +362,7 @@ html:not(.trip) .big3d,html:not(.trip) .snd{display:none}html:not(.trip) .dots{d
 
 <section class="stop s-demo" data-k="demo"><i class="anc" id="demo"></i><i class="anc" id="services"></i>
   <div class="st-in">
-    <div class="beat L" data-a="0,.95">
+    <div class="beat L" data-a="0,.95" data-stay="12">
       <p class="eyebrow">What I build for businesses</p>
       <h2>Watch a missed call become a <em>booked appointment.</em></h2>
       <p class="x">The AI receptionist answers a missed call by text and books the visit. No human touches it.</p>
@@ -383,33 +399,119 @@ html:not(.trip) .big3d,html:not(.trip) .snd{display:none}html:not(.trip) .dots{d
   /* page basics: menu, progress line, smooth scrolling, the question box */
   const html = document.documentElement, $ = id => document.getElementById(id), burger = $('navBurger'), mnav = $('mnav');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, fine = matchMedia('(pointer:fine)').matches;
-  let lenis = null;
+  let lenis = null; const free = on => { if (lenis) on && !html.classList.contains('menu') ? lenis.start() : lenis.stop(); };   /* the smooth scrolling rests while the menu is open and while the page moves by itself */
   if (window.Lenis && fine && !reduced) { lenis = new Lenis({duration: 1.1, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t))}); html.classList.add('sm-on'); const raf = t => { lenis.raf(t); requestAnimationFrame(raf); }; requestAnimationFrame(raf); mnav.setAttribute('data-lenis-prevent', ''); }
-  function menu(open){ html.classList.toggle('menu', open); burger.setAttribute('aria-expanded', String(open)); burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); mnav.setAttribute('aria-hidden', String(!open)); if (lenis) open ? lenis.stop() : lenis.start(); }
+  function menu(open){ html.classList.toggle('menu', open); burger.setAttribute('aria-expanded', String(open)); burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); mnav.setAttribute('aria-hidden', String(!open)); free(!open); aside(open); }
   burger.addEventListener('click', () => menu(!html.classList.contains('menu')));
-  addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); });
+  addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (html.classList.contains('menu')) menu(false); else hold(); });
   const top = document.querySelector('.top'); let span = 1, at = 0, due = 0; const prog = () => { due = 0; top.style.setProperty('--sp', Math.min(1, at / span).toFixed(4)); };
 
-  /* fly to a stop: longer trips take longer, and any touch or scroll takes the wheel back */
-  let going = 0;
-  function fly(el, secs, shape){
-    const to = Math.round(el.getBoundingClientRect().top + scrollY), from = scrollY, dist = Math.abs(to - from) / innerHeight, T = (secs || Math.min(3.6, .7 + dist * .28)) * 1000;
-    if (reduced) { scrollTo(0, to); return; }
-    const ease = shape || (t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-    if (lenis) { lenis.scrollTo(to, {duration: T / 1000, easing: ease}); return; }
-    const id = ++going, t0 = performance.now(); html.style.scrollBehavior = 'auto';
-    (function f(t){ if (id !== going) return; const k = Math.min(1, Math.max(0, (t - t0) / T)); scrollTo(0, from + (to - from) * ease(k)); if (k < 1) requestAnimationFrame(f); else html.style.scrollBehavior = ''; })(t0);
+  /* Moving the page. A leg is one move, from here to there in so many seconds. Places are counted in screens, so
+     when the window changes size on the way the page still ends up where it was going. */
+  const probe = $('tprobe'), tripOn = () => html.classList.contains('trip'), unit = () => tripOn() ? probe.offsetHeight || innerHeight : 1, here = () => (held === null ? scrollY : held) / unit();
+  const cube = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const bend = (h, d, p, q, u, v) => { const h2 = h * h, h3 = h2 * h; return (2 * h3 - 3 * h2 + 1) * p + (h3 - 2 * h2 + h) * d * u + (3 * h2 - 2 * h3) * q + (h3 - h2) * d * v; };   /* leaves at speed u, arrives at speed v */
+  const stops = [...document.querySelectorAll('.stop')]; let held = null, calm = 0, leg = null, trail = [], then = 0, loop = 0;
+  /* Where the page has just put itself. An iPhone reports its scroll position a few frames late, and that echo must not look like a visitor's scroll. */
+  const mark = () => { const n = performance.now(); trail.push([n, scrollY]); while (trail[0][0] < n - 900) trail.shift(); }, foreign = () => trail.length > 0 && trail.every(p => Math.abs(scrollY - p[1]) > 4);
+  const spin = () => { if (!loop) loop = requestAnimationFrame(turn); };
+  function move(l){ free(false); leg = l; l.t = 0; l.from = here(); l.trip = tripOn(); mark(); then = performance.now(); html.style.scrollBehavior = 'auto'; spin(); }
+  function rest(){ leg = null; trail = []; html.style.scrollBehavior = ''; free(true); }
+  function turn(now){
+    loop = 0; const l = leg, dt = Math.min(.1, Math.max(0, now - then) / 1000); then = now;
+    if (l && ride !== 2 && !grip) {
+      if (l.trip !== tripOn()) { if (ride) { quit(); return; } l.from = here(); l.T = Math.max(.8, l.T - l.t); l.t = 0; l.trip = tripOn(); }   /* the page changed between 3D and plain */
+      if (!(l.stay && now - aimed < 4000)) l.t += dt;                               /* the ride waits while someone aims at a link */
+      const k = Math.min(1, l.t / l.T), to = l.el ? (l.el.getBoundingClientRect().top + scrollY) / unit() : l.to;
+      scrollTo(0, (l.stay ? l.from + (to - l.from) * k : l.ease ? l.from + (to - l.from) * l.ease(k) : bend(k, l.T, l.from, to, l.v0 || 0, l.v1 || 0)) * unit()); mark();
+      if (l.stay) ring(k); if (k === 1 && (!l.wait || l.wait())) { const f = l.done; if (leg === l) rest(); if (f) f(); }
+    }
+    if (tripOn() && !html.classList.contains('trip-on')) words();
+    if (ride !== 1 && rb.classList.contains('show') && innerWidth < 821 && document.querySelector('.beat.live') !== seated) seat();   /* other words are on the screen now */
+    if (leg || tripOn()) spin();
   }
-  const stop = () => { if (going) { going++; html.style.scrollBehavior = ''; } }; addEventListener('touchstart', stop, {passive: true}); addEventListener('wheel', stop, {passive: true});
-  document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => { const el = document.querySelector(a.getAttribute('href')); if (!el) return; e.preventDefault(); menu(false); fly(el); history.replaceState(null, '', a.getAttribute('href') === '#home' ? location.pathname : a.getAttribute('href')); }));
-  window.__fly = fly; window.__use = s => use(s);
-  /* the first flight: into the tunnel, slow while the question is on screen, then on to the first stop */
-  const bend = (t, a, b, p, q, u, v) => { const d = b - a, h = (t - a) / d, h2 = h * h, h3 = h2 * h; return (2 * h3 - 3 * h2 + 1) * p + (h3 - 2 * h2 + h) * d * u + (3 * h2 - 2 * h3) * q + (h3 - h2) * d * v; };
-  const linger = t => t < .34 ? bend(t, 0, .34, 0, .31, 0, .32) : t < .66 ? .31 + (t - .34) * .32 : bend(t, .66, 1, .4124, 1, .32, 0);
+  /* until the 3D has loaded, the words fade in and out without it (after that, texts() in the 3D script does this) */
+  function words(){
+    const y = here(), u = unit(), soft = t => (t = Math.max(0, Math.min(1, t))) * t * (3 - 2 * t);
+    stops.forEach(s => { const a = y - s.offsetTop / u; s.querySelectorAll('.beat').forEach(b => {
+      const n = b.dataset.a.split(',').map(Number), f = n[2] || .28, i = b.hasAttribute('data-first') ? 1 : soft((a - n[0] + f) / f), o = b.hasAttribute('data-last') ? 1 : 1 - soft((a - n[1]) / f / .85), k = Math.min(i, o).toFixed(2); if (k === b.dataset.k0) return;
+      b.dataset.k0 = k; b.style.setProperty('--i', i.toFixed(3)); b.style.setProperty('--o', (1 - o).toFixed(3)); b.style.opacity = k; b.classList.toggle('live', k > .5);
+    }); });
+  }
+  /* to a stop, or to a place counted in screens: longer trips take longer, and any touch or scroll takes the wheel back */
+  function fly(to, secs){
+    const el = typeof to === 'number' ? null : to, y = el ? (el.getBoundingClientRect().top + scrollY) / unit() : to; if (reduced) { scrollTo(0, y * unit()); return; }
+    if (ride) quit(); move({el, to: y, T: secs || Math.min(3.6, .7 + Math.abs(y * unit() - scrollY) / innerHeight * .28), ease: cube});
+  }
 
+  /* The ride. "Follow it" plays the whole trip, from the question to the letter at the end. At every block of words the
+     page slows down for as long as they take to read, then flies on. Only a scroll, a swipe or a scroll key takes over.
+     A click on nothing changes nothing, and a finger that stays down only holds the page still. The round button (or
+     the space bar) pauses, and goes on from wherever the visitor is. */
+  const rb = $('ride'), rt = rb.firstElementChild; let ride = 0, aimed = -1e4, heldAt = 0, idle = 0, put1 = 0, byMenu = false, kept = null, stay = null, grip = false, px = 0, py = 0, push = 0, pushed = 0, seated = null;   /* ride: 0 the visitor scrolls, 1 it plays, 2 it is paused */
+  const count = b => [...b.children].filter(c => c.offsetHeight > 1 && !c.matches('.sr')).map(c => c.textContent).join(' ').trim().split(/\s+/).length;
+  function places(){
+    const u = unit(); return stops.flatMap(s => [...s.querySelectorAll('.beat:not([data-first])')].map(b => {
+      const [a, z] = b.dataset.a.split(',').map(Number), top = s.offsetTop / u, end = b.hasAttribute('data-last');
+      return {s, b, end, a: top + a + .05, z: top + (end ? a + .05 : z - .04), secs: +b.dataset.stay || Math.max(4.2, Math.min(b.querySelector('ol') ? 15 : 10, .8 + count(b) / 4.6))};
+    }));
+  }
+  const built = p => { const w = window.__trip; if (!w) return false; const v = w.views.filter(v => v.plan.stop.el === p.s && v.plan.at[0] <= +p.b.dataset.a.split(',')[0] + .1).pop(); return !v || v.ready; };
+  function onward(v0){
+    const y = here(), all = places(), i = all.findIndex(p => p.a > y + .06), p = all[i]; if (!p) { quit(); return; }
+    const after = all[i + 1], pace = p.end ? 0 : (p.z - p.a) / p.secs; ride = 1; stay = null; face(); if (innerWidth < 821) { clearTimeout(idle); rb.classList.remove('show'); } else cue(0);
+    move({to: p.a, T: 1.4 + (p.a - y) * 1.1, v0, v1: pace, done: () => {
+      if (p.end) { quit(); return; } stay = p.b; cue(200); let w = 0;
+      move({stay: 1, to: p.z, T: p.secs, wait: () => built(after) || (w = w || performance.now()) + 6000 < performance.now(), done: () => onward(pace)});   /* on a slow connection it waits for the next scene, six seconds at most */
+    }});
+  }
+  function play(){
+    if (ride === 2 && leg) { const l = leg; ride = 1; face(); cue(0); if (!l.stay) { move({...l, T: Math.max(1.2, l.T - l.t), v0: 0}); return; } if (performance.now() - heldAt < 2500) { free(false); then = performance.now(); mark(); spin(); return; } }
+    onward(0);
+  }
+  function hold(){ if (ride !== 1) return; ride = 2; heldAt = performance.now(); free(true); face(); cue(0); }
+  function quit(){ ride = 0; stay = null; rest(); ring(0); face(); cue(700); }                      /* the page is the visitor's again */
+  function face(){ rb.classList.toggle('on', ride === 1); rt.textContent = ride === 1 ? 'Pause' : 'Keep going'; rb.setAttribute('aria-label', rt.textContent); if (ride === 1) rb.classList.remove('say'); }
+  const ring = k => { const n = Math.round(k * 200); if (n !== put1) { put1 = n; rb.style.setProperty('--r', (n / 200).toFixed(3)); } };
+  function seat(){   /* on a phone it stands at the end of the small line above the words, where there is always room; between two stops, at the bottom */
+    const phone = innerWidth < 821, b = phone && (stay || document.querySelector('.beat.live')), e = b && !b.matches('.C') && b.querySelector('.eyebrow'); seated = b || null; rb.classList.toggle('mid', phone && !e); rb.classList.remove('slim'); if (!e) return;
+    const r = document.createRange(), side = n => { r.selectNodeContents(n); return r.getBoundingClientRect(); }; rb.style.setProperty('--ry', b.offsetTop + e.offsetTop + e.offsetHeight / 2 + 'px');
+    rb.classList.toggle('slim', side(e).right + 12 > html.clientWidth - 52 - rb.offsetHeight - side(rt.firstChild).width);   /* no room for its words? the arrow alone */
+  }
+  function cue(wait){   /* show the button: at once while it plays, after a moment of rest when the visitor scrolls */
+    clearTimeout(idle); const y = here(), may = () => { if (!tripOn() || html.classList.contains('menu')) return false; if (ride || leg) return !!ride; const y = here(), all = places(); return y > .3 && y < all[all.length - 1].a - .04; };
+    if (!ride) { rb.classList.remove('say'); if (innerWidth < 821 || y < .3) rb.classList.remove('show'); }
+    idle = setTimeout(() => { const ok = may(); if (ok) { rb.classList.toggle('say', ride !== 1); seat(); } rb.classList.toggle('show', !!ok); }, wait);
+  }
+  function aside(open){   /* the menu holds everything, and closing it without a choice goes on */
+    if (open) { kept = ride ? null : leg; if (kept) rest(); byMenu = ride === 1; hold(); clearTimeout(idle); rb.classList.remove('show'); return; }
+    const l = kept; kept = null; if (byMenu) { byMenu = false; play(); } else if (l) move({...l, T: Math.max(.9, l.T - l.t)}); else cue(700);
+  }
+  const took = () => { letGo(false); if (ride || leg) quit(); };
+  /* A phone slides the page up to make room for its keyboard, and that would start the trip under the visitor's fingers.
+     So the trip waits while someone types, and the page goes back to where it was when the keyboard is gone. */
+  function letGo(back){ if (held === null) return; const y = held; held = window.__held = null; calm = performance.now(); if (back) scrollTo({top: y, behavior: 'instant'}); }
+  addEventListener('wheel', e => { const n = performance.now(); if (n - pushed > 350) push = 0; pushed = n; if (e.ctrlKey) return; push += Math.abs(e.deltaY) * (e.deltaMode ? 30 : 1); if (push > 16) took(); }, {passive: true});   /* a finger resting on the mouse sends a pixel or two: that is not a scroll */
+  addEventListener('touchmove', e => { const t = e.touches[0]; if (e.touches.length > 1 || Math.hypot(t.clientX - px, t.clientY - py) > 10) took(); }, {passive: true}); addEventListener('touchstart', () => { if (!ride && leg) rest(); }, {passive: true});
+  addEventListener('scroll', () => { if ((ride || leg) && foreign()) { if (performance.now() - calm > 700) quit(); } else if (!ride) cue(1100); }, {passive: true});
+  addEventListener('pointerdown', e => { px = e.clientX; py = e.clientY; grip = !e.button && !rb.contains(e.target); }, {passive: true});
+  const loose = () => { grip = false; if (ride === 1 && String(getSelection())) hold(); }; ['pointercancel', 'contextmenu', 'blur'].forEach(n => addEventListener(n, loose, {passive: true}));   /* someone picking words to copy gets time for it */
+  addEventListener('pointermove', e => { if (grip && e.pointerType === 'mouse' && !e.buttons) grip = false; if (ride === 1 && (e.movementX || e.movementY)) aimed = e.pointerType === 'mouse' && e.target.closest && e.target.closest('main a,main button') ? performance.now() : -1e4; }, {passive: true});
+  addEventListener('pointerup', e => {   /* not "click": an iPhone sends none for a tap on nothing */
+    loose(); const t = e.target; if (e.button || !tripOn() || html.classList.contains('menu') || Math.hypot(e.clientX - px, e.clientY - py) > 12 || !t.closest || t.closest('a,button,input,label,.eli,.mnav') || String(getSelection())) return; if (window.__trip) window.__trip.spark.pulse = 1.3;
+    if (ride === 2) play(); else if (!ride && !leg) { cue(0); rb.classList.remove('tap'); void rb.offsetWidth; rb.classList.add('tap'); }   /* a tap on nothing: goes on after a pause, and otherwise points at the button */
+  }, {passive: true});
+  addEventListener('keydown', e => {
+    const t = e.target.closest ? e.target : document.body; if (t.closest('input') || html.classList.contains('menu')) return;
+    if (e.key === ' ') { if (t.closest('a,button')) return; if (!ride) { took(); return; } e.preventDefault(); if (ride === 1) hold(); else play(); } else if (/^(Arrow(Up|Down)|Page(Up|Down)|Home|End)$/.test(e.key)) took();
+  });
+  rb.addEventListener('click', () => { if (ride === 1) hold(); else play(); });
+  if (tripOn()) spin(); addEventListener('tripfit', () => { if (tripOn()) spin(); else if (ride) quit(); });
+  document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => { const el = document.querySelector(a.getAttribute('href')); if (!el) return; e.preventDefault(); menu(false); fly(el); history.replaceState(null, '', a.getAttribute('href') === '#home' ? location.pathname : a.getAttribute('href')); }));
+  window.__fly = fly; window.__seat = seat; window.__use = s => use(s);
   /* Words never run off the screen. Every block is measured and steps down until it fits: closer lines (f1),
      without its extra line (f2), smaller type (f3). Returns false if even that is too tall. */
-  const beats = [...document.querySelectorAll('.stop .beat')], list = $('editList'), probe = $('tprobe'), steps = ['f1', 'f2', 'f3'], tall = matchMedia('(min-height:540px) and (min-width:340px)'); let fitKey = '', fitOk = true, fonts = 0, laid = 0;
+  const beats = [...document.querySelectorAll('.stop .beat')], list = $('editList'), steps = ['f1', 'f2', 'f3'], tall = matchMedia('(min-height:540px) and (min-width:340px)'); let fitKey = '', fitOk = true, fonts = 0, laid = 0;
   function over(b){
     let t = 1e5, e = 0; for (const c of b.children) if (c.offsetHeight > 1) { t = Math.min(t, c.offsetTop); e = Math.max(e, c.offsetTop + c.offsetHeight); }
     return e > b.clientHeight - 8 || t < (innerWidth <= 820 && (b.hasAttribute('data-first') || b.hasAttribute('data-last')) ? 80 : 0);   /* on a phone the first and last scenes need room above the words */
@@ -437,8 +539,9 @@ html:not(.trip) .big3d,html:not(.trip) .snd{display:none}html:not(.trip) .dots{d
     if (laid) keep(); if (window.__trip) { window.__trip.ask.set(q); window.__trip.lay(); } window.__q = q; try { if (save) sessionStorage.setItem('q', q === first ? '' : q); } catch (e) {}
   }
   try { const s = sessionStorage.getItem('q'); if (s) box.value = s; } catch (e) {} use(box.value);
+  if (!fine) { box.addEventListener('focus', () => { if (tripOn()) held = window.__held = scrollY; }); box.addEventListener('blur', () => letGo(true)); }
   let ty = 0; box.addEventListener('input', () => { if (window.__trip) window.__trip.spark.pulse = .8; clearTimeout(ty); ty = setTimeout(() => use(box.value, 1), 260); });
-  $('ask').addEventListener('submit', e => { e.preventDefault(); clearTimeout(ty); use(box.value, 1); box.blur(); if (window.__trip) window.__trip.spark.pulse = 1.6; const far = html.classList.contains('trip') && scrollY < innerHeight * .3; fly($('creators'), html.classList.contains('trip') ? far ? 6.8 : 3 : 1, far ? linger : null); });
+  $('ask').addEventListener('submit', e => { e.preventDefault(); clearTimeout(ty); use(box.value, 1); box.blur(); if (e.submitter) e.submitter.blur(); if (window.__trip) window.__trip.spark.pulse = 1.6; if (tripOn()) { if (ride || leg) { ride = 0; rest(); } onward(0); } else fly($('creators'), 1); });
 
   /* the mail button only opens the visitor's own mail app, so say so, and offer the address in case none is set up */
   const mn = $('mailnote'), mailA = document.querySelectorAll('.mail a');
@@ -451,9 +554,8 @@ html:not(.trip) .big3d,html:not(.trip) .snd{display:none}html:not(.trip) .dots{d
 
   /* The stops are measured in screens, so when the window changes shape (a phone turned on its side) the
      visitor is put back at the same place in the story. A screen too small for the words gets the plain page. */
-  const stops = [...document.querySelectorAll('.stop')];
-  const shape = () => html.classList.contains('trip') + '/' + stops[1].offsetHeight + '/' + stops[2].offsetHeight; let here = [0, 0], seen = '', win = '';
-  function note(){ if (shape() !== seen) return; let i = stops.length - 1; while (i && stops[i].offsetTop > scrollY + 2) i--; here = [i, (scrollY - stops[i].offsetTop) / stops[i].offsetHeight]; }
+  const shape = () => html.classList.contains('trip') + '/' + stops[1].offsetHeight + '/' + stops[2].offsetHeight; let spot = [0, 0], seen = '', win = '';
+  function note(){ if (shape() !== seen) return; let i = stops.length - 1; while (i && stops[i].offsetTop > scrollY + 2) i--; spot = [i, (scrollY - stops[i].offsetTop) / stops[i].offsetHeight]; }
   function keep(){
     const ok = html.dataset.trip === 'ok' && roomy(); if (html.dataset.trip === 'ok' && ok !== html.classList.contains('trip')) {
       if (document.activeElement === box) { box.addEventListener('blur', () => setTimeout(keep, 300), {once: true}); return; }   /* not while an on-screen keyboard is up */
@@ -461,14 +563,14 @@ html:not(.trip) .big3d,html:not(.trip) .snd{display:none}html:not(.trip) .dots{d
     }
     const s = shape(), w = innerWidth + 'x' + html.classList.contains('trip'); if (s === seen) return;
     const back = seen && (w !== win || html.classList.contains('trip')); seen = s; win = w;
-    if (back) { const e = stops[here[0]], y = Math.round(e.offsetTop + here[1] * e.offsetHeight); if (lenis) lenis.scrollTo(y, {immediate: true, force: true}); else scrollTo({top: y, behavior: 'instant'}); if (window.__trip) window.__trip.snap(); }
+    if (back) { const e = stops[spot[0]], y = Math.round(e.offsetTop + spot[1] * e.offsetHeight); trail = []; if (lenis) lenis.scrollTo(y, {immediate: true, force: true}); else scrollTo({top: y, behavior: 'instant'}); if (window.__trip) window.__trip.snap(); }
     note();
   }
   /* on every scroll: read positions now, write the progress line after the 3D has read them too, so the browser lays the page out once per frame */
-  const again = () => { keep(); span = Math.max(1, html.scrollHeight - innerHeight); at = scrollY; prog(); }; laid = 1; again(); if (document.fonts) document.fonts.ready.then(() => { fonts = 1; keep(); if (window.__trip) window.__trip.lay(); }); addEventListener('scroll', () => { note(); at = scrollY; if (!due) due = requestAnimationFrame(prog); }, {passive: true}); addEventListener('resize', again, {passive: true}); tall.addEventListener('change', again); if ('ResizeObserver' in window) new ResizeObserver(again).observe(document.querySelector('main'));
+  const again = () => { keep(); span = Math.max(1, html.scrollHeight - innerHeight); at = scrollY; prog(); }; laid = 1; again(); if (document.fonts) document.fonts.ready.then(() => { fonts = 1; keep(); if (window.__trip) window.__trip.lay(); }); addEventListener('scroll', () => { if (held !== null) return; note(); at = scrollY; if (!due) due = requestAnimationFrame(prog); }, {passive: true}); addEventListener('resize', again, {passive: true}); tall.addEventListener('change', again); if ('ResizeObserver' in window) new ResizeObserver(again).observe(document.querySelector('main'));
 
   /* reaching a hidden line with the Tab key brings its stop into view */
-  document.querySelector('main').addEventListener('focusin', e => { if (!html.classList.contains('trip')) return; const b = e.target.closest('.beat'); if (!b || b.classList.contains('live')) return; const s = b.closest('.stop'), a = parseFloat(b.dataset.a) || 0; const y = s.offsetTop + (a + .04) * innerHeight; if (lenis) lenis.scrollTo(y, {immediate: true, force: true}); else scrollTo({top: y, behavior: 'instant'}); if (window.__trip) window.__trip.snap(); });
+  document.querySelector('main').addEventListener('focusin', e => { if (!html.classList.contains('trip')) return; hold(); const b = e.target.closest('.beat'); if (!b || b.classList.contains('live')) return; const s = b.closest('.stop'), a = parseFloat(b.dataset.a) || 0; const y = s.offsetTop + (a + .04) * innerHeight; if (lenis) lenis.scrollTo(y, {immediate: true, force: true}); else scrollTo({top: y, behavior: 'instant'}); if (window.__trip) window.__trip.snap(); });
 })();
 </script>
 <script>
@@ -907,7 +1009,8 @@ html:not(.trip) .big3d,html:not(.trip) .snd{display:none}html:not(.trip) .dots{d
         if (W < 1120) w = Math.min(w, (side === 'r' ? W - t.offsetLeft - t.offsetWidth : t.offsetLeft) - edge - 6);   /* a narrow window: stay clear of the words */
         g.w = w; g.x = side === 'r' ? W - w - edge : edge; g.y = IH * .09; g.h = IH * .84; }
       v.cw = g.w; v.ch = g.h;
-      if (v.built) { v.frame(g.w / g.h); v.cam.setViewOffset(g.w, g.h, -g.x, -g.y, W, H); v.home = [v.cam.position.clone(), v.cam.quaternion.clone()]; v.lift = 0; }
+      if (v.built) { if (v.home) { v.cam.position.copy(v.home[0]); v.cam.quaternion.copy(v.home[1]); } v.frame(g.w / g.h);   /* from its own place, not from wherever it is flying right now */
+        v.cam.setViewOffset(g.w, g.h, -g.x, -g.y, W, H); v.home = [v.cam.position.clone(), v.cam.quaternion.clone()]; v.lift = 0; }
     }
     function size(){
       const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
@@ -999,7 +1102,7 @@ html:not(.trip) .big3d,html:not(.trip) .snd{display:none}html:not(.trip) .dots{d
     })();
 
     /* the visitor's own words */
-    const ask = {text: '', subs: [], set(s){ s = String(s || '').replace(/\s+/g, ' ').trim().slice(0, 80) || ask.first; if (s === ask.text) return; ask.text = s; ask.subs.forEach(f => f(s)); }, first: 'Where do I even start?'};
+    const ask = {text: '', subs: [], pics: [], at: 0, set(s){ s = String(s || '').replace(/\s+/g, ' ').trim().slice(0, 80) || ask.first; if (s === ask.text) return; ask.text = s; ask.at = performance.now(); ask.subs.forEach(f => f(s)); }, first: 'Where do I even start?'};
     const fontsReady = document.fonts && document.fonts.load ? Promise.all(['700 92px "Bricolage Grotesque"', '500 34px "JetBrains Mono"', '600 16px "Instrument Sans"', '500 16px "Instrument Sans"'].map(f => document.fonts.load(f))) : Promise.resolve();
     fontsReady.then(() => ask.subs.forEach(f => f(ask.text)), () => {});
     function wrapText(x, s, w){ const out = []; let line = ''; s.split(' ').forEach(k => { while (x.measureText(k).width > w && k.length > 3) { let n = k.length; while (n > 2 && x.measureText(k.slice(0, n)).width > w) n--; if (line) { out.push(line); line = ''; } out.push(k.slice(0, n)); k = k.slice(n); } const t = line ? line + ' ' + k : k; if (x.measureText(t).width > w && line) { out.push(line); line = k; } else line = t; }); if (line) out.push(line); return out; }
@@ -1027,7 +1130,8 @@ html:not(.trip) .big3d,html:not(.trip) .snd{display:none}html:not(.trip) .dots{d
       if (dead) return; requestAnimationFrame(step);
       const gap = now - last; last = now; if (document.hidden || !W || !html.classList.contains('trip')) return;
       const dt = Math.min(.05, Math.max(.001, gap / 1000)); clock += dt;
-      const top0 = scrollY, Y = top0 / IH; VH = innerHeight; if (Ys < 0) { Ys = Y; Gs = road(Y); }   /* read the page here, before anything is written to it */
+      const top0 = window.__held ?? scrollY, Y = top0 / IH;   /* __held: a phone's keyboard is up, see page.js */
+      VH = innerHeight; if (Ys < 0) { Ys = Y; Gs = road(Y); }   /* read the page here, before anything is written to it */
       Ys += (Y - Ys) * (1 - Math.exp(-dt * (small ? 13 : 9))); if (Math.abs(Y - Ys) < 1e-4) Ys = Y;
       const G = road(Ys); vel += (Math.abs(G - Gs) / dt * .06 - vel) * (1 - Math.exp(-dt * 10)); Gs = G;
 
@@ -1072,7 +1176,11 @@ html:not(.trip) .big3d,html:not(.trip) .snd{display:none}html:not(.trip) .dots{d
       sx = clamp(sx, -60, W + 60); sy = clamp(sy, -60, IH + 60);
       spark.k += ((ready > .5 ? 1 : 0) - spark.k) * (1 - Math.exp(-dt * 2)); spark.put(sx, sy, dt, clock);
 
-      if (!rest) paint(G); texts(dt); if (window.__tripTick) window.__tripTick(vel, Ys);
+      if (!rest) paint(G); texts(dt);
+      if (ready > 1 && Math.abs(Y - Ys) < .015 && now - ask.at > 500) {             /* the pictures with the visitor's words: hand them to the graphics chip while the page hardly moves, one at a time */
+        const t = ask.pics.find(t => R.properties.get(t).__version !== t.version); if (t) { ask.at = now - 350; R.initTexture(t); }
+      }
+      if (window.__tripTick) window.__tripTick(vel, Ys);
 
       /* fewer pixels rather than dropped frames */
       if (gap < 250 && ready > 1) {
@@ -1112,7 +1220,7 @@ html:not(.trip) .big3d,html:not(.trip) .snd{display:none}html:not(.trip) .dots{d
     function texts(){
       let best = null, bd = 9;
       stops.forEach(s => {
-        const a = Ys - s.top; if (a > -1.2 && a < s.len + 1.2) s.beats.forEach(b => {
+        const a = Ys - s.top; s.beats.forEach(b => {   /* all of them: on a far jump the page can fly past a stop between two frames */
           const i = b.first ? 1 : smooth(span(a, b.a - b.f, b.a)), o = b.last ? 1 : 1 - smooth(span(a, b.b, b.b + b.f * .85)), k = Math.min(i, o), tag = Math.round(k * 200);
           if (tag !== b.o) { b.o = tag; b.el.style.setProperty('--i', i.toFixed(3)); b.el.style.setProperty('--o', (1 - o).toFixed(3)); b.el.style.opacity = k.toFixed(3); b.el.classList.toggle('live', k > .5); }
         });
@@ -1466,7 +1574,7 @@ html:not(.trip) .big3d,html:not(.trip) .snd{display:none}html:not(.trip) .dots{d
       const c = document.createElement('canvas'), x = c.getContext('2d'), tx = new T.CanvasTexture(c); c.width = 1024; c.height = 640; tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 8;
       const words = new T.Mesh(new T.PlaneGeometry(2.4, 1.5), new T.MeshBasicMaterial({map: tx, transparent: true, depthWrite: false, toneMapped: false})); words.position.set(0, 0, .215); mine.add(words);
       const ink = t => { x.clearRect(0, 0, 1024, 640); let f = 128, l; do { x.font = '700 ' + f + 'px "Bricolage Grotesque",sans-serif'; l = wrapText(x, t, 860); f -= 8; } while ((l.length > 3 || l.length * f * 1.12 > 520) && f > 48); f += 8; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#1C1008'; l.forEach((k, i) => x.fillText(k, 512, 326 + (i - (l.length - 1) / 2) * f * 1.06)); tx.needsUpdate = true; };
-      ask.subs.push(ink); ink(ask.text || ask.first);
+      ask.subs.push(ink); ask.pics.push(tx); ink(ask.text || ask.first);
       const many = [[-2.67, 1, -1.7, .42, 'dk'], [.68, 1.12, -1.5, .44, 'dk'], [1.08, -1.05, -1.1, .36, 'pa'], [-3.24, -1.12, -2.2, .46, 'cu'], [-1.25, 1.42, -2.2, .46, 'cu'], [-1.53, -1.7, -1.9, .36, 'dk'], [.11, .3, -3.4, .54, 'cu'], [-4.15, .25, -3.6, .56, 'dk'], [-.91, -2, -3.2, .46, 'br']].map((k, i) => {
         const o = new T.Group(), lm = lit('#FFD0A0'); put(o, bub, MT[k[4]]); [[hook, 0, .02], [dot, 0, -.45]].forEach(a => { const m = put(o, a[0], lm, a[1], a[2], .24); m.castShadow = false; }); o.position.set(k[0], k[1], k[2]); g.add(o); return {o, lm, k, i};
       });
@@ -1968,7 +2076,7 @@ html:not(.trip) .big3d,html:not(.trip) .snd{display:none}html:not(.trip) .dots{d
       const sheet = new T.Group(); root.add(sheet); put(sheet, plate(rr(3.06, 1.86, .06), .03, .008), metal('#6E6152', .1, .8)); const page = new T.Mesh(new T.PlaneGeometry(3.0, 1.8), new T.MeshStandardMaterial({map: tx, color: '#6E655B', roughness: .9, metalness: 0})); page.position.z = .017; page.receiveShadow = true; sheet.add(page);
       const lamp = new T.PointLight('#FFAA60', 0, 5, 1.4); lamp.position.set(0, .5, .02); root.add(lamp);
       key(S, -3.5, 6, 7, 2.4, 3.4, 24); const rim = new T.DirectionalLight('#F0BE8C', 1.7); rim.position.set(5, 2, -3); S.add(rim); const near = new T.PointLight('#FFEBD6', 7, 14, 1.5); S.add(near);
-      ask.subs.push(ink); let p = 0, k = 0, shut = -1; v.spark = o => { o.set(Math.cos(v.t * .8) * 2.1 * k, .4 + Math.sin(v.t * 1.1) * .7 * k, .5); return k > .55 ? root.localToWorld(o) : seal.getWorldPosition(o); };
+      ask.subs.push(ink); ask.pics.push(tx); let p = 0, k = 0, shut = -1; v.spark = o => { o.set(Math.cos(v.t * .8) * 2.1 * k, .4 + Math.sin(v.t * 1.1) * .7 * k, .5); return k > .55 ? root.localToWorld(o) : seal.getWorldPosition(o); };
       sealIt = () => { if (shut < 0 || shut > 5) { shut = 0; spark.pulse = 1.4; } };   /* the mail button was pressed: the letter slides in and the envelope closes */
       return {
         cam,
@@ -2083,7 +2191,7 @@ html:not(.trip) .big3d,html:not(.trip) .snd{display:none}html:not(.trip) .dots{d
       if (whyV && whyV.on) { const n = Math.min(2, Math.floor(whyV.q * 3)); if (n !== ri) { ri = n; reasons.forEach((e, k) => e.classList.toggle('on', k === n)); spark.pulse = Math.max(spark.pulse, .6); if (window.__sound) window.__sound.ping(); } }
       if (!talking && phoneV && phoneV.on && phoneV.a > -.25 && window.__chat) { talking = true; window.__chat(); }
     };
-    reasons.forEach((e, k) => e.addEventListener('click', () => { const s = whyV.plan.stop; scrollTo({top: (s.top + (k + .5) / 3 * .95) * IH, behavior: 'smooth'}); }));
+    reasons.forEach((e, k) => e.addEventListener('click', () => { window.__fly(whyV.plan.stop.top + (k + .5) / 3 * .95, 1.2); }));
     return begin();
   }
 })();
