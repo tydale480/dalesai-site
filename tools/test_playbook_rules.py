@@ -90,18 +90,21 @@ def copy_site(src: Path, dest: Path) -> Path:
 def keep_seeds(site: Path) -> None:
     """Remove later pieces from every section, because they may link to each other.
 
-    Home page links to a removed piece go to its section's list page instead.
+    Links to a removed piece from the site's own pages go to its section's list page instead.
     """
     gone = [("playbooks", playbooks.ENTRY_DIR, e) for e in playbooks.load_entries(site) if (e.number() or 0) > SEEDS]
     for s, later in ((series.SKILLS, lambda e: (e.number() or 0) > SEED_SKILLS),
                      (series.NEWS, lambda e: e.stem != SEED_ISSUE),
                      (series.TESTS, lambda e: True)):
         gone += [(s.key, s.folder, e) for e in series.load(site, s) if later(e)]
-    home = (site / "index.html").read_text(encoding="utf-8")
     for key, folder, e in gone:
         (site / folder / e.name).unlink()
-        home = home.replace(f"/{key}/{e.slug}/", f"/{key}/")
-    (site / "index.html").write_text(home, encoding="utf-8")
+    for page in site.glob("*.html"):
+        text = old = page.read_text(encoding="utf-8")
+        for key, _, e in gone:
+            text = text.replace(f"/{key}/{e.slug}/", f"/{key}/")
+        if text != old:
+            page.write_text(text, encoding="utf-8")
 
 
 def run(site: Path, base: Path | None, who: str | tuple[str, str] | None) -> dict[str, bool]:
