@@ -1203,6 +1203,15 @@ nav.top{position:sticky;background:rgba(10,9,8,.82)}
 @media(max-width:1080px){.nav-right{gap:18px}.nav-right a:not(.nav-btn){display:none}.nav-burger{display:inline-flex}}
 @media(max-width:820px){.nav-inner{padding:0 18px;height:60px}.nav-right{gap:8px}}
 html{color-scheme:dark;scrollbar-color:#4A3A2C #0A0908}
+.v-server{padding:0;justify-content:flex-end}
+.v-server .obj3,.srv-still{position:absolute;left:-9%;top:-8%;width:71%;height:116%}
+.srv-still{object-fit:contain;transition:opacity .6s ease}
+.v-server.on3 .srv-still{opacity:0}
+.srv{position:relative;width:43%;padding-right:14px}
+.srv p{display:flex;align-items:baseline;gap:9px;margin:0 0 14px;font-size:.84rem;color:var(--ink-60)}
+.srv b{font:700 1.9rem/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em;color:var(--ink)}
+.srv .svc-list{grid-template-columns:1fr;gap:7px;font-size:.8rem;line-height:1.25;letter-spacing:0;text-transform:none}
+@media(max-width:640px),(max-height:760px){.srv p{margin-bottom:9px}.srv b{font-size:1.5rem}.srv .svc-list{gap:4px;font-size:.74rem}}
 </style>
 </head>
 <body class="page p-creators">
@@ -2407,15 +2416,54 @@ html{color-scheme:dark;scrollbar-color:#4A3A2C #0A0908}
         put(g, rod(.05, .03, 16), MT.pa, -.75, .13, .75);
         return t => cells.forEach((c, i) => { const k = .5 + .5 * Math.sin(t * 2.6 - (i % 4) * .7 - (i / 4 | 0) * .9); c.material.color.setRGB(.42 + .9 * k, .2 + .55 * k, .08 + .3 * k); c.position.y = .22 + k * .05; });
       },
+      /* the home server: a dark slab that opens into seven layers, one for each of its 7 terabytes. Three are
+         metal and four are glass, and every glass carries one of its jobs. The front one is lit; then it is
+         wiped away, the others move up, and it is written again at the back */
       rack(g){
-        const led = [], front = .78, box = slab(2.3, 1.5, .58, .1, .04), trim = slab(2.33, 1.53, .04, .11, .01), bay = plate(rr(.34, .36, .05), .08, .018), grip = plate(rr(.2, .05, .02), .04, .008), bulb = new T.SphereGeometry(.05, 14, 10);
-        [-.68, 0, .68].forEach((y, k) => {
-          const u = new T.Group(); u.position.y = y; g.add(u); put(u, box, k === 1 ? MT.dk : MT.bk); put(u, trim, MT.br, 0, -.27, 0);
-          for (let i = 0; i < 4; i++) { const b = put(u, bay, MT.br, -.78 + i * .4, 0, front); put(b, grip, MT.pa, 0, .1, .05); }
-          for (let i = 0; i < 3; i++) led.push(put(u, bulb, lit(), .76 + (i % 2) * .16, .12 - (i >> 1) * .22, front));
-        });
-        const a = new T.Color('#5BE88F'), b = new T.Color('#FFB56B');
-        return t => led.forEach((l, i) => { const on = Math.sin(t * (2 + i * .7) + i * 2.1) > -.35 ? 1.1 : .18; l.material.color.copy(i % 3 === 2 ? b : a).multiplyScalar(on); });
+        g.scale.setScalar(.9);
+        const W = 2.04, H = 2.6, TH = .15, HX = W / 2, HY = H / 2, metalG = plate(rr(W, H, .32), TH, .03, 18), trim = plate(rr(W + .024, H + .024, .332), .034, .008, 18), sheet = plate(rr(W - .05, H - .05, .295), .02, .004, 18);
+        const slabs = [MT.dk, MT.bk, MT.bk].map(m => { const c = new T.Group(); g.add(c); put(c, metalG, m); put(c, trim, MT.br); return c; });
+        const seams = [0, 1].map(i => { const m = put(slabs[i], sheet, lit(), 0, 0, 0); m.castShadow = m.receiveShadow = false; return m; });
+        /* what is written on the glass: four cells of one picture */
+        const c = document.createElement('canvas'), x = c.getContext('2d'), CW = 512, CH = Math.round(CW * H / W), tx = new T.CanvasTexture(c); c.width = CW * 2; c.height = CH * 2; tx.anisotropy = 8;
+        const ink = () => {
+          const A = 'rgba(255,196,132,', G = 'rgba(132,240,170,'; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); x.lineJoin = x.lineCap = 'round';
+          const box = (X, Y, w, h, r) => { x.beginPath(); x.roundRect(X, Y, w, h, r); }, fade = (y0, y1, a, b, C) => { const q = x.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, (C || A) + a + ')'); q.addColorStop(1, (C || A) + b + ')'); return q; };
+          ['Movies', 'Photos', 'Ad blocker', 'Watchdog'].forEach((name, i) => {
+            x.setTransform(1, 0, 0, 1, (i % 2) * CW, (i >> 1) * CH); const C = i === 3 ? G : A, mx = CW / 2, my = CH * .485;
+            x.fillStyle = C + '.95)'; x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.font = '600 50px "Bricolage Grotesque",sans-serif'; x.fillText(name, 62, 116);
+            for (let k = 0; k < 4; k++) { box(62 + k * 34, CH - 86, 24, 7, 3.5); x.fillStyle = C + (k === i ? '1)' : '.24)'); x.fill(); }
+            x.textAlign = 'right'; x.font = '500 27px "JetBrains Mono",monospace'; x.fillStyle = C + '.6)'; x.fillText('7 TB', CW - 62, CH - 74);
+            x.lineWidth = 9; x.strokeStyle = C + '1)';
+            if (i === 0) { box(mx - 172, my - 118, 344, 220, 34); x.fillStyle = fade(my - 118, my + 102, .05, .26); x.fill(); x.stroke(); x.beginPath(); x.moveTo(mx - 30, my - 58); x.lineTo(mx + 52, my - 8); x.lineTo(mx - 30, my + 42); x.closePath(); x.lineWidth = 16; x.fillStyle = C + '1)'; x.fill(); x.stroke(); box(mx - 172, my + 142, 344, 9, 4.5); x.fillStyle = C + '.24)'; x.fill(); box(mx - 172, my + 142, 214, 9, 4.5); x.fillStyle = C + '1)'; x.fill(); x.beginPath(); x.arc(mx + 42, my + 146.5, 14, 0, 7); x.fill(); }
+            else if (i === 1) { const pic = (X, Y, w, h, sun) => { x.save(); box(X, Y, w, h, 24); x.fillStyle = fade(Y, Y + h, .1, .34); x.fill(); x.clip(); x.fillStyle = C + '1)'; x.beginPath(); x.arc(X + w * sun, Y + h * .3, Math.min(w, h) * .11, 0, 7); x.fill(); x.fillStyle = fade(Y + h * .4, Y + h, .8, .3); x.beginPath(); x.moveTo(X, Y + h); x.lineTo(X, Y + h * .8); x.lineTo(X + w * .34, Y + h * .5); x.lineTo(X + w * .56, Y + h * .74); x.lineTo(X + w * .72, Y + h * .6); x.lineTo(X + w, Y + h * .86); x.lineTo(X + w, Y + h); x.fill(); x.restore(); box(X, Y, w, h, 24); x.lineWidth = 7; x.stroke(); }; pic(mx - 172, my - 150, 344, 180, .74); pic(mx - 172, my + 50, 162, 122, .3); pic(mx + 10, my + 50, 162, 122, .66); }
+            else if (i === 2) { x.beginPath(); x.moveTo(mx, my - 172); x.bezierCurveTo(mx + 52, my - 138, mx + 96, my - 126, mx + 146, my - 122); x.lineTo(mx + 146, my - 8); x.bezierCurveTo(mx + 146, my + 84, mx + 82, my + 142, mx, my + 176); x.bezierCurveTo(mx - 82, my + 142, mx - 146, my + 84, mx - 146, my - 8); x.lineTo(mx - 146, my - 122); x.bezierCurveTo(mx - 96, my - 126, mx - 52, my - 138, mx, my - 172); x.closePath(); x.fillStyle = fade(my - 172, my + 176, .05, .28); x.fill(); x.stroke(); x.textAlign = 'center'; x.font = '700 132px "Bricolage Grotesque",sans-serif'; x.fillStyle = C + '.62)'; x.fillText('Ad', mx, my + 38); x.lineWidth = 24; x.strokeStyle = '#000'; x.beginPath(); x.moveTo(mx - 84, my + 66); x.lineTo(mx + 84, my - 82); x.stroke(); x.lineWidth = 11; x.strokeStyle = C + '1)'; x.stroke(); }
+            else { x.lineWidth = 3; x.strokeStyle = C + '.2)'; [-96, -32, 32, 96].forEach(k => { x.beginPath(); x.moveTo(62, my + k); x.lineTo(CW - 62, my + k); x.stroke(); }); x.lineWidth = 10; x.strokeStyle = C + '1)'; x.beginPath(); [[62, 32], [150, 32], [176, 6], [202, 32], [226, 32], [252, -128], [286, 118], [312, 32], [342, 32], [364, 8], [388, 32], [430, 32]].forEach((q, k) => k ? x.lineTo(q[0], my + q[1]) : x.moveTo(q[0], my + q[1])); x.stroke(); x.beginPath(); x.arc(436, my + 32, 15, 0, 7); x.fillStyle = C + '1)'; x.fill(); }
+          });
+          tx.needsUpdate = true;
+        };
+        ink(); const F = document.fonts, faces = ['600 50px "Bricolage Grotesque"', '500 27px "JetBrains Mono"']; if (F && F.load && !faces.every(f => F.check(f))) Promise.all(faces.map(f => F.load(f))).then(ink, () => {});
+        /* glass lit from its edges: the light comes in below, runs round the rim and fills the drawing */
+        const U = {m: {value: tx}, t: {value: 0}, z: {value: new T.Vector2(HX, HY)}}, glassG = plate(rr(W, H, .32), .06, .014, 18);
+        const panes = [0, 1, 2, 3].map(j => { const m = new T.Mesh(glassG, new T.ShaderMaterial({transparent: true, depthWrite: false, toneMapped: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, uniforms: Object.assign({j: {value: j}, k: {value: 0}, cut: {value: 1}}, U),
+          vertexShader: 'varying vec3 P,N,O;void main(){P=position;O=normal;N=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+          fragmentShader: 'uniform sampler2D m;uniform float j,k,cut,t;uniform vec2 z;varying vec3 P,N,O;float box(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return min(max(q.x,q.y),0.)+length(max(q,0.))-r;}'
+            + 'void main(){vec2 u=P.xy/z*.5+.5;float e=cut-u.y;if(e<0.)discard;float s=smoothstep(.93,.62,abs(O.z)),d=box(P.xy,z,.32),low=1.25-.6*u.y;vec3 h=vec3(1.,.64,.34);'
+            + 'vec3 c=h*(smoothstep(.014,.003,abs(d+.05))*(.05+.34*k)+exp(d*7.)*(.02+.17*k))*low;'
+            + 'vec3 i=texture2D(m,vec2((mod(j,2.)+u.x)*.5,1.-(floor(j*.5)+1.-u.y)*.5)).rgb;float q=(u.x-fract(t*.28)*2.+.5)*4.5;c+=i*(.013*step(.2,u.y)*step(u.y,.8)+smoothstep(.1,1.,k)*(1.+.5*exp(-q*q)));'
+            + 'float w=P.x*.62+P.y*.42+normalize(N).x*3.4+2.;c+=vec3(1.,.88,.74)*smoothstep(0.,.3,w)*smoothstep(1.,.7,w)*.036;c=mix(c,h*(.34+.6*k)*low,s);'
+            + 'c+=vec3(1.,.78,.5)*exp(-e*46.)*step(cut,.999)*1.5;gl_FragColor=vec4(c,mix(.3,.85,s))*(cut<.999?smoothstep(0.,fwidth(e)*1.6,e):1.);}'})); g.add(m); return m; });
+        const warm = new T.Color('#FF9A4C'), STEP = 3.4, HOLD = .74;
+        return (t, p) => {
+          const o = smooth(clamp(p)), gap = lerp(.035, .29, o), mg = lerp(.03, .15, o), s = t / STEP, n = Math.floor(s), f = clamp((s % 1 - HOLD) / (1 - HOLD)), run = smooth(f); let z = -lerp(.36, 1.06, o);
+          slabs.forEach((q, i) => { q.position.z = z; if (seams[i]) { seams[i].position.z = (TH + mg) / 2; seams[i].material.color.copy(warm).multiplyScalar((.25 + .75 * o) * (.75 + .45 * Math.sin(t * 2.2 - i * 1.1))); } z += TH + mg; });
+          z += gap * .55 - mg; U.t.value = t;
+          panes.forEach((m, i) => {
+            const slot = 3 - (((i - n) % 4) + 4) % 4, u = m.material.uniforms; let at = slot + run, cut = 1;
+            if (slot === 3 && f > 0) { if (f < .5) { at = 3 + f * .5; cut = 1 - f * 2; } else { at = 0; cut = f * 2 - 1; } }
+            m.position.z = z + at * gap; u.cut.value = cut > .999 ? 1 : cut * 1.02; u.k.value = (.16 + .84 * o) * (.03 * at + .97 * smooth(clamp((at - 2.3) / .7)));
+          });
+        };
       },
       phone(g){
         put(g, plate(rr(1.42, 2.78, .27), .2, .05, 18), MT.br); put(g, plate(rr(1.32, 2.68, .23), .05, .01, 18), MT.bk, 0, 0, .09); put(g, plate(rr(.36, .1, .049), .03, .005), lit('#050403'), 0, 1.16, .12);

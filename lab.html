@@ -1203,6 +1203,15 @@ nav.top{position:sticky;background:rgba(10,9,8,.82)}
 @media(max-width:1080px){.nav-right{gap:18px}.nav-right a:not(.nav-btn){display:none}.nav-burger{display:inline-flex}}
 @media(max-width:820px){.nav-inner{padding:0 18px;height:60px}.nav-right{gap:8px}}
 html{color-scheme:dark;scrollbar-color:#4A3A2C #0A0908}
+.v-server{padding:0;justify-content:flex-end}
+.v-server .obj3,.srv-still{position:absolute;left:-9%;top:-8%;width:71%;height:116%}
+.srv-still{object-fit:contain;transition:opacity .6s ease}
+.v-server.on3 .srv-still{opacity:0}
+.srv{position:relative;width:43%;padding-right:14px}
+.srv p{display:flex;align-items:baseline;gap:9px;margin:0 0 14px;font-size:.84rem;color:var(--ink-60)}
+.srv b{font:700 1.9rem/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em;color:var(--ink)}
+.srv .svc-list{grid-template-columns:1fr;gap:7px;font-size:.8rem;line-height:1.25;letter-spacing:0;text-transform:none}
+@media(max-width:640px),(max-height:760px){.srv p{margin-bottom:9px}.srv b{font-size:1.5rem}.srv .svc-list{gap:4px;font-size:.74rem}}
 </style>
 </head>
 <body class="page p-lab">
