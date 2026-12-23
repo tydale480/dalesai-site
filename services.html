@@ -2500,7 +2500,7 @@ html:not(.js) .sl-stage{height:auto;perspective:none;padding:22px}html:not(.js) 
       el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(' + ax + '%,' + ay + '%)';
     }
 
-    let raf = 0, last = 0, slow = 0, seen = 0, downs = 0, base = 16.7, tried = false, rest = 0, bare = [];
+    let raf = 0, last = 0, slow = 0, seen = 0, downs = 0, base = 16.7, tried = false, rest = 0, bare = [], ran = false;
     function kick(){ if (!raf && !dead) raf = requestAnimationFrame(tick); }
     function tick(now){
       raf = 0;
@@ -2523,7 +2523,7 @@ html:not(.js) .sl-stage{height:auto;perspective:none;padding:22px}html:not(.js) 
         if (v.vis) busy = true;
       }
       /* if the device can't keep up, draw fewer pixels instead of dropping frames */
-      if (busy && gap < 250 && !left) {
+      if (busy && ran && gap < 250 && !left) {   /* a frame counts only if the one before was drawn too: with no scene on screen the loop rests, and that pause is not a slow frame */
         const sharp = q => { quality = Math.min(1, q); seen = 0; slow = 16; views.forEach(v => { v.dirty = true; }); }, less = () => { downs++; sharp(quality * .8); };
         if (rest) {                                                                 /* a few frames without drawing: still slow? then the browser itself is held back (Low Power Mode gives 30 a second), and a blurry picture would not help */
           bare.push(gap); if (!--rest) { bare = bare.slice(4).sort((a, b) => a - b); base = bare[bare.length >> 1]; seen = 0; if (slow > Math.max(24, base * 1.35)) less(); }
@@ -2533,7 +2533,7 @@ html:not(.js) .sl-stage{height:auto;perspective:none;padding:22px}html:not(.js) 
           else if (seen > 420 && slow < Math.max(17.6, base * 1.06) && quality < 1 && downs < 3) { downs += .5; sharp(quality / .8); }   /* it was a passing load: sharpen up again */
         }
       }
-      if (busy) kick();
+      ran = busy; if (busy) kick();
     }
     function show(v){ if (!v.shown) { v.shown = true; if (v.cls) html.classList.add(v.cls); if (v.onshow) v.onshow(); } }
 
@@ -2901,7 +2901,7 @@ html:not(.js) .sl-stage{height:auto;perspective:none;padding:22px}html:not(.js) 
       root.add(inst(new T.BoxGeometry(1, 1, 1), MT.br, 60, i => { const a = i / 60 * 2 * Math.PI, big = i % 5 === 0; return {p: V(Math.cos(a) * 2.2, -1.815, Math.sin(a) * 2.2), ry: -a, s: V(big ? .12 : .06, .012, .016)}; }));
       await breath(); /* the frame */
       const parts = [], bar = slab(.15, HS * 2 - .3, .15, .04, .03, 3), cor = slab(.32, .32, .32, .07, .045, 3);
-      const part = (geo, mat, p) => { const m = put(box, geo, mat, p.x, p.y, p.z); parts.push({m, p: p.clone(), d: p.clone().normalize(), r: V(rnd(), rnd(), rnd()), q: V(m.rotation.x, 0, 0)}); return parts[parts.length - 1]; };
+      const part = (geo, mat, p) => { const m = put(box, geo, mat, p.x, p.y, p.z), low = p.y < 0; parts.push({m, p: p.clone(), d: V(p.x, low ? .45 : p.y, p.z).normalize(), r: V(rnd(), rnd(), rnd()).multiplyScalar(low ? .35 : 1), q: V(m.rotation.x, 0, 0)}); return parts[parts.length - 1]; };
       [-1, 1].forEach(a => [-1, 1].forEach(b => {
         part(bar, MT.dk, V(a * HS, b * HS, 0)); let q = part(bar, MT.dk, V(0, a * HS, b * HS)); q.q.set(0, Math.PI / 2, 0); q = part(bar, MT.dk, V(a * HS, 0, b * HS)); q.q.set(Math.PI / 2, 0, 0);
         [-1, 1].forEach(c => part(cor, MT.br, V(a * HS, b * HS, c * HS)));
@@ -2914,7 +2914,11 @@ html:not(.js) .sl-stage{height:auto;perspective:none;padding:22px}html:not(.js) 
         m.position.set(q[0] * HS, q[1] * HS, q[2] * HS); m.rotation.set(q[3], q[4], 0); box.add(m); return m;
       });
       await breath(); /* what is inside: 27 blocks that can act as one core, three models, or a pile of parts */
-      const cg = slab(.5, .5, .5, .1, .045, 3), hot = lit('#FFC07E'), warm = [MT.br, MT.pa, MT.cu], cubes = [];
+      const cg = slab(.5, .5, .5, .1, .045, 3), warm = ['#AC7A51', '#C99A6E'].map(c => metal(c, 1, .48, {envMapIntensity: .72})), cubes = [];   /* satin: a polished face turned plain white when it met the lamp */
+      /* the glowing blocks are embers: bright in the middle of each face, deeper towards its edges */
+      const hot = new T.ShaderMaterial({toneMapped: false, uniforms: {k: {value: 1}},
+        vertexShader: 'varying vec3 q;varying float s;void main(){q=position*4.;s=.95+.13*dot(normalize(normalMatrix*normal),vec3(-.35,.8,.48));gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+        fragmentShader: 'uniform float k;varying vec3 q;varying float s;void main(){vec3 a=abs(q);float e=a.x+a.y+a.z-max(a.x,max(a.y,a.z))-min(a.x,min(a.y,a.z));gl_FragColor=vec4(mix(vec3(1.02,.8,.5),vec3(.84,.38,.12),smoothstep(.2,1.,e))*s*k,1.);}'});
       for (let i = 0; i < 27; i++) { const p = V(i % 3 - 1, (i / 3 | 0) % 3 - 1, (i / 9 | 0) - 1), on = [5, 9, 13, 17, 21, 25].includes(i); const m = put(box, cg, on ? hot : warm[i % 3 === 1 ? 1 : 0], 0, 0, 0); cubes.push({m, p, d: V(rnd(), rnd() * .7 + .1, rnd()).normalize(), r: V(rnd(), rnd(), rnd())}); }
       const lamp = new T.PointLight('#FFA95E', 6, 7, 1.5); box.add(lamp);
       /* the data */
@@ -2938,9 +2942,9 @@ html:not(.js) .sl-stage{height:auto;perspective:none;padding:22px}html:not(.js) 
           cubes.forEach(q => {
             /* reason 2: each third is a model that slides out, then drops back and locks */
             const s = Math.max(0, Math.sin(t * 1.25 - (q.p.x + 1) * 1.9)), up = w[1] * smooth(s) * 1.75, g = lerp(.47, .53, w[1]) + Math.sin(t * 1.6) * .008, k = lerp(.86, 1, w[1]);
-            q.m.position.set(q.p.x * (g + w[1] * .13), q.p.y * g + up, q.p.z * g).addScaledVector(q.d, ex * 1.15); q.m.rotation.set(q.r.x * ex * 2.4, q.r.y * ex * 2.4, q.r.z * ex * 2.4); q.m.scale.setScalar(k);
+            q.m.position.set(q.p.x * (g + w[1] * .13), q.p.y * g + up, q.p.z * g).addScaledVector(q.d, ex * 1.15); q.m.position.y = Math.max(q.m.position.y, -1.12); q.m.rotation.set(q.r.x * ex * 2.4, q.r.y * ex * 2.4, q.r.z * ex * 2.4); q.m.scale.setScalar(k);
           });
-          hot.color.set('#FFC07E').multiplyScalar(.85 + .16 * Math.sin(t * 2.2) + flash * .5); lamp.intensity = 5 + w[0] * 3 + flash * 34;
+          hot.uniforms.k.value = 1 + .06 * Math.sin(t * 2.2) + flash * .3; lamp.intensity = 5 + w[0] * 3 + flash * 34;
           const show = w[0] * p; walls.forEach((m, i) => { const u = m.material.uniforms; u.a.value += dt; u.k.value = (.35 + .65 * w[0]) * (1 - ex) * (i === 4 ? 1 - w[1] : 1) * p; u.s.value = v.mx * 1.2 + Math.sin(t * .3) * .5 - .3; });
           bd.forEach((q, i) => {
             if (!still) { q.p.addScaledVector(q.v, dt); const d = q.p.length(); if (d < .92) { q.v.addScaledVector(q.p, dt * 7 / d); q.v.clampLength(.7, 1.4); }
@@ -2948,7 +2952,7 @@ html:not(.js) .sl-stage{height:auto;perspective:none;padding:22px}html:not(.js) 
             M4.compose(q.p, Q.identity(), P1.setScalar(show * (.7 + .5 * Math.sin(t * 3 + i)))); dots.setMatrixAt(i, M4);
           }); dots.instanceMatrix.needsUpdate = true; dots.visible = show > .02;
           hoop.material.color.copy(c0).multiplyScalar(.45 + .25 * Math.sin(t * 1.4) + flash * 1.2);
-          turn += dt * (.22 + flash * .5); box.rotation.y = still ? .6 : turn; box.position.y = -.2 + (still ? 0 : Math.sin(t * .9) * .05); near.position.set(-2.4 + v.mx * 5, 2.4, 4.4);
+          turn += dt * (.22 + flash * .5); box.rotation.y = still ? .6 : turn; box.position.y = -.2 + (still ? 0 : Math.sin(t * .9) * .05); near.position.set(-2.4 + v.mx * 5, 2.4, 4.4); near.intensity = 16 - 7 * (w[1] + w[2]);
           root.rotation.y = v.mx * .5; root.scale.setScalar(lerp(.7, 1, outC(p)));
           const el = .3 + v.my * .22; cam.position.set(0, Math.sin(el) * v.dist, Math.cos(el) * v.dist); cam.lookAt(0, -.36, 0);
         }

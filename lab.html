@@ -2576,7 +2576,7 @@ html:not(.js) .sl-stage{height:auto;perspective:none;padding:22px}html:not(.js) 
       el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(' + ax + '%,' + ay + '%)';
     }
 
-    let raf = 0, last = 0, slow = 0, seen = 0, downs = 0, base = 16.7, tried = false, rest = 0, bare = [];
+    let raf = 0, last = 0, slow = 0, seen = 0, downs = 0, base = 16.7, tried = false, rest = 0, bare = [], ran = false;
     function kick(){ if (!raf && !dead) raf = requestAnimationFrame(tick); }
     function tick(now){
       raf = 0;
@@ -2599,7 +2599,7 @@ html:not(.js) .sl-stage{height:auto;perspective:none;padding:22px}html:not(.js) 
         if (v.vis) busy = true;
       }
       /* if the device can't keep up, draw fewer pixels instead of dropping frames */
-      if (busy && gap < 250 && !left) {
+      if (busy && ran && gap < 250 && !left) {   /* a frame counts only if the one before was drawn too: with no scene on screen the loop rests, and that pause is not a slow frame */
         const sharp = q => { quality = Math.min(1, q); seen = 0; slow = 16; views.forEach(v => { v.dirty = true; }); }, less = () => { downs++; sharp(quality * .8); };
         if (rest) {                                                                 /* a few frames without drawing: still slow? then the browser itself is held back (Low Power Mode gives 30 a second), and a blurry picture would not help */
           bare.push(gap); if (!--rest) { bare = bare.slice(4).sort((a, b) => a - b); base = bare[bare.length >> 1]; seen = 0; if (slow > Math.max(24, base * 1.35)) less(); }
@@ -2609,7 +2609,7 @@ html:not(.js) .sl-stage{height:auto;perspective:none;padding:22px}html:not(.js) 
           else if (seen > 420 && slow < Math.max(17.6, base * 1.06) && quality < 1 && downs < 3) { downs += .5; sharp(quality / .8); }   /* it was a passing load: sharpen up again */
         }
       }
-      if (busy) kick();
+      ran = busy; if (busy) kick();
     }
     function show(v){ if (!v.shown) { v.shown = true; if (v.cls) html.classList.add(v.cls); if (v.onshow) v.onshow(); } }
 
