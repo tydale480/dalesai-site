@@ -489,6 +489,7 @@ SECTIONS_NAV = [("playbooks", "Playbooks"), ("skills", "Skills"), ("news", "AI n
 GUIDES_URL = "/guides"
 BAR = [("/creators", "For creators"), ("/lab", "The lab"), ("/#work", "Work"), ("/services", "Services"), (GUIDES_URL, "Free guides")]
 FOOTER = [("/", "Home"), ("/creators", "Creators"), ("/lab", "Lab"), ("/services", "Services"), (GUIDES_URL, "Free guides")]
+FOOTER_END = [("/privacy", "Privacy")]
 MENU_JS = """<script>
 (function(){var h=document.documentElement,b=document.getElementById('navBurger'),m=document.getElementById('mnav'),n=document.querySelector('nav');
 function menu(open){h.classList.toggle('menu',open);b.setAttribute('aria-expanded',open);b.setAttribute('aria-label',open?'Close menu':'Open menu')}
@@ -519,14 +520,15 @@ def filters_html(noun: str) -> str:
 
 
 def _page(*, title: str, description: str, url: str, og_type: str, jsonld: list[dict], main: str,
-          current: str, year: int, extra_css: str = "", script: str = "") -> str:
+          current: str, year: int, extra_css: str = "", script: str = "", noindex: bool = False) -> str:
     t, d, u = _esc(title), _esc(description), _esc(url)
     here = ' aria-current="true"'
-    nav_links = "\n".join(f'      <a href="{href}"{here if href == GUIDES_URL else ""}>{label}</a>' for href, label in BAR)
+    nav_links = "\n".join(f'      <a href="{href}"{here if href == GUIDES_URL and current else ""}>{label}</a>' for href, label in BAR)
     kinds = "".join(f'<a href="/{key}/"{here if key == current else ""}>{label}</a>' for key, label in SECTIONS_NAV)
     menu_links = "\n".join(f'    <a class="ml" href="{href}">{label}</a>' + (f'\n    <p class="ml-sub">{kinds}</p>' if href == GUIDES_URL else "")
                            for href, label in [("/", "Home"), *BAR, ("/#contact", "Contact")])
-    foot_links = "\n".join(f'    <a href="{href}">{label}</a>' for href, label in FOOTER + [(f"/{key}/", label) for key, label in SECTIONS_NAV])
+    foot_links = "\n".join(f'    <a href="{href}">{label}</a>' for href, label in FOOTER + [(f"/{key}/", label) for key, label in SECTIONS_NAV] + FOOTER_END)
+    robots = '\n<meta name="robots" content="noindex">' if noindex else ""
     css = CSS + ("\n" + extra_css if extra_css else "")
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -535,7 +537,7 @@ def _page(*, title: str, description: str, url: str, og_type: str, jsonld: list[
 <script>document.documentElement.classList.add("js")</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{t}</title>
-<meta name="description" content="{d}">
+<meta name="description" content="{d}">{robots}
 <link rel="canonical" href="{u}">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/favicon.png">

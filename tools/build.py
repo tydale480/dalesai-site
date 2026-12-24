@@ -6,8 +6,10 @@ else in the repository (tools, workflows, notes, drafts) never reaches the
 live site, even by accident. Playbook entries (playbooks/entries/*.md) are not
 copied: tools/playbooks.py turns them into /playbooks/ pages and adds them to
 sitemap.xml and llms.txt. tools/series.py does the same for skills/entries/*.md
-and news/ (issues/*.md and mac-tests/*.md). tools/guides.py then puts the newest
-guides into the lists on the home page, /guides, /creators, /services and /lab.
+and news/ (issues/*.md and mac-tests/*.md). tools/skill_files.py makes the skills
+into files people can add to their AI app. tools/guides.py then puts the newest
+guides into the lists on the home page, /guides, /creators, /services and /lab,
+and tools/signup.py puts the sign-up box on the home page.
 
 Usage:
     python3 tools/build.py [--site DIR] [--out DIR]
@@ -25,6 +27,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import guides  # noqa: E402  (the copy next to this file)
 import playbooks  # noqa: E402  (the copy next to this file)
 import series  # noqa: E402  (the copy next to this file)
+import signup  # noqa: E402  (the copy next to this file)
+import skill_files  # noqa: E402  (the copy next to this file)
 
 # Top-level files published by exact name.
 TOP_LEVEL_NAMES = {
@@ -111,11 +115,12 @@ def build(site: Path, out: Path) -> list[Path]:
         dest = out / rel
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(site / rel, dest)
-    # Playbooks, Skills and AI news pages, sitemap.xml and llms.txt listing them all, and the
-    # lists of guides inside the other pages.
+    # Playbooks, Skills and AI news pages, sitemap.xml and llms.txt listing them all, the skills
+    # as files, and the lists of guides and the sign-up box inside the other pages.
     try:
-        made = playbooks.build_playbooks(site, out) + series.build_series(site, out)
+        made = playbooks.build_playbooks(site, out) + series.build_series(site, out) + skill_files.build_files(site, out)
         guides.fill_pages(site, out)
+        signup.fill_home(out)
     except playbooks.PlaybookError as exc:
         raise BuildError(str(exc)) from exc
     return sorted(set(files) | set(made))

@@ -20,6 +20,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import playbooks as pb
+import signup
 from playbooks import Entry, PlaybookError, SITE_URL, _esc
 
 AUDIENCES = {"business": "Business", "creator": "Creator", "both": "Business + Creator"}
@@ -181,6 +182,8 @@ def field_errors(s: Series, e: Entry) -> list[str]:
         if meta.get(key) and e.date(key) is None:
             errs.append(f"{key} '{meta[key]}' must be a date like 2026-12-17")
     if s is SKILLS:
+        if slug == "files":
+            errs.append("slug 'files' is taken: /skills/files/ is the page with the ready-made files")
         if meta.get("number") and (e.number() is None or e.number() < 1):
             errs.append(f"number '{meta['number']}' must be a whole number from 1 up")
         if meta.get("audience") and meta["audience"] not in AUDIENCES:
@@ -357,6 +360,7 @@ def render_entry(s: Series, e: Entry, year: int) -> str:
         cta = ("Not sure what this means for you?", "Tell me what your business or channel does, and I'll reply with an honest read on whether any of this is worth your time.")
         back = "All issues"
     note = "" if s is SKILLS else f'\n  <p class="note">{NEWS_NOTE if s is NEWS else TESTS_NOTE}</p>'
+    ask = "\n" + signup.box("skill") if s is SKILLS and signup.on() else ""
     spans = "".join(f"<span>{f}</span>" for f in facts)
     main = f"""<article class="wrap"><div class="entry">
   {pb.crumbs_html([(f"/{s.key}/", s.label)], crumb)}
@@ -365,7 +369,7 @@ def render_entry(s: Series, e: Entry, year: int) -> str:
   <p class="meta">{spans}</p>
   <div class="body">
 {body}
-  </div>{note}
+  </div>{note}{ask}
   <aside class="cta" aria-label="Work with DalesAI">
     <p class="label">{cta[0]}</p>
     <p>{cta[1]}</p>
@@ -379,7 +383,7 @@ def render_entry(s: Series, e: Entry, year: int) -> str:
     crumbs = pb._crumb_ld([(s.label, f"{SITE_URL}/{s.key}/"), (m["title"], url_of(s, e))])
     return pb._page(title=f"{m['title']} · DalesAI {s.label.removeprefix('AI ').capitalize()}", description=m["summary"], url=url_of(s, e),
                     og_type="article", jsonld=[article, crumbs], main=main, current=s.key, year=year,
-                    extra_css=CSS, script=COPY_JS if s is SKILLS else "")
+                    extra_css=CSS + ("\n" + signup.CSS if ask else ""), script=(COPY_JS if s is SKILLS else "") + ("\n" + signup.JS if ask else ""))
 
 
 def render_hub(s: Series, entries: list[Entry], year: int, tests: list[Entry] = ()) -> str:
@@ -404,6 +408,7 @@ def render_hub(s: Series, entries: list[Entry], year: int, tests: list[Entry] = 
   </a></li>""")
     listing = '<ul class="cards">\n' + "\n".join(cards) + "\n</ul>" if cards else f'<p class="empty">{s.empty}</p>'
     filters = pb.filters_html("skills") if s is SKILLS else ""
+    ask = signup.box("list") + "\n" if s is SKILLS and signup.on() else ""
     main = f"""<div class="wrap">
   <header class="hub-head">
     {pb.crumbs_html([], s.label)}
@@ -411,7 +416,7 @@ def render_hub(s: Series, entries: list[Entry], year: int, tests: list[Entry] = 
     <p>{s.hub_intro}</p>
     {pb.tabs_html(s.key)}
   </header>
-{filters}
+{ask}{filters}
 {listing}
 </div>"""
     url = f"{SITE_URL}/{s.key}/"
@@ -422,7 +427,8 @@ def render_hub(s: Series, entries: list[Entry], year: int, tests: list[Entry] = 
                    for i, (_, e) in enumerate(listed, 1)]}}
     crumbs = pb._crumb_ld([(s.label, url)])
     return pb._page(title=s.hub_title + " · DalesAI", description=s.hub_desc, url=url, og_type="website",
-                    jsonld=[page_ld, crumbs], main=main, current=s.key, year=year, extra_css=CSS)
+                    jsonld=[page_ld, crumbs], main=main, current=s.key, year=year,
+                    extra_css=CSS + ("\n" + signup.CSS if ask else ""), script=signup.JS if ask else "")
 
 
 def build_series(site: Path, out: Path, today: dt.date | None = None) -> list[Path]:

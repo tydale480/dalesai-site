@@ -6,7 +6,9 @@ never from the copy being checked) into a temporary folder, then tests the
 result. Each rule prints PASS or FAIL. Exit code 1 if any rule fails.
 
 One of them (tools/site_links.py) fails if any page links to a dalesai.com
-page, file or section that doesn't exist.
+page, file or section that doesn't exist. Three look after the ready-made skill
+files (tools/skill_files.py), the sign-up box (tools/signup.py) and the only code
+that runs on the live site (functions/mcp.js, the link for AI apps).
 
 Then runs the Playbooks rules (tools/playbooks.py) on playbooks/entries/, and
 the Skills and AI news rules (tools/series.py) on skills/ and news/.
@@ -41,7 +43,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build as site_build  # noqa: E402  (the trusted copy next to this file)
 import playbooks  # noqa: E402  (the trusted copy next to this file)
 import series  # noqa: E402  (the trusted copy next to this file)
+import signup  # noqa: E402  (the trusted copy next to this file)
 import site_links  # noqa: E402  (the trusted copy next to this file)
+import skill_files  # noqa: E402  (the trusted copy next to this file)
 
 REQUIRED = [
     "index.html",
@@ -72,6 +76,24 @@ SECRET_PATTERNS = {
 TEXT_EXTS = {".html", ".txt", ".xml", ".js", ".css", ".json", ".svg", ".webmanifest", ""}
 
 MAX_FILE_BYTES = 25 * 1024 * 1024  # Cloudflare Pages per-file limit
+
+# Cloudflare runs every file in functions/ as code on the live site, so only these may be there.
+FUNCTIONS = ["mcp.js"]
+
+
+def function_problems(site: Path) -> list[str]:
+    folder = site / "functions"
+    found = sorted(p.relative_to(folder).as_posix() for p in folder.rglob("*") if not p.is_dir() or p.is_symlink()) if folder.is_dir() else []
+    probs = [f"functions/{name} isn't allowed there" for name in found if name not in FUNCTIONS]
+    probs += [f"functions/{name} is missing" for name in FUNCTIONS if name not in found]
+    for name in set(found) & set(FUNCTIONS):
+        path = folder / name
+        if path.is_symlink():
+            probs.append(f"functions/{name} is a symlink")
+            continue
+        text = path.read_text(encoding="utf-8", errors="replace")
+        probs += [f"functions/{name} has what looks like a {label}" for label, pattern in SECRET_PATTERNS.items() if pattern.search(text)]
+    return probs
 
 
 class Report:
@@ -153,6 +175,18 @@ def check(site: Path, today: dt.date | None = None, base: Path | None = None,
         dead, checked = site_links.dead_links(out)
         report.add(not dead, "site-links",
                    f"all {checked} dalesai.com addresses linked to exist" if not dead else "; ".join(dead))
+
+        skills = skill_files.load(site)
+        probs = skill_files.file_problems(site, out)
+        report.add(not probs, "skill-files",
+                   f"{len(skills)} skills, the same in every file" if not probs else "; ".join(probs))
+
+        probs = signup.box_problems(out, [f"skills/{e.slug}/index.html" for e in skills])
+        report.add(not probs, "signup-box", "; ".join(probs) if probs else
+                   "on the home page and every skills page" if signup.on() else "off: no form number for Kit yet")
+
+        probs = function_problems(site)
+        report.add(not probs, "functions", "only the link for AI apps" if not probs else "; ".join(probs))
 
         for ok, rule, detail in playbooks.check_playbooks(
                 site, base=base, author=author, branch=branch, today=today,

@@ -123,12 +123,12 @@ def main() -> int:
         site = fresh("new")
         top = max(e.number() for e in guides.pb.load_entries(site)) + 1
         high = max(e.number() for e in series.load(site, series.SKILLS)) + 1
-        playbook(site, number=str(top), slug="made-up-playbook", title=TRICKY, audience="creator", published="2027-01-05", last_checked="2027-01-05")
-        skill(site, number=str(high), slug="made-up-skill", title="A made-up skill", audience="business", published="2027-01-06", last_checked="2027-01-06")
-        issue(site, slug="2027-01-07", title="A made-up issue", published="2027-01-07")
-        mac_test(site, slug="made-up-test", title="A made-up Mac test", published="2027-01-08")
+        playbook(site, number=str(top), slug="made-up-playbook", title=TRICKY, audience="creator", published="2099-01-05", last_checked="2099-01-05")
+        skill(site, number=str(high), slug="made-up-skill", title="A made-up skill", audience="business", published="2099-01-06", last_checked="2099-01-06")
+        issue(site, slug="2099-01-07", title="A made-up issue", published="2099-01-07")
+        mac_test(site, slug="made-up-test", title="A made-up Mac test", published="2099-01-08")
         new = Built(site)
-        P, S, N, T = "/playbooks/made-up-playbook/", "/skills/made-up-skill/", "/news/2027-01-07/", "/news/made-up-test/"
+        P, S, N, T = "/playbooks/made-up-playbook/", "/skills/made-up-skill/", "/news/2099-01-07/", "/news/made-up-test/"
         rows = [href for href, _ in links(new.block("index.html", "newest") + "<end>", "<li", "<end>")]
         say(rows == [P, S, T], "home: the three lines show the newest of each kind", rows)
         for page in ("index.html", "guides.html"):
@@ -145,9 +145,9 @@ def main() -> int:
         # ---- a year of them
         site = fresh("many")
         for i in range(20):
-            playbook(site, number=str(top + i), slug=f"many-playbook-{i}", title=f"Playbook {i}", published="2027-01-05", last_checked="2027-01-05")
-            skill(site, number=str(high + i), slug=f"many-skill-{i}", title=f"Skill {i}", published="2027-01-06", last_checked="2027-01-06")
-            issue(site, slug=f"2027-02-{i + 1:02d}", title=f"Issue {i}", published=f"2027-02-{i + 1:02d}")
+            playbook(site, number=str(top + i), slug=f"many-playbook-{i}", title=f"Playbook {i}", published="2099-01-05", last_checked="2099-01-05")
+            skill(site, number=str(high + i), slug=f"many-skill-{i}", title=f"Skill {i}", published="2099-01-06", last_checked="2099-01-06")
+            issue(site, slug=f"2099-02-{i + 1:02d}", title=f"Issue {i}", published=f"2099-02-{i + 1:02d}")
         many = Built(site)
         say(all(len(many.cards(p, n)) == guides.CARDS_MAX for p, names in PAGES.items() for n in names if n not in ("newest", "shelf")), f"a long history: every list stops at {guides.CARDS_MAX}")
         say(all(len(v) == guides.SHELF_MAX for v in many.shelf("index.html").values()), f"a long history: the cabinet stops at {guides.SHELF_MAX} of each")
@@ -171,9 +171,9 @@ def main() -> int:
             stops(f"{slug} is deleted while a scene links to it", lambda p: next(p.rglob(slug + ".md")).unlink(), f"index.html: it links to the guide '{slug}'")
 
         # ---- one bar, one footer
-        inner = ["creators.html", "lab.html", "services.html", "guides.html"]
+        inner = ["creators.html", "lab.html", "services.html", "guides.html", "privacy.html"]
         made = [p.relative_to(now.out).as_posix() for k in ("playbooks", "skills", "news") for p in sorted((now.out / k).rglob("index.html"))]
-        say(len(made) == len(everything) + 3, "a list page for each kind and a page for each guide", len(made))
+        say(len(made) == len(everything) + 4, "a list page for each kind, a page for each guide and one with the skill files", len(made))
         here = lambda p, x: [(h.replace(f"/{p.removesuffix('.html')}#", "#").replace("/#contact", "#contact"), t) for h, t in x]
         bars = {p: here(p, links(now.text(p), 'class="nav-right"', "</nav>")) for p in inner + made}
         say(len({tuple(b) for b in bars.values()}) == 1, f"the bar is the same on {len(bars)} pages", {p: b for p, b in bars.items() if b != bars["guides.html"]})
