@@ -265,20 +265,20 @@ CSS = """
 .box{position:relative;margin:0 0 22px;border:1px solid var(--line);border-radius:12px;background:var(--bg-2)}
 .box pre{white-space:pre-wrap;overflow-wrap:anywhere;font-family:'JetBrains Mono',monospace;font-size:.84rem;line-height:1.7;color:rgba(242,236,228,.9);padding:22px 24px}
 .box.prompt{border-color:rgba(181,131,90,.5)}
-.box-top{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line-soft);padding:10px 12px 10px 24px;font-family:'JetBrains Mono',monospace;font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
-.copy{cursor:pointer;font:inherit;letter-spacing:.12em;text-transform:uppercase;color:#170F09;background:var(--bronze-2);border:0;border-radius:7px;padding:9px 16px}
+.box-top{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line-soft);padding:10px 12px 10px 24px;font-size:.95rem;font-weight:600;color:var(--gold)}
+.copy{cursor:pointer;font:inherit;line-height:1.5;color:#170F09;background:var(--bronze-2);border:0;border-radius:99px;padding:7px 18px}
 .copy:hover{filter:brightness(1.08)}
 .note{font-size:.88rem;color:var(--ink-60);margin:34px 0 0}
 .table{overflow-x:auto;margin:0 0 24px;border:1px solid var(--line);border-radius:12px;background:var(--bg-2)}
 .table table{width:100%;border-collapse:collapse;font-size:.95rem;line-height:1.45}
 .table th,.table td{padding:13px 18px;text-align:left;vertical-align:top;font-weight:400}
 .table tr>*+*{white-space:nowrap}
-.table thead th{font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.table thead th{font-size:.9rem;font-weight:600;color:var(--gold)}
 .table tbody tr{border-top:1px solid var(--line-soft)}
 .table tbody th{color:rgba(242,236,228,.84)}
 .table tbody td{color:var(--ink-60)}
 .table strong{color:var(--bronze-2)}
-@media(max-width:560px){.table table{font-size:.88rem}.table th,.table td{padding:11px 12px}.table tr>*+*{white-space:normal}.table thead th{letter-spacing:.04em}}
+@media(max-width:560px){.table table{font-size:.88rem}.table th,.table td{padding:11px 12px}.table tr>*+*{white-space:normal}}
 #f-business:checked~.cards .card[data-audience=both],#f-creator:checked~.cards .card[data-audience=both]{display:list-item}
 """.strip()
 
@@ -338,8 +338,8 @@ def render_entry(s: Series, e: Entry, year: int) -> str:
     body = "\n".join(parts)
     if s is SKILLS:
         tag = AUDIENCES[m["audience"]]
-        crumb = f"Skill {e.number():02d}"
-        facts = [f"<b>{tag}</b>", f"No. {e.number():02d}", f"Takes about {m['minutes']} min", f"Checked {pb.nice_date(chk)}"]
+        crumb = f"Skill {e.number()}"
+        facts = [f"<b>{tag}</b>", f"No. {e.number()}", f"Takes about {m['minutes']} min", f"Checked {pb.nice_date(chk)}"]
         cta = ("Want this done for you?", "I set up AI that handles jobs like this one automatically, using your own words and rules. Tell me what takes up your time, and I'll reply with an honest read on whether it's worth building.")
         back = "All skills"
     elif s is TESTS:
@@ -359,7 +359,7 @@ def render_entry(s: Series, e: Entry, year: int) -> str:
     note = "" if s is SKILLS else f'\n  <p class="note">{NEWS_NOTE if s is NEWS else TESTS_NOTE}</p>'
     spans = "".join(f"<span>{f}</span>" for f in facts)
     main = f"""<article class="wrap"><div class="entry">
-  <p class="crumbs"><a href="/">Home</a><span>/</span><a href="/{s.key}/">{s.label}</a><span>/</span>{crumb}</p>
+  {pb.crumbs_html([(f"/{s.key}/", s.label)], crumb)}
   <h1>{_esc(m["title"])}</h1>
   <p class="lead">{_esc(m["summary"])}</p>
   <p class="meta">{spans}</p>
@@ -369,14 +369,14 @@ def render_entry(s: Series, e: Entry, year: int) -> str:
   <aside class="cta" aria-label="Work with DalesAI">
     <p class="label">{cta[0]}</p>
     <p>{cta[1]}</p>
-    <div class="btns"><a class="btn solid" href="mailto:hello@dalesai.com?subject={_esc(s.key.capitalize())}%3A%20{_esc(e.slug)}">Email hello@dalesai.com</a><a class="btn" href="/#services">See the services</a></div>
+    <div class="btns"><a class="btn solid" href="mailto:hello@dalesai.com?subject={_esc(s.key.capitalize())}%3A%20{_esc(e.slug)}">Email hello@dalesai.com</a><a class="btn" href="/services">See the services</a></div>
   </aside>
 </div>
-<p class="more"><a href="/{s.key}/">&larr; {back}</a><a href="/playbooks/">Playbooks</a></p>
+<p class="more"><a href="/{s.key}/">&larr; {back}</a><a href="{pb.GUIDES_URL}">All free guides</a></p>
 </article>"""
     article = pb.article_ld(title=m["title"], summary=m["summary"], url=url_of(s, e), section=tag,
                             published=pub, modified=chk, sources=sources)
-    crumbs = pb._crumb_ld([("Home", SITE_URL + "/"), (s.label, f"{SITE_URL}/{s.key}/"), (m["title"], url_of(s, e))])
+    crumbs = pb._crumb_ld([(s.label, f"{SITE_URL}/{s.key}/"), (m["title"], url_of(s, e))])
     return pb._page(title=f"{m['title']} · DalesAI {s.label.removeprefix('AI ').capitalize()}", description=m["summary"], url=url_of(s, e),
                     og_type="article", jsonld=[article, crumbs], main=main, current=s.key, year=year,
                     extra_css=CSS, script=COPY_JS if s is SKILLS else "")
@@ -393,7 +393,7 @@ def render_hub(s: Series, entries: list[Entry], year: int, tests: list[Entry] = 
         if kind is TESTS:
             attr, left, tag = "", pb.nice_date(e.date("published")), "Mac test"
         elif s is SKILLS:
-            attr, left, tag = f' data-audience="{m["audience"]}"', f"No. {e.number():02d} &middot; {m['minutes']} min", AUDIENCES[m["audience"]]
+            attr, left, tag = f' data-audience="{m["audience"]}"', f"No. {e.number()} &middot; {m['minutes']} min", AUDIENCES[m["audience"]]
         else:
             attr, left, tag = "", pb.nice_date(e.date("published")), f"{len(news_items(e))} stories"
         cards.append(f"""  <li class="card"{attr}><a href="/{s.key}/{e.slug}/">
@@ -406,7 +406,7 @@ def render_hub(s: Series, entries: list[Entry], year: int, tests: list[Entry] = 
     filters = pb.filters_html("skills") if s is SKILLS else ""
     main = f"""<div class="wrap">
   <header class="hub-head">
-    <p class="crumbs"><a href="/">Home</a><span>/</span>{s.label}</p>
+    {pb.crumbs_html([], s.label)}
     <h1>{s.hub_h1}</h1>
     <p>{s.hub_intro}</p>
     {pb.tabs_html(s.key)}
@@ -420,7 +420,7 @@ def render_hub(s: Series, entries: list[Entry], year: int, tests: list[Entry] = 
                "mainEntity": {"@type": "ItemList", "itemListElement": [
                    {"@type": "ListItem", "position": i, "url": url_of(s, e), "name": e.meta["title"]}
                    for i, (_, e) in enumerate(listed, 1)]}}
-    crumbs = pb._crumb_ld([("Home", SITE_URL + "/"), (s.label, url)])
+    crumbs = pb._crumb_ld([(s.label, url)])
     return pb._page(title=s.hub_title + " · DalesAI", description=s.hub_desc, url=url, og_type="website",
                     jsonld=[page_ld, crumbs], main=main, current=s.key, year=year, extra_css=CSS)
 

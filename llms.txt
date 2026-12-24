@@ -16,6 +16,10 @@ There is no public price list. Every project starts with an email to hello@dales
 
 - [Local AI models, tested on one Mac](https://dalesai.com/lab): three models answered the same 240 questions and tasks on Ty's own computer. Scores, speeds, the full test log and what he decided.
 
+## Free guides
+
+- [Free guides](https://dalesai.com/guides): Playbooks, Skills and AI news in one place, in plain English. Free to read, no sign-up. Each one is listed further down.
+
 ## Contact
 
 - [Email](mailto:hello@dalesai.com): project inquiries from businesses and creators.
