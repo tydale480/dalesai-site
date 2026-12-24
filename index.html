@@ -73,6 +73,7 @@ html.menu .mnav{opacity:1;visibility:visible;transition:opacity .35s}html.menu,h
 .ride.show{opacity:1;visibility:visible;transition:opacity .35s}
 .ride span{white-space:nowrap;overflow:hidden;max-width:0;opacity:0;transition:max-width .45s cubic-bezier(.22,.7,.16,1),opacity .3s,padding .45s cubic-bezier(.22,.7,.16,1)}
 .ride.say span,.ride.on:hover span,.ride:focus-visible span{max-width:8rem;opacity:1;padding:0 .75rem 0 1.25rem}
+.ride.slim span{display:none}   /* words of the page are where its own would be: the arrow alone */
 .ride svg{flex:none;width:2.75rem;height:2.75rem;fill:none;stroke:rgba(226,181,138,.38);stroke-width:1.5;transition:filter .2s}.ride:hover svg{filter:brightness(1.25)}
 .ride .ride-r{stroke:var(--bronze-2);stroke-width:3;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--r,0));transform:rotate(-90deg);transform-origin:center}
 .ride .ride-p{fill:var(--bronze-2);stroke:none}.ride .ride-h{stroke:var(--ink);stroke-width:3.4;stroke-linecap:round;display:none}.ride.on .ride-p{display:none}.ride.on .ride-h{display:block}
@@ -97,7 +98,7 @@ h2{font-size:clamp(2.1rem,4.3vw,4.3rem);line-height:1.02}
 .ask-n>span{display:inline-block}.beat .ask-n{max-width:none;font-size:.88rem;color:rgba(242,236,228,.8);margin-top:.75rem;text-shadow:0 0 .625rem #0A0908,0 0 .25rem #0A0908,0 0 2px #0A0908}
 /* the lists of guides, one tap from the first screen: small, dark behind, so they stay readable over the tunnel and the cube */
 .read{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.375rem;width:fit-content;margin:1.125rem auto 0;padding:.25rem .25rem .25rem 1.125rem;border-radius:6.1875rem;background:rgba(14,11,9,.74);font-size:.92rem;line-height:1.3}
-.read span{margin-right:.375rem;color:rgba(242,236,228,.8)}
+.read span{margin-right:.375rem;color:rgba(242,236,228,.8);text-shadow:0 0 .625rem #0A0908,0 0 .25rem #0A0908,0 0 2px #0A0908}
 .read a{position:relative;display:inline-flex;align-items:center;min-height:2.375rem;padding:0 1.0625rem;border:1px solid rgba(226,181,138,.36);border-radius:6.1875rem;color:var(--ink);font-weight:500;text-decoration:none;white-space:nowrap;transition:background .2s,border-color .2s}.read a:hover{border-color:var(--bronze-2);background:rgba(58,40,26,.88)}
 .why{flex:none;list-style:none;margin-top:1.875rem;display:grid;gap:2px;max-width:35em}
 .eli{padding:.875rem 0 .875rem 1.25rem;border-left:2px solid var(--line);transition:border-color .4s}.eli h3{font-size:1.18rem;font-weight:600;letter-spacing:-.01em;color:var(--ink-60);transition:color .4s}.eli p{margin-top:.5rem}
@@ -151,7 +152,7 @@ html:not(.trip) .beat{opacity:1!important}.trip .beat{position:absolute;opacity:
   .dots{display:none}
   .ride{right:1.25rem;bottom:auto;top:var(--ry,50%);height:2rem;margin-top:-1.2rem;font-size:.85rem;transition:opacity .18s,visibility 0s .18s}   /* gone before the words slide under it */
   .ride svg{width:2rem;height:2rem}.ride::after{content:'';position:absolute;inset:-.375rem}
-  .ride.mid{top:auto;bottom:1.5rem;right:50%;transform:translateX(50%);margin:0}.ride.slim span{display:none}
+  .ride.mid{top:auto;bottom:1.5rem;right:50%;transform:translateX(50%);margin:0}
   h1{font-size:clamp(2.35rem,11.4vw,3.4rem)}h2{font-size:clamp(1.8rem,8.3vw,2.9rem)}.mega{font-size:calc(clamp(2.8rem,14vw,5rem)*(.35 + .65*var(--ql,1)))}
   .eyebrow,.beat .eyebrow{margin-bottom:.625rem;font-size:.9rem}.beat p{margin-top:.75rem;line-height:1.48}.sub{font-size:1rem}
   .trip .L,.trip .R{left:1.25rem;right:1.25rem;width:auto;top:auto;bottom:0;height:52vh;height:52svh;justify-content:flex-start}
@@ -163,7 +164,7 @@ html:not(.trip) .beat{opacity:1!important}.trip .beat{position:absolute;opacity:
   .trip .s-home .beat[data-first]::before{left:0;top:auto;bottom:0;width:100%;height:64%;transform:none;background:linear-gradient(transparent,rgba(9,8,7,.9) 22%,rgba(9,8,7,.94))}
   .ask{margin-top:1.125rem}.ask label{margin-bottom:.5rem}.ask input{padding:.625rem .25rem .625rem 1rem;font-size:max(16px,1rem)}.ask button{padding:0 1.125rem}.ask-n{margin-top:.5rem!important}
   .why{margin-top:1rem;gap:0}.eli{padding:.4375rem 0 .4375rem .875rem}.eli h3{font-size:1.04rem}.eli p{margin-top:.25rem;font-size:.93rem}.trip .eli:not(.on) p{display:none}.trip .why.all .eli p{display:block}.trip .why{align-content:start}
-  .read{margin-top:.625rem;padding:0;background:none;font-size:.9rem}.read span{margin-right:.125rem}.read a{min-height:2.125rem;padding:0 .75rem}.read a::after{content:'';position:absolute;inset:-.375rem -.1875rem}   /* a finger gets more room than the eye sees */
+  .read{margin-top:.625rem;padding:0;background:none;font-size:.9rem}.read span{margin-right:.125rem}.read a{min-height:2.125rem;padding:0 .75rem;background:rgba(14,11,9,.6)}.read a::after{content:'';position:absolute;inset:-.375rem -.1875rem}   /* a finger gets more room than the eye sees */
   .trip .s-lab .L p,.trip .s-work .L p,.trip .s-creators .L p{max-width:33em}
   .m3s{margin-top:1rem;gap:.375rem}.m3s li{padding:.5rem .6875rem}.m3l b{font-size:.68rem}.m3l i{font-size:.66rem}
   .gds{margin-top:.875rem;gap:0}.gd a{padding:.375rem 0 .4375rem .875rem}.gd-k{font-size:.8rem;gap:0 .5rem}.gd-t{margin-top:1px;font-size:1rem;line-height:1.28}
@@ -524,10 +525,13 @@ html:not(.trip) .big3d,html:not(.trip) .snd{display:none}html:not(.trip) .dots{d
     if (stay) return b.offsetTop + e.offsetTop + e.offsetHeight / 2; const q = e.getBoundingClientRect(), n = e.nextElementSibling; let y = (q.top + q.bottom) / 2;
     if (n) { peek.selectNodeContents(n); const c = peek.getClientRects()[0]; if (c) y = Math.min(y, c.top - rb.offsetHeight / 2); } return y;   /* the lines move closer together while they fade: it keeps clear of the headline */
   };
+  const behind = x => { const q = rb.getBoundingClientRect(); return blocks.some(b => { if (!(+b.style.opacity > .12)) return false; const w = document.createTreeWalker(b, 4); while (w.nextNode()) { peek.selectNodeContents(w.currentNode); for (const c of peek.getClientRects()) if (c.width > 1 && c.right > x && c.left < q.right && c.bottom > q.top && c.top < q.bottom) return true; } return false; }); };   /* does a line of text reach past x, as high as the button? */
   function seat(){   /* on a phone it stands at the end of the small line above the words, where there is always room; between two stops, at the bottom */
     const phone = innerWidth < 821, b = phone && (stay || shown()); let e = b && !b.matches('.C') && b.querySelector('.eyebrow'); seatY = e ? lineY(b, e) : 0; if (e && seatY < rb.offsetHeight / 2 + 6 + document.querySelector('.top').offsetHeight) e = null; seated = b || null; seatE = e || null;
-    rb.classList.toggle('mid', phone && !e); rb.classList.remove('slim'); if (!e) return;
-    const r = document.createRange(), side = n => { r.selectNodeContents(n); return r.getBoundingClientRect(); }; rb.style.setProperty('--ry', seatY + 'px');
+    rb.classList.toggle('mid', phone && !e); rb.classList.remove('slim'); if (phone && !e) return;
+    const r = document.createRange(), side = n => { r.selectNodeContents(n); return r.getBoundingClientRect(); };
+    if (!phone) { rb.classList.toggle('slim', behind(html.clientWidth - 56 - rb.offsetHeight - side(rt.firstChild).width)); return; }   /* lines still on their way up may pass behind it */
+    rb.style.setProperty('--ry', seatY + 'px');
     rb.classList.toggle('slim', side(e).right + 12 > html.clientWidth - 52 - rb.offsetHeight - side(rt.firstChild).width);   /* no room for its words? the arrow alone */
   }
   function cue(wait){   /* show the button: at once while it plays, after a moment of rest when the visitor scrolls */
