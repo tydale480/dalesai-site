@@ -30,7 +30,7 @@ from pathlib import Path
 import playbooks as pb
 from playbooks import PlaybookError
 
-KIT_FORM_ID = ""
+KIT_FORM_ID = "10380258"
 KIT = "https://app.kit.com"
 PRIVACY = "/privacy"
 
