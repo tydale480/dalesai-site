@@ -36,11 +36,11 @@ BACKLOG = "playbooks/backlog.md"
 FIELDS = ["title", "slug", "number", "audience", "summary", "service", "published", "last_checked"]
 AUDIENCES = {"business": "Business", "creator": "Creator"}
 SERVICES = {
-    "receptionist": ("AI receptionists and lead follow up", "/#services"),
-    "assistant": ("Private AI assistants", "/#services"),
-    "automation": ("Automation and integration", "/#services"),
-    "product-build": ("Full product builds", "/#services"),
-    "creator-deal": ("Creator partnerships, split 50/50", "/#creators"),
+    "receptionist": ("AI receptionists and lead follow up", "/services"),
+    "assistant": ("Private AI assistants", "/services"),
+    "automation": ("Automation and integration", "/services"),
+    "product-build": ("Full product builds", "/services"),
+    "creator-deal": ("Creator partnerships, split 50/50", "/creators"),
 }
 SECTIONS = ["The problem", "What the AI does", "What you need", "Limits", "How DalesAI can help", "Sources"]
 
@@ -365,58 +365,81 @@ h1,h2,h3{font-family:'Bricolage Grotesque',sans-serif;font-weight:600;letter-spa
 .wrap{max-width:1140px;margin:0 auto;padding:0 28px}
 .skip{position:absolute;left:-999px;top:8px;background:var(--bronze);color:#140E09;padding:8px 14px;border-radius:6px;z-index:60}
 .skip:focus{left:12px}
-nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(10,9,8,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);z-index:40}
-.nav-inner{display:flex;justify-content:space-between;align-items:center;height:64px;max-width:1140px;margin:0 auto;padding:0 28px;gap:16px}
-.logo{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:1.05rem;text-decoration:none}
+nav{position:sticky;top:0;z-index:40;border-bottom:1px solid var(--line);background:rgba(10,9,8,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.nav-inner{display:flex;justify-content:space-between;align-items:center;gap:16px;height:68px;max-width:1560px;margin:0 auto;padding:0 40px}
+.logo{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:1.12rem;letter-spacing:-.02em;text-decoration:none}
 .logo span{color:var(--bronze)}
 .nav-right{display:flex;gap:30px;align-items:center}
-.nav-right a{text-decoration:none;font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-60);padding:4px 0;transition:color .15s}
+.nav-right a{position:relative;text-decoration:none;font-size:.92rem;font-weight:500;line-height:1.6;color:var(--ink-60);padding:4px 0;transition:color .15s}
+.nav-right a::after{content:'';position:absolute;left:0;bottom:-2px;width:0;height:1px;background:var(--bronze-2);transition:width .2s}
 .nav-right a:hover,.nav-right a[aria-current]{color:var(--ink)}
-.nav-right a[aria-current]{box-shadow:inset 0 -1px 0 var(--bronze-2)}
-.nav-right a.nav-btn{border:1px solid rgba(181,131,90,.55);color:var(--ink);padding:9px 20px;border-radius:8px;transition:background .15s,border-color .15s}
-.nav-right a.nav-btn:hover{background:rgba(181,131,90,.14);border-color:var(--bronze)}
-@media(max-width:760px){.nav-right .opt{display:none}.nav-right{gap:18px}}
-@media(max-width:420px){.nav-inner{padding:0 18px}.nav-right a.nav-btn{padding:8px 13px}}
-.crumbs{font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-35);margin-bottom:26px}
-.crumbs a{text-decoration:none;color:var(--ink-60)}
-.crumbs a:hover{color:var(--bronze-2)}
-.crumbs span{margin:0 8px}
-.hub-head .crumbs{font-size:.68rem;color:var(--ink-35);margin:0 0 26px}
-.label{font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
-em.metal{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;color:var(--bronze-2);letter-spacing:0;font-size:1.06em}
+.nav-right a:hover::after{width:100%}
+.nav-right a.nav-btn{color:#170F09;background:var(--bronze-2);padding:9px 18px;border-radius:99px;font-weight:600;transition:background .15s}
+.nav-right a.nav-btn::after{display:none}
+.nav-right a.nav-btn:hover{background:#F3D3AC}
+.nav-burger{display:none;flex-direction:column;gap:5px;align-items:center;justify-content:center;flex:none;width:46px;height:38px;background:none;border:1px solid var(--line);border-radius:99px;cursor:pointer}
+.nav-burger i{display:block;width:16px;height:1.5px;background:var(--ink);border-radius:1px;transition:transform .32s cubic-bezier(.22,.7,.16,1)}
+html.menu .nav-burger i:first-child{transform:translateY(3.25px) rotate(45deg)}
+html.menu .nav-burger i:last-child{transform:translateY(-3.25px) rotate(-45deg)}
+.nav-prog{position:absolute;left:0;bottom:-1px;width:100%;height:2px;background:linear-gradient(90deg,var(--bronze),var(--bronze-2));transform:scaleX(var(--sp,0));transform-origin:left;pointer-events:none}
+.mnav{position:fixed;inset:0;z-index:39;background:rgba(9,8,7,.93);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);overflow-y:auto;opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
+html.menu .mnav{opacity:1;visibility:visible;transition:opacity .35s}
+html.menu{overflow:hidden}
+.mnav-in{min-height:100%;display:flex;flex-direction:column;justify-content:center;max-width:640px;margin:0 auto;padding:96px 34px 44px}
+.ml{text-decoration:none;font-family:'Bricolage Grotesque',sans-serif;font-size:clamp(1.35rem,5.4vw,2rem);font-weight:650;letter-spacing:-.02em;line-height:1.25;padding:13px 2px;border-bottom:1px solid var(--line-soft);transition:color .2s}
+.ml:hover,.ml-sub a:hover{color:var(--bronze-2)}
+.ml:has(+.ml-sub){border-bottom:0;padding-bottom:2px}
+.ml-sub{display:flex;flex-wrap:wrap;gap:0 22px;padding:0 2px 8px;border-bottom:1px solid var(--line-soft)}
+.ml-sub a{padding:6px 0;font-size:1.02rem;font-weight:500;color:var(--ink-60);text-decoration:none}
+.ml-sub a[aria-current]{color:var(--gold)}
+.mnav-foot{margin-top:30px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:.95rem;color:var(--ink-60)}
+.mnav-foot a{text-decoration:none}
+@media(max-width:1080px){.nav-right{gap:18px}.nav-right a:not(.nav-btn){display:none}.js .nav-burger{display:inline-flex}}
+@media(max-width:820px){.nav-inner{padding:0 18px;height:60px}.nav-right{gap:8px}}
+@media(max-height:700px){.mnav-in{padding:84px 34px 28px}.ml{padding:10px 2px}.mnav-foot{margin-top:22px}}
+@media(max-height:560px){.mnav-in{padding:74px 34px 14px}.ml{padding:4px 2px;font-size:1.2rem}.ml-sub a{padding:4px 0;font-size:.95rem}.mnav-foot{margin-top:10px}}
+.crumbs{font-size:.92rem;line-height:1.5;color:var(--ink-60);margin-bottom:26px}
+.crumbs a{text-decoration:none;color:var(--gold)}
+.crumbs a:hover{text-decoration:underline}
+.crumbs span{margin:0 8px;color:var(--ink-35)}
+.hub-head .crumbs{font-size:.92rem;margin:0 0 26px}
+.label{font-size:.95rem;font-weight:500;color:var(--gold)}
+em.metal{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-.005em;font-size:1.07em;padding:0 .08em .06em 0;background:linear-gradient(100deg,#B07A4E 0%,#E3B68A 22%,#F7DDBB 38%,#CF9A6A 58%,#F0CDA2 82%,#B07A4E 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 /* list page */
 .hub-head{padding:84px 0 40px;max-width:780px}
-.hub-head h1{font-size:clamp(2.4rem,6vw,4.1rem);margin:18px 0 22px}
-.hub-head p{color:var(--ink-60);font-size:1.08rem;max-width:620px}
+.hub-head h1{font-size:clamp(2.4rem,6vw,4.1rem);font-weight:640;letter-spacing:-.03em;line-height:1.02;margin:18px 0 22px;text-wrap:balance}
+.hub-head p{color:var(--ink-60);font-size:1.08rem;max-width:620px;text-wrap:pretty}
 .filters{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 34px}
 .fr{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-.filters label{cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-60);border:1px solid var(--line);border-radius:99px;padding:9px 18px;transition:border-color .15s,color .15s,background .15s}
+.filters label{cursor:pointer;font-size:.94rem;font-weight:500;line-height:1.5;color:var(--ink-60);border:1px solid var(--line);border-radius:99px;padding:8px 18px;transition:border-color .15s,color .15s,background .15s}
 .filters label:hover{color:var(--ink);border-color:rgba(181,131,90,.55)}
 #f-all:checked~.filters label[for=f-all],#f-business:checked~.filters label[for=f-business],#f-creator:checked~.filters label[for=f-creator]{color:#170F09;background:var(--bronze-2);border-color:var(--bronze-2)}
 #f-all:focus-visible~.filters label[for=f-all],#f-business:focus-visible~.filters label[for=f-business],#f-creator:focus-visible~.filters label[for=f-creator]{outline:2px solid var(--bronze);outline-offset:3px}
 #f-business:checked~.cards .card[data-audience=creator],#f-creator:checked~.cards .card[data-audience=business]{display:none}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:18px;padding-bottom:96px;list-style:none}
-.card a{display:flex;flex-direction:column;height:100%;text-decoration:none;border:1px solid var(--line-soft);background:linear-gradient(160deg,rgba(181,131,90,.07),rgba(17,14,11,.9) 46%);border-radius:14px;padding:26px 26px 24px;transition:border-color .2s,transform .2s}
-.card a:hover{border-color:rgba(181,131,90,.6);transform:translateY(-2px)}
-.card-top{display:flex;justify-content:space-between;align-items:center;font-family:'JetBrains Mono',monospace;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-35);margin-bottom:30px}
-.tag{color:var(--bronze-2);border:1px solid rgba(181,131,90,.4);border-radius:99px;padding:4px 11px}
-.card h2{font-size:1.42rem;margin-bottom:12px}
-.card p{color:var(--ink-60);font-size:.95rem;flex:1}
-.card .go{margin-top:24px;font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--bronze-2)}
+.card a{position:relative;overflow:hidden;display:flex;flex-direction:column;height:100%;text-decoration:none;border:1px solid rgba(226,181,138,.14);background:linear-gradient(160deg,rgba(44,33,24,.78),rgba(13,11,9,.92));border-radius:18px;padding:24px 24px 22px;box-shadow:0 24px 60px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,236,212,.07);transition:border-color .25s,transform .35s cubic-bezier(.22,.7,.16,1)}
+.card a::before{content:'';position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(#F0CDA2,#8A5A36);opacity:.55;transition:opacity .25s,width .25s}
+.card a:hover::before,.card a:focus-visible::before{opacity:1;width:4px}
+.card a:hover,.card a:focus-visible{border-color:rgba(226,181,138,.5);transform:translateY(-3px)}
+.card-top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:.88rem;line-height:1.5;color:var(--ink-60);margin-bottom:16px}
+.tag{color:var(--gold);font-weight:500;border:1px solid rgba(181,131,90,.4);border-radius:99px;padding:3px 12px}
+.card h2{font-size:1.36rem;font-weight:640;line-height:1.18;margin-bottom:10px;text-wrap:balance}
+.card p{color:var(--ink-60);font-size:.98rem;line-height:1.5;flex:1;text-wrap:pretty}
+.card .go{margin-top:20px;font-size:.95rem;font-weight:600;color:var(--bronze-2)}
 .empty{color:var(--ink-60);padding-bottom:96px}
 .tabs{display:flex;gap:26px;flex-wrap:wrap;margin-top:34px;border-bottom:1px solid var(--line)}
 .hub-head .tabs{max-width:none}
-.tabs a{text-decoration:none;font-family:'JetBrains Mono',monospace;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-60);padding:12px 0;margin-bottom:-1px;border-bottom:2px solid transparent}
+.tabs a{text-decoration:none;font-size:1rem;font-weight:600;line-height:1.5;color:var(--ink-60);padding:11px 0;margin-bottom:-1px;border-bottom:2px solid transparent}
 .tabs a:hover{color:var(--ink)}
 .tabs a[aria-current]{color:var(--ink);border-color:var(--bronze-2)}
 /* entry page */
 .entry{max-width:720px;margin:0 auto;padding:72px 0 40px}
-.entry h1{font-size:clamp(2.1rem,5.4vw,3.4rem);margin-bottom:22px}
-.entry .lead{font-size:1.16rem;color:var(--ink-60);margin-bottom:30px}
-.meta{display:flex;flex-wrap:wrap;gap:10px 22px;font-family:'JetBrains Mono',monospace;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-35);padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:12px}
-.meta b{color:var(--bronze-2);font-weight:500}
-.body h2{font-size:1.55rem;margin:52px 0 16px;display:flex;align-items:baseline;gap:14px}
-.body h2 .n{font-family:'JetBrains Mono',monospace;font-size:.7rem;font-weight:500;letter-spacing:.12em;color:var(--gold)}
+.entry h1{font-size:clamp(2.1rem,5.4vw,3.4rem);font-weight:640;letter-spacing:-.03em;line-height:1.06;margin-bottom:22px;text-wrap:balance}
+.entry .lead{font-size:1.16rem;color:var(--ink-60);margin-bottom:30px;text-wrap:pretty}
+.meta{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:.92rem;line-height:1.6;color:var(--ink-60);padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:12px}
+.meta b{color:var(--gold);font-weight:600}
+.body h2{font-size:1.6rem;font-weight:640;margin:52px 0 16px;display:flex;align-items:baseline;gap:12px}
+.body h2 .n{font-family:'Instrument Sans',sans-serif;font-size:.92rem;font-weight:500;letter-spacing:0;font-variant-numeric:tabular-nums;color:var(--gold)}
 .body h3{font-size:1.15rem;margin:30px 0 10px}
 .body p{margin-bottom:18px;color:rgba(242,236,228,.84)}
 .body ul,.body ol{margin:0 0 20px 1.25em;color:rgba(242,236,228,.84)}
@@ -425,7 +448,7 @@ em.metal{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-wei
 .body a{color:var(--bronze-2);text-decoration-color:rgba(226,181,138,.45);text-underline-offset:3px}
 .body a:hover{text-decoration-color:var(--bronze-2)}
 .body strong{color:var(--ink);font-weight:600}
-sup.fn{font-family:'JetBrains Mono',monospace;font-size:.68em;margin-left:2px}
+sup.fn{font-size:.7em;font-weight:600;margin-left:2px}
 sup.fn a{text-decoration:none}
 .body ol.sources{font-size:.94rem}
 .body ol.sources li{scroll-margin-top:90px}
@@ -433,13 +456,14 @@ sup.fn a{text-decoration:none}
 .cta{margin:56px 0 0;border:1px solid rgba(181,131,90,.45);border-radius:14px;padding:28px;background:linear-gradient(150deg,rgba(181,131,90,.14),rgba(17,14,11,.6))}
 .cta p{color:var(--ink-60);margin:10px 0 20px}
 .cta .btns{display:flex;gap:12px;flex-wrap:wrap}
-.btn{display:inline-block;text-decoration:none;font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;padding:12px 20px;border-radius:8px;border:1px solid rgba(181,131,90,.55)}
+.btn{display:inline-block;text-decoration:none;font-size:.97rem;font-weight:600;line-height:1.5;padding:10px 20px;border-radius:99px;border:1px solid rgba(181,131,90,.55)}
 .btn.solid{background:var(--bronze-2);border-color:var(--bronze-2);color:#170F09}
 .btn:hover{filter:brightness(1.08)}
-.more{max-width:720px;margin:0 auto;padding:40px 0 90px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase}
-.more a{text-decoration:none;color:var(--bronze-2)}
+.more{max-width:720px;margin:0 auto;padding:40px 0 90px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px 22px;flex-wrap:wrap;font-size:.97rem;color:var(--ink-60)}
+.more a{text-decoration:none;font-weight:600;color:var(--bronze-2)}
+.more a:hover{text-decoration:underline}
 footer{border-top:1px solid var(--line);padding:28px 0}
-.foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-35)}
+.foot{display:flex;justify-content:space-between;gap:12px 16px;flex-wrap:wrap;font-size:.9rem;color:var(--ink-60)}
 .foot a{text-decoration:none;color:var(--ink-60)}
 .foot a:hover{color:var(--bronze-2)}
 @media(max-width:560px){body{font-size:16px}.wrap{padding:0 20px}.entry{padding-top:48px}.hub-head{padding-top:56px}.cards{grid-template-columns:1fr}}
@@ -460,6 +484,22 @@ def _jsonld(data: dict) -> str:
 
 
 SECTIONS_NAV = [("playbooks", "Playbooks"), ("skills", "Skills"), ("news", "AI news")]
+# The bar, the phone menu and the footer say the same as on the home page and the other pages.
+# These three sections sit together under "Free guides"; tools/test_guides.py checks that all pages agree.
+GUIDES_URL = "/guides"
+BAR = [("/creators", "For creators"), ("/lab", "The lab"), ("/#work", "Work"), ("/services", "Services"), (GUIDES_URL, "Free guides")]
+FOOTER = [("/", "Home"), ("/creators", "Creators"), ("/lab", "Lab"), ("/services", "Services"), (GUIDES_URL, "Free guides")]
+MENU_JS = """<script>
+(function(){var h=document.documentElement,b=document.getElementById('navBurger'),m=document.getElementById('mnav'),n=document.querySelector('nav');
+function menu(open){h.classList.toggle('menu',open);b.setAttribute('aria-expanded',open);b.setAttribute('aria-label',open?'Close menu':'Open menu')}
+b.addEventListener('click',function(){menu(!h.classList.contains('menu'))});
+m.addEventListener('click',function(e){if(e.target.closest('a'))menu(false)});
+addEventListener('keydown',function(e){if(e.key==='Escape'&&h.classList.contains('menu')){menu(false);b.focus()}});
+addEventListener('pageshow',function(e){if(e.persisted)menu(false)});
+var wide=matchMedia('(min-width:1081px)');if(wide.addEventListener)wide.addEventListener('change',function(e){if(e.matches)menu(false)});
+function line(){var d=h.scrollHeight-innerHeight;n.style.setProperty('--sp',d>0?Math.min(1,scrollY/d).toFixed(4):0)}
+addEventListener('scroll',line,{passive:true});addEventListener('resize',line,{passive:true});line()})();
+</script>"""
 
 
 def tabs_html(current: str) -> str:
@@ -481,15 +521,18 @@ def filters_html(noun: str) -> str:
 def _page(*, title: str, description: str, url: str, og_type: str, jsonld: list[dict], main: str,
           current: str, year: int, extra_css: str = "", script: str = "") -> str:
     t, d, u = _esc(title), _esc(description), _esc(url)
-    nav_links = "\n".join(
-        "      <a" + (' aria-current="page"' if key == current else ' class="opt"') + f' href="/{key}/">{label}</a>'
-        for key, label in SECTIONS_NAV)
-    foot_links = "\n".join(f'    <a href="/{key}/">{label}</a>' for key, label in SECTIONS_NAV)
+    here = ' aria-current="true"'
+    nav_links = "\n".join(f'      <a href="{href}"{here if href == GUIDES_URL else ""}>{label}</a>' for href, label in BAR)
+    kinds = "".join(f'<a href="/{key}/"{here if key == current else ""}>{label}</a>' for key, label in SECTIONS_NAV)
+    menu_links = "\n".join(f'    <a class="ml" href="{href}">{label}</a>' + (f'\n    <p class="ml-sub">{kinds}</p>' if href == GUIDES_URL else "")
+                           for href, label in [("/", "Home"), *BAR, ("/#contact", "Contact")])
+    foot_links = "\n".join(f'    <a href="{href}">{label}</a>' for href, label in FOOTER + [(f"/{key}/", label) for key, label in SECTIONS_NAV])
     css = CSS + ("\n" + extra_css if extra_css else "")
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>document.documentElement.classList.add("js")</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{t}</title>
 <meta name="description" content="{d}">
@@ -501,13 +544,13 @@ def _page(*, title: str, description: str, url: str, og_type: str, jsonld: list[
 <meta property="og:url" content="{u}">
 <meta property="og:title" content="{t}">
 <meta property="og:description" content="{d}">
-<meta property="og:image" content="{SITE_URL}/og-image.png">
+<meta property="og:image" content="{SITE_URL}/img/og-trip.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{t}">
 <meta name="twitter:description" content="{d}">
-<meta name="twitter:image" content="{SITE_URL}/og-image.png">
+<meta name="twitter:image" content="{SITE_URL}/img/og-trip.jpg">
 <meta name="theme-color" content="#0A0908">
 {FONTS}
 <style>
@@ -521,12 +564,19 @@ def _page(*, title: str, description: str, url: str, og_type: str, jsonld: list[
   <div class="nav-inner">
     <a class="logo" href="/">Dales<span>AI</span></a>
     <div class="nav-right">
-      <a class="opt" href="/#services">Services</a>
 {nav_links}
       <a class="nav-btn" href="/#contact">Contact</a>
+      <button class="nav-burger" id="navBurger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><i></i><i></i></button>
     </div>
   </div>
+  <span class="nav-prog" aria-hidden="true"></span>
 </nav>
+<div class="mnav" id="mnav">
+  <div class="mnav-in">
+{menu_links}
+    <div class="mnav-foot"><a href="mailto:hello@dalesai.com">hello@dalesai.com</a><span>Arizona</span></div>
+  </div>
+</div>
 <main id="main">
 {main}
 </main>
@@ -537,13 +587,22 @@ def _page(*, title: str, description: str, url: str, og_type: str, jsonld: list[
     <a href="mailto:hello@dalesai.com">hello@dalesai.com</a>
   </div>
 </footer>
+{MENU_JS}
 {script}
 </body>
 </html>
 """
 
 
+def crumbs_html(steps: list[tuple[str, str]], here: str) -> str:
+    """The small line above a heading: Home / Free guides / Playbooks / Business."""
+    links = [f'<a href="{href}">{label}</a>' for href, label in [("/", "Home"), (GUIDES_URL, "Free guides"), *steps]]
+    return '<p class="crumbs">' + "<span>/</span>".join(links + [here]) + "</p>"
+
+
 def _crumb_ld(items: list[tuple[str, str]]) -> dict:
+    """The same line for search engines. items: what comes after Home / Free guides."""
+    items = [("Home", SITE_URL + "/"), ("Free guides", SITE_URL + GUIDES_URL), *items]
     return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": i, "name": name, "item": url} for i, (name, url) in enumerate(items, 1)]}
 
@@ -566,7 +625,7 @@ def article_ld(*, title: str, summary: str, url: str, section: str, published: d
         "@context": "https://schema.org", "@type": "Article",
         "headline": title, "description": summary,
         "datePublished": published.isoformat(), "dateModified": modified.isoformat(),
-        "image": f"{SITE_URL}/og-image.png", "url": url,
+        "image": f"{SITE_URL}/img/og-trip.jpg", "url": url,
         "mainEntityOfPage": url, "articleSection": section,
         "author": {"@type": "Person", "name": "Ty Dale", "url": SITE_URL + "/"},
         "publisher": {"@type": "Organization", "name": "DalesAI", "url": SITE_URL + "/",
@@ -594,10 +653,10 @@ def render_entry(entry: Entry, year: int) -> str:
             parts.append(render_blocks(lines, len(sources)))
     body = "\n".join(parts)
     main = f"""<article class="wrap"><div class="entry">
-  <p class="crumbs"><a href="/">Home</a><span>/</span><a href="/playbooks/">Playbooks</a><span>/</span>{aud}</p>
+  {crumbs_html([("/playbooks/", "Playbooks")], aud)}
   <h1>{_esc(m["title"])}</h1>
   <p class="lead">{_esc(m["summary"])}</p>
-  <p class="meta"><span><b>{aud}</b></span><span>No. {entry.number():02d}</span><span>Checked {nice_date(chk)}</span><span>{minutes} min read</span></p>
+  <p class="meta"><span><b>{aud}</b></span><span>No. {entry.number()}</span><span>Checked {nice_date(chk)}</span><span>{minutes} min read</span></p>
   <div class="body">
 {body}
   </div>
@@ -607,11 +666,11 @@ def render_entry(entry: Entry, year: int) -> str:
     <div class="btns"><a class="btn solid" href="mailto:hello@dalesai.com?subject=Playbook%3A%20{_esc(entry.slug)}">Email hello@dalesai.com</a><a class="btn" href="{svc_link}">See the service</a></div>
   </aside>
 </div>
-<p class="more"><a href="/playbooks/">&larr; All playbooks</a><span>Sources checked {nice_date(chk)}</span></p>
+<p class="more"><a href="/playbooks/">&larr; All playbooks</a><a href="{GUIDES_URL}">All free guides</a><span>Sources checked {nice_date(chk)}</span></p>
 </article>"""
     article = article_ld(title=m["title"], summary=m["summary"], url=entry_url(entry), section=aud,
                          published=pub, modified=chk, sources=sources)
-    crumbs = _crumb_ld([("Home", SITE_URL + "/"), ("Playbooks", SITE_URL + "/playbooks/"), (m["title"], entry_url(entry))])
+    crumbs = _crumb_ld([("Playbooks", SITE_URL + "/playbooks/"), (m["title"], entry_url(entry))])
     return _page(title=f"{m['title']} · DalesAI Playbooks", description=m["summary"], url=entry_url(entry),
                  og_type="article", jsonld=[article, crumbs], main=main, current="playbooks", year=year)
 
@@ -627,7 +686,7 @@ def render_hub(entries: list[Entry], year: int) -> str:
         m = e.meta
         aud = m["audience"]
         cards.append(f"""  <li class="card" data-audience="{aud}"><a href="/playbooks/{e.slug}/">
-    <span class="card-top"><span>No. {e.number():02d}</span><span class="tag">{AUDIENCES[aud]}</span></span>
+    <span class="card-top"><span>No. {e.number()}</span><span class="tag">{AUDIENCES[aud]}</span></span>
     <h2>{_esc(m["title"])}</h2>
     <p>{_esc(m["summary"])}</p>
     <span class="go">Read the playbook &rarr;</span>
@@ -635,7 +694,7 @@ def render_hub(entries: list[Entry], year: int) -> str:
     listing = (f'<ul class="cards">\n' + "\n".join(cards) + "\n</ul>") if cards else '<p class="empty">The first playbooks are on the way.</p>'
     main = f"""<div class="wrap">
   <header class="hub-head">
-    <p class="crumbs"><a href="/">Home</a><span>/</span>Playbooks</p>
+    {crumbs_html([], "Playbooks")}
     <h1>Real jobs AI can do, <em class="metal">explained plainly.</em></h1>
     <p>Each playbook covers one job AI can do for a small business or a creator: what the AI does, what you need, the honest limits, and where to read more. New ones are added as they're written, and every source link is checked before a playbook goes up.</p>
     {tabs_html("playbooks")}
@@ -648,7 +707,7 @@ def render_hub(entries: list[Entry], year: int) -> str:
                  "mainEntity": {"@type": "ItemList", "itemListElement": [
                      {"@type": "ListItem", "position": i, "url": entry_url(e), "name": e.meta["title"]}
                      for i, e in enumerate(entries, 1)]}}
-    crumbs = _crumb_ld([("Home", SITE_URL + "/"), ("Playbooks", SITE_URL + "/playbooks/")])
+    crumbs = _crumb_ld([("Playbooks", SITE_URL + "/playbooks/")])
     return _page(title=HUB_TITLE + " · DalesAI", description=HUB_DESC, url=SITE_URL + "/playbooks/",
                  og_type="website", jsonld=[item_list, crumbs], main=main, current="playbooks", year=year)
 

@@ -6,7 +6,8 @@ else in the repository (tools, workflows, notes, drafts) never reaches the
 live site, even by accident. Playbook entries (playbooks/entries/*.md) are not
 copied: tools/playbooks.py turns them into /playbooks/ pages and adds them to
 sitemap.xml and llms.txt. tools/series.py does the same for skills/entries/*.md
-and news/ (issues/*.md and mac-tests/*.md).
+and news/ (issues/*.md and mac-tests/*.md). tools/guides.py then puts the newest
+guides into the lists on the home page, /guides, /creators, /services and /lab.
 
 Usage:
     python3 tools/build.py [--site DIR] [--out DIR]
@@ -21,6 +22,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import guides  # noqa: E402  (the copy next to this file)
 import playbooks  # noqa: E402  (the copy next to this file)
 import series  # noqa: E402  (the copy next to this file)
 
@@ -109,9 +111,11 @@ def build(site: Path, out: Path) -> list[Path]:
         dest = out / rel
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(site / rel, dest)
-    # Playbooks, Skills and AI news pages, plus sitemap.xml and llms.txt listing them all.
+    # Playbooks, Skills and AI news pages, sitemap.xml and llms.txt listing them all, and the
+    # lists of guides inside the other pages.
     try:
         made = playbooks.build_playbooks(site, out) + series.build_series(site, out)
+        guides.fill_pages(site, out)
     except playbooks.PlaybookError as exc:
         raise BuildError(str(exc)) from exc
     return sorted(set(files) | set(made))
