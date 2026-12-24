@@ -1606,24 +1606,6 @@ html:not(.js) .sl-stage{height:auto;perspective:none;padding:22px}html:not(.js) 
   }), {rootMargin: '-45% 0px -50% 0px'});
   secs.forEach(s => spy.observe(s));
 
-  /* live status: the page only repeats what the health check returns */
-  const healthOut = html => ['termHealth', 'fcHealth'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = html; });
-  fetch('https://api.dalesai.com/health/readiness', {mode: 'cors'}).then(r => r.json()).then(d => {
-    if (d) {
-      const esc = v => String(v).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-      healthOut('{"status": <span class="g">"' + esc(d.status || 'unknown') + '"</span>, <span class="dim">&hellip;</span>}');
-    }
-    if (d && d.status === 'healthy') {
-      const dbOk = String(d.db || '').toLowerCase() === 'connected';
-      const sl = document.getElementById('statusLine');
-      if (sl) sl.innerHTML = '<span class="live">&#9679; checked just now</span><span class="sep">/</span>api.dalesai.com<span class="sep">/</span>gateway healthy' + (dbOk ? ' &middot; db connected' : '');
-      const ns = document.getElementById('navStatus');
-      if (ns) ns.hidden = false;
-      const ms = document.getElementById('mnavStatus');
-      if (ms) ms.hidden = false;
-    }
-  }).catch(() => healthOut('<span class="dim">no response right now</span>'));
-
   if (!reduced && matchMedia('(pointer:fine)').matches) {
     const a = document.createElement('div');
     a.id = 'aura';
