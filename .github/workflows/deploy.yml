@@ -37,6 +37,10 @@ jobs:
       - name: Build
         run: python3 tools/build.py --site . --out dist
 
+      - name: Test the link for AI apps (functions/mcp.js)
+        run: node tools/test_mcp.mjs
+
+      # Also uploads functions/, because wrangler looks for that folder where it is started.
       - name: Deploy to Cloudflare Pages (production)
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

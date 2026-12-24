@@ -1320,6 +1320,7 @@ html:not(.js) .sl-stage{height:auto;perspective:none;padding:22px}html:not(.js) 
     <h2>AI news</h2>
     <p class="gsec-p">What changed, in plain English with sources, and the tests from my own Mac.</p>
     <ul class="gcards"><!-- guides:news -->
+  <li><a class="gcard g-news" href="/news/2026-12-24/"><span class="gcard-top"><b>AI news</b><span>Dec 24</span></span><strong>Free Claude gets a stronger model, and Google&#x27;s cheaper Gemini rolls out</strong><span class="gcard-p">New Claude models arrive, Google releases Gemini Helium, Claude builds spreadsheets on every plan, and its browser helper can reuse saved logins.</span><span class="gcard-go">Read the issue</span></a></li>
   <li><a class="gcard g-news" href="/news/qwen4-vs-muse-glimmer/"><span class="gcard-top"><b>Mac test</b><span>Dec 21</span></span><strong>Qwen4 or Muse Glimmer? I tested two free AI models on my Mac</strong><span class="gcard-p">Two free AI models, one M5 Max Mac. Muse Glimmer got every hard question right. Qwen4 slipped on a few, but wrote about five times faster.</span><span class="gcard-go">Read the test</span></a></li>
   <li><a class="gcard g-news" href="/news/2026-12-17/"><span class="gcard-top"><b>AI news</b><span>Dec 17</span></span><strong>AI assistants start doing the work, and four states go to court</strong><span class="gcard-p">Claude Duet opens up, ChatGPT learns to run a Mac by voice, Meta adds storage for video creators, and four states sue nine AI companies.</span><span class="gcard-go">Read the issue</span></a></li>
 <!-- /guides:news --></ul>
@@ -1353,9 +1354,10 @@ html:not(.js) .sl-stage{height:auto;perspective:none;padding:22px}html:not(.js) 
     <a href="/playbooks/">Playbooks</a>
     <a href="/skills/">Skills</a>
     <a href="/news/">AI news</a>
+    <a href="/privacy">Privacy</a>
   </div>
 </footer>
-<!-- guides:shelf --><script type="application/json" id="guidedata">{"playbooks":[["Follow up with every new lead the same day","/playbooks/same-day-lead-follow-up/","No. 3","Playbook"],["Turn your audience's questions into a product idea","/playbooks/audience-questions-to-product-idea/","No. 2","Playbook"],["Text back every missed call","/playbooks/missed-call-text-back/","No. 1","Playbook"]],"skills":[["Claim your business profile in ChatGPT","/skills/claim-your-business-profile-in-chatgpt/","25 min","Skill"],["Turn messy notes into a clear to-do list","/skills/messy-notes-to-to-do-list/","10 min","Skill"],["Turn one video into a week of posts","/skills/turn-one-video-into-a-week-of-posts/","20 min","Skill"],["Reply to a bad review without making it worse","/skills/reply-to-a-bad-review/","10 min","Skill"],["Teach an AI to write in your voice","/skills/teach-ai-your-writing-voice/","15 min","Skill"]],"news":[["Qwen4 or Muse Glimmer? I tested two free AI models on my Mac","/news/qwen4-vs-muse-glimmer/","Dec 21","Mac test"],["AI assistants start doing the work, and four states go to court","/news/2026-12-17/","Dec 17","AI news"]]}</script><!-- /guides:shelf -->
+<!-- guides:shelf --><script type="application/json" id="guidedata">{"playbooks":[["Follow up with every new lead the same day","/playbooks/same-day-lead-follow-up/","No. 3","Playbook"],["Turn your audience's questions into a product idea","/playbooks/audience-questions-to-product-idea/","No. 2","Playbook"],["Text back every missed call","/playbooks/missed-call-text-back/","No. 1","Playbook"]],"skills":[["Claim your business profile in ChatGPT","/skills/claim-your-business-profile-in-chatgpt/","25 min","Skill"],["Turn messy notes into a clear to-do list","/skills/messy-notes-to-to-do-list/","10 min","Skill"],["Turn one video into a week of posts","/skills/turn-one-video-into-a-week-of-posts/","20 min","Skill"],["Reply to a bad review without making it worse","/skills/reply-to-a-bad-review/","10 min","Skill"],["Teach an AI to write in your voice","/skills/teach-ai-your-writing-voice/","15 min","Skill"]],"news":[["Free Claude gets a stronger model, and Google's cheaper Gemini rolls out","/news/2026-12-24/","Dec 24","AI news"],["Qwen4 or Muse Glimmer? I tested two free AI models on my Mac","/news/qwen4-vs-muse-glimmer/","Dec 21","Mac test"],["AI assistants start doing the work, and four states go to court","/news/2026-12-17/","Dec 17","AI news"]]}</script><!-- /guides:shelf -->
 
 <script>
 (function(){
@@ -2488,7 +2490,7 @@ html:not(.js) .sl-stage{height:auto;perspective:none;padding:22px}html:not(.js) 
         return best;
       };
       const free = () => { if (on) { on.hot = false; on = null; hot.style.display = 'none'; } };
-      if (fine) { addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; clear = !!e.target.closest && !e.target.closest('.beat,.top,.dots,.ride,.mnav') && (v.trip || v.host.contains(e.target)); if (e.movementX || e.movementY) aimed = performance.now(); }, {passive: true}); html.addEventListener('pointerleave', () => { clear = false; }); }
+      if (fine) { addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; clear = !!e.target.closest && !e.target.closest('.beat,.top,.dots,.ride,.mnav,.su-panel') && (v.trip || v.host.contains(e.target)); if (e.movementX || e.movementY) aimed = performance.now(); }, {passive: true}); html.addEventListener('pointerleave', () => { clear = false; }); }
       v.off = free; v.pins = k => {
         here = k; const q = fine && clear && k > .6 && !html.classList.contains('menu') ? under(mouse.x, mouse.y) : null;
         if (q !== on) { free(); if (q) { on = q; q.hot = true; hot.href = q.url; hot.title = q.name; hot.style.display = 'block'; } }
