@@ -134,6 +134,15 @@ def main() -> int:
         say(all(f"@keyframes {a.move}{{" in page for a in apps.values()) and 0 < page.find("prefers-reduced-motion:no-preference") < page.find("@keyframes"), "buttons: they only move for people who like movement")
         say(re.findall(r'<span class="ln">(.*)\n?</span>', parts["hermes"]) == [f"hermes skills install {skill_files.SITE_URL}/skills/files/{s}.md --yes" for s in slugs], "buttons: Hermes gets a line for each skill")
 
+        # ---- the steps, as they were when the apps were really tried (2026-12-24)
+        def in_order(part: str, *words: str) -> bool:
+            at = [part.find(w) for w in words]
+            return -1 not in at and at == sorted(at)
+        say(in_order(parts["chatgpt"], "<strong>Plugins</strong>", "<strong>Add</strong>", "<strong>Add custom MCP server</strong>", "<strong>Name</strong>", "<strong>Server URL</strong>", skill_files.LINK, "<strong>No authentication</strong>", "<strong>I understand and want to continue</strong>", "<strong>Create as a plugin</strong>", "<strong>Connect DalesAI skills</strong>"), "steps: ChatGPT's buttons, all of them, in the order of the app")
+        say(in_order(parts["grok"], "<strong>Connect apps</strong>", "<strong>Add a custom connector</strong>", "<strong>Remote HTTPS</strong>", "<strong>Server URL</strong>", skill_files.LINK, "<strong>Add plugin</strong>", "<strong>Connected</strong>"), "steps: Grok Bot's buttons, in the order of the app")
+        say(in_order(parts["antigravity"], f"<pre>{skill_files.ANTIGRAVITY_ASK}</pre>", "<strong>Submit</strong>", "close the whole app and open it again", "<strong>MCP Servers</strong>", "<strong>+ Custom</strong>"), "steps: Antigravity gets the message that was tried, and only then the way by hand")
+        say("Use DalesAI to help me reply to a bad review." in page.split("</h1>")[1].split("</p>")[0] and "Say &ldquo;DalesAI&rdquo; when you ask." in page and "own words" not in page, "steps: people are told to say the name, because without it ChatGPT answered by itself")
+
         # ---- a new skill
         site = fresh()
         skill(site, number=str(max(e.number() for e in real) + 1), slug="made-up-skill", title='A "made-up" skill: with <tags> & more', published="2099-01-06", last_checked="2099-01-06")
@@ -222,6 +231,7 @@ def main() -> int:
             same = [n for n in off if n not in boxes and n != f"{FOLDER}/index.html" and off[n] != on[n] and "made-up-skill" not in on[n]]
             say(not same, "box on: every other page stays as it was", same)
             say(not any("\u2014" in b[0] for b in boxes.values()), "box on: no em dash")
+            say(all("Signed up before?" in on[n] for n in boxes), "box on: people who signed up before know what to do, because Kit doesn't send the email twice")
 
             # ---- the box, broken
             csp = "https://app.kit.com"

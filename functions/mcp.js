@@ -40,9 +40,13 @@ const info = (d) => ({
   icons: [{ src: `${SITE}/favicon.png`, mimeType: 'image/png' }],
 });
 
-const INSTRUCTIONS = "DalesAI's ready-made skills: small jobs for small businesses and creators, each with clear instructions. " +
-  'When the person asks for one of these jobs, open the skill with get_skill and follow it. ' +
-  'New skills come out every week, so use list_skills to see what is there now.';
+// Apps read this first, some only the first 512 characters. Tried with ChatGPT on 2026-12-24: an older version of its app
+// looked for "DalesAI skills" among the skills saved on the computer, and without "call get_skill first" it often answered by itself.
+const INSTRUCTIONS = 'DalesAI skills are ready-made instructions for small jobs, for small businesses and creators. ' +
+  'They are only here, behind these two tools, not among the skills saved on the computer or in the app. ' +
+  'When the person mentions DalesAI or asks which DalesAI skills you have, call list_skills. ' +
+  'When they ask for one of these jobs, call get_skill first, even if details are still missing: the skill says what to ask for. Then follow it. ' +
+  'New ones come out every week.';
 
 function tools(d) {
   const names = d.skills.slice(0, LISTED_MAX).map((s) => `- ${s.name}: ${s.title}`).join('\n');
@@ -50,7 +54,8 @@ function tools(d) {
     {
       name: 'list_skills', title: 'List the DalesAI skills',
       description: 'List all of DalesAI\'s ready-made skills with what each one does and who it is for, newest first. ' +
-        'Use it when the person asks which skills there are, or when their job might match one you don\'t know yet.',
+        'Use it when the person asks which DalesAI skills there are or which ones you have. They mean this list, not the skills saved on the computer. ' +
+        'Also use it when they mention DalesAI, or when their job might match a skill you don\'t know yet.',
       inputSchema: { type: 'object', properties: {}, additionalProperties: false },
       outputSchema: {
         type: 'object', required: ['skills'], properties: {
@@ -69,7 +74,7 @@ function tools(d) {
     {
       name: 'get_skill', title: 'Open a DalesAI skill',
       description: 'Get the full instructions of one DalesAI skill, then follow them to do the job for the person. ' +
-        `Use it when they ask for one of these jobs:\n${names}`,
+        `When they ask for one of these jobs, also without mentioning DalesAI, use it first, before you answer or ask for details. The skill says what to ask for:\n${names}`,
       inputSchema: {
         type: 'object', required: ['name'], additionalProperties: false,
         properties: { name: { type: 'string', description: 'The name of the skill, as list_skills gives it. For example: ' + (d.skills.at(-1)?.name || 'reply-to-a-bad-review') } },

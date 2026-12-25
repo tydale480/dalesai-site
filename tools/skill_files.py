@@ -120,7 +120,7 @@ def _readme(entries: list[Entry]) -> str:
     rows = "\n".join(f"- **{e.meta['title']}** (`{e.slug}`): {_plain(e.meta['summary'])}" for e in entries)
     return f"""# DalesAI skills
 
-{ABOUT} Once they are added to your AI app, ask for one of these jobs in your own words and the AI uses the right skill by itself.
+{ABOUT} Once they are added to your AI app, just ask for one of these jobs. If the AI answers by itself, say "Use DalesAI" and ask again.
 
 {rows}
 
@@ -191,6 +191,8 @@ def make(site: Path) -> dict[str, bytes]:
 CLAUDE_LINKS, CLAUDE_PLUGINS = "https://claude.ai/customize/connectors", "https://claude.ai/customize/plugins"
 CHATGPT_PLUGINS = "https://chatgpt.com/plugins"
 GROK_LINKS = "https://grok.com/connectors"
+ANTIGRAVITY_ASK = ("Please add a link to my MCP servers. In ~/.gemini/config/mcp_config.json, add one called dalesai with this "   # tested word for word
+                   f"serverUrl: {LINK}. It has no sign-in. Leave everything else in the file as it is.")
 TRY = {  # what someone could type to try a skill
     "reply-to-a-bad-review": "Help me reply to a bad review.",
     "messy-notes-to-to-do-list": "Turn my messy notes into a to-do list.",
@@ -304,7 +306,8 @@ def _link(url: str) -> str:
 def page(entries: list[Entry], plugin_size: int, year: int) -> str:
     """/skills/files/: how to add the skills, one part for each AI app."""
     names = [e.slug for e in entries]
-    ask = "&ldquo;" + next((t for slug, t in TRY.items() if slug in names), f"{entries[-1].meta['title']}.") + "&rdquo;"
+    job = next((t for slug, t in TRY.items() if slug in names), pb._esc(f"{entries[-1].meta['title']}."))
+    ask, use = f"&ldquo;{job}&rdquo;", f"&ldquo;Use DalesAI to {job[0].lower()}{job[1:]}&rdquo;"   # with the name, an app opens the skill for sure
     which = "&ldquo;Which DalesAI skills do you have?&rdquo;"
     count = f"{len(entries)} skills" if len(entries) > 1 else "1 skill"
     address = _box(LINK, "Copy this address")
@@ -336,24 +339,26 @@ def page(entries: list[Entry], plugin_size: int, year: int) -> str:
         "chatgpt": f"""{top["chatgpt"]("add the link")}
 <p>It's one address that always has the newest skills.</p>
 <ol>
-<li>Open {_link(CHATGPT_PLUGINS)}</li>
-<li>Press the plus button, then <strong>Add custom MCP server</strong>.</li>
-<li>As the name, type DalesAI skills. As the description, type Small AI jobs with ready-made instructions.</li>
-<li>Paste this as the server address. There's no sign-in, so choose no authentication.
+<li>In the ChatGPT app on your computer, press <strong>Plugins</strong> on the side. No app? Open {_link(CHATGPT_PLUGINS)}</li>
+<li>At the top right, press <strong>Add</strong> (or the plus), then <strong>Add custom MCP server</strong>.</li>
+<li>As the <strong>Name</strong>, type DalesAI skills. The description can stay empty.</li>
+<li>Paste this as the <strong>Server URL</strong>.
 {address}</li>
-<li>Read the warning and press <strong>I understand and want to continue</strong>, then <strong>Create as a plugin</strong>.</li>
-<li>Start a new chat, type @ and pick DalesAI skills. Then ask: {ask}</li>
+<li>Under <strong>Authentication</strong>, choose <strong>No authentication</strong>. There's no sign-in.</li>
+<li>Read the warning, tick <strong>I understand and want to continue</strong> and press <strong>Create as a plugin</strong>.</li>
+<li>In the window that opens, press <strong>Connect DalesAI skills</strong>. It then says it's connected.</li>
+<li>Start a new chat and ask: {which}</li>
 </ol>
-<p class="small">Don't see <strong>Add custom MCP server</strong>? Not every ChatGPT account has it. The text files under &ldquo;Another app&rdquo; work in ChatGPT too. And if yours can add a plugin from a ZIP file, <a href="/{FOLDER}/{PACK}.zip" download>this one has all {count}</a>.</p>""",
+<p class="small">Don't see <strong>Add custom MCP server</strong>? Update the app first. Older versions don't have it, and neither does every ChatGPT account. The text files under &ldquo;Another app&rdquo; work in ChatGPT too. And if yours can add a plugin from a ZIP file, <a href="/{FOLDER}/{PACK}.zip" download>this one has all {count}</a>.</p>""",
         "grok": f"""{top["grok"]("add the link")}
 <p>It's one address that always has the newest skills. You add it once for all your Bots.</p>
 <ol>
-<li>In the Grok Bot app on your computer, press <strong>Connect apps</strong> on the side.</li>
+<li>In the Grok Bot app on your computer, look at the bottom left, next to your name. Press the small icon with the squares and the plus. That's <strong>Connect apps</strong>.</li>
 <li>At the bottom, press <strong>Add a custom connector</strong>.</li>
-<li>As the <strong>Name</strong>, type DalesAI. As the <strong>Type</strong>, choose <strong>Remote HTTPS</strong>.</li>
-<li>Paste this as the <strong>Server URL</strong>. There's no sign-in, so leave the rest empty.
+<li>As the <strong>Name</strong>, type DalesAI. Leave the <strong>Type</strong> on <strong>Remote HTTPS</strong>.</li>
+<li>Paste this as the <strong>Server URL</strong>. There's no sign-in, so leave the rest as it is.
 {address}</li>
-<li>Press <strong>Add plugin</strong>.</li>
+<li>Press <strong>Add plugin</strong>. DalesAI is now in the list, with the word <strong>Connected</strong>.</li>
 <li>Ask your Bot: {which}</li>
 </ol>
 <h2>Or: let your Bot do it</h2>
@@ -369,19 +374,27 @@ def page(entries: list[Entry], plugin_size: int, year: int) -> str:
 </ol>
 <p class="small">On a company account, someone who runs it may have to allow the link first.</p>""",
         "antigravity": f"""{top["antigravity"]("add the link")}
-<p>It's one address that always has the newest skills.</p>
+<p>It's one address that always has the newest skills. Antigravity can add it for you.</p>
 <ol>
 <li>Open Antigravity. In the Gemini app on a Mac, press <strong>Antigravity</strong> at the top.</li>
-<li>Press <strong>Plugins</strong> on the side, then <strong>Installed</strong>. In some versions it's called <strong>Customizations</strong>.</li>
-<li>Go down to <strong>MCP Servers</strong>, press the plus button, then <strong>+ Custom</strong>.</li>
+<li>Start a new conversation and send this message.
+{_box(ANTIGRAVITY_ASK, "Copy this message")}</li>
+<li>It asks if it may read one file and then change it. That's its list of links. Both times, choose <strong>Yes, allow this time</strong> and press <strong>Submit</strong>.</li>
+<li>When it's done, close the whole app and open it again. On a Mac, press Command and Q to close it. Only then does it know the link.</li>
+<li>Start a new conversation and ask: {which} It asks if it may use the link. Say yes and press <strong>Submit</strong>.</li>
+</ol>
+<h2>Or: add it yourself</h2>
+<ol>
+<li>Press <strong>Plugins</strong> on the side, then <strong>Installed</strong> at the top right. In some versions it's called <strong>Customizations</strong>.</li>
+<li>Press <strong>MCP Servers</strong> so that it opens. Then press the plus button and <strong>+ Custom</strong>.</li>
 <li>Paste this as the <strong>Server URL</strong> and press <strong>Continue</strong>.
 {address}</li>
 <li>As the <strong>Name</strong>, type dalesai. There's no sign-in, so leave the rest as it is and press <strong>Add</strong>.</li>
-<li>Start a new conversation and ask: {which} The first time, it asks if it may use the link. Say yes.</li>
+<li>Start a new conversation and ask: {which} It asks if it may use the link. Say yes.</li>
 </ol>
-<p class="small">Don't see <strong>MCP Servers</strong>? Open <strong>Settings</strong>, then <strong>General</strong>, and set <strong>Interface Layout</strong> to <strong>Software Engineering</strong>.</p>
+<p class="small">Don't see <strong>+ Custom</strong>? Some versions don't have it, such as the one in the Gemini app. Use the message above. Don't see <strong>MCP Servers</strong>? Open <strong>Settings</strong>, then <strong>General</strong>, and set <strong>Interface Layout</strong> to <strong>Software Engineering</strong>.</p>
 <h2>Or: one line in the Terminal</h2>
-<p>If you use the <code>agy</code> command, this does the same.</p>
+<p>If you use the <code>agy</code> command, this does the same. If Antigravity is open, close it and open it again after that.</p>
 {_box(f"agy mcp add dalesai {LINK}", "Copy this line")}
 <p class="small">Prefer files? <a href="/{FOLDER}/{PACK}.zip" download>Download all {count}</a> and unzip them. In the Terminal, type <code>agy plugin install</code> and a space, drag the folder into the window and press Enter.</p>""",
         "hermes": f"""{top["hermes"]("add the skills")}
@@ -422,7 +435,7 @@ def page(entries: list[Entry], plugin_size: int, year: int) -> str:
     main = f"""<article class="wrap"><div class="entry">
   {pb.crumbs_html([("/skills/", "Skills")], "Ready-made files")}
   <h1>My AI skills, <em class="metal">ready to use.</em></h1>
-  <p class="lead">Add them to your AI app once. After that you just ask in your own words, and it follows the right skill. This is easiest on a computer.</p>
+  <p class="lead">Add them to your AI app once. It's easiest on a computer. After that you just ask: {use}</p>
   <p class="which" id="which">Which AI app do you use?</p>
 {radios}
   <div class="filters apps" role="group" aria-labelledby="which">
@@ -434,6 +447,7 @@ def page(entries: list[Entry], plugin_size: int, year: int) -> str:
   <div class="body">
 <h2>Good to know</h2>
 <ul>
+<li><strong>Say &ldquo;DalesAI&rdquo; when you ask.</strong> Then your app knows it should open a skill. Without the name, it may answer by itself.</li>
 <li><strong>What you type stays between you and your AI app.</strong> The files are plain text. The link only gets the name of the skill your app opens, and I don't save it.</li>
 <li><strong>Your app may warn you about the link.</strong> It does that for every link you add yourself. This one only hands out the skills. It can't see your files or change anything.</li>
 <li><strong>AI makes mistakes.</strong> Read the result before you send it to anyone. Each skill says what to watch out for.</li>
