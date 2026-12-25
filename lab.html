@@ -440,7 +440,7 @@ html.js.loaded .fcard,html.js.loaded .fchip-w{opacity:calc(var(--op,1) * var(--f
   padding:16px 26px;border-left:1px solid var(--line);transition:background .15s;
 }
 .mail-go:hover{filter:brightness(1.08)}
-.contact-note{font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-35);margin-top:18px}
+.contact-note{font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-60);margin-top:18px}
 
 /* ---- footer ---- */
 footer{padding:28px 0}
@@ -1086,7 +1086,9 @@ html.js .sl:not(.on) .sl-hub{opacity:0}
 .contact .wrap{position:relative}
 .env3{position:absolute;right:-30px;bottom:-60px;width:min(46%,540px);height:440px;z-index:-1}
 .env3 canvas{inset:0;width:100%;height:100%}
-@media(max-width:920px){.env3{position:relative;right:auto;bottom:auto;width:100%;height:270px;margin:4px 0 10px}.env3 canvas{top:-24px;height:calc(100% + 40px)}}
+@media(max-width:920px){.contact{padding:56px 0 48px}.contact .lead{margin:18px 0 30px}.env3{position:relative;right:auto;bottom:auto;width:100%;height:270px;margin:36px 0 0}.env3 canvas{top:-24px;height:calc(100% + 40px)}}
+@media(max-width:560px){.contact{padding-top:36px}.contact .lead{margin:14px 0 24px}}
+@media(max-width:350px){.contact h2{font-size:2.1rem}}
 
 /* the demo phone */
 .demo{overflow-x:clip}
@@ -1487,14 +1489,14 @@ html:not(.js) .sl-stage{height:auto;perspective:none;padding:22px}html:not(.js) 
 <section class="contact" id="contact">
   <div class="wrap">
     <p class="sec-label">Work With Me</p>
-    <div class="env3" id="env3" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="6" y="12" width="36" height="25" rx="3"/><path d="M7 14l17 13 17-13"/></svg><canvas></canvas></div>
     <h2 class="rv">Have a project? <em>Let's scope&nbsp;it.</em></h2>
-    <p class="lead rv">If you want slideware, hire a consultancy. If you want a working system from someone who runs his own, tell me what you're trying to automate or build. I'll reply with an honest read on whether it's worth doing, and a fixed price if it is. Creators: the same address works for you.</p>
+    <p class="lead rv">Tell me what you're trying to automate or build. I'll reply with an honest read on whether it's worth doing, and a fixed price if it is. Creators: the same address works for you.</p>
     <div class="mail-block rv">
       <a class="mail-addr" href="mailto:hello@dalesai.com?subject=Project%20inquiry">hello@dalesai.com</a>
       <a class="mail-go" href="mailto:hello@dalesai.com?subject=Project%20inquiry">Send &rarr;</a>
     </div>
     <p class="contact-note">Replies within one business day</p>
+    <div class="env3" id="env3" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="6" y="12" width="36" height="25" rx="3"/><path d="M7 14l17 13 17-13"/></svg><canvas></canvas></div>
   </div>
 </section>
 </main>
@@ -2144,20 +2146,13 @@ html:not(.js) .sl-stage{height:auto;perspective:none;padding:22px}html:not(.js) 
   /* ---- hero: tilt back and fade as it scrolls away ---- */
 
   /* ---- headings: words rise in 3D ---- */
-  document.querySelectorAll('#creators h2, #why h2, #stack h2, #lab h2, #services h2, .about h2, .intro-panel h2, .demo h2').forEach(h => {
+  document.querySelectorAll('#creators h2, #why h2, #stack h2, #lab h2, #services h2, .about h2, .intro-panel h2, .demo h2, .contact h2').forEach(h => {
     if (h.matches('.sub-label, .vh')) return;
     h.classList.remove('rv', 'on');
     const ws = splitWords(h);
     gsap.from(ws, {yPercent: 110, rotationX: -70, opacity: 0, duration: 1.05, ease: 'power3.out', stagger: .045,
       scrollTrigger: {trigger: h, start: 'top 86%'}});
   });
-  const ch = document.querySelector('.contact h2');
-  if (ch) {
-    ch.classList.remove('rv', 'on');
-    const ws = splitWords(ch);
-    gsap.from(ws, {yPercent: 115, rotationX: -80, opacity: 0, ease: 'none', stagger: .12,
-      scrollTrigger: {trigger: ch, start: 'top 92%', end: 'top 48%', scrub: .6}});
-  }
 
   /* ---- about bio: line by line ---- */
   const lineEls = [...document.querySelectorAll('p.lines')];
@@ -3056,7 +3051,7 @@ html:not(.js) .sl-stage{height:auto;perspective:none;padding:22px}html:not(.js) 
         cam,
         frame(a){ cam.aspect = a; cam.position.z = Math.max(2.35, 2.3 / a) / Math.tan(cam.fov * Math.PI / 360); cam.updateProjectionMatrix(); },
         update(v, dt, r, still){
-          const c = (r.top + r.height / 2) / innerHeight, goal = still ? 1 : Math.max(clamp((1.0 - c) / .42), clamp(1 - v.more / .3)), t = still ? 0 : v.t; p += (goal - p) * (still ? 1 : 1 - Math.exp(-dt * 3.2));
+          const c = (r.top + r.height / 2) / innerHeight, goal = still ? 1 : Math.max(clamp(innerWidth > 920 ? (1.0 - c) / .42 : (1.15 - c) / .22), clamp(1 - v.more / .3)), t = still ? 0 : v.t; p += (goal - p) * (still ? 1 : 1 - Math.exp(-dt * 3.2));
           const o = smooth(span(p, .15, .6)), up = smooth(span(p, .45, 1));
           flap.rotation.x = -o * Math.PI * .94; flap.position.z = .16 - o * .3; sheet.position.set(0, lerp(-.05, 1.12, up) + Math.sin(t * 1.1) * .03 * up, .02); lamp.intensity = o * 1.6;
           near.position.set(-2 + v.mx * 5, 2, 4); root.rotation.set(-.08 + v.my * .24, -.2 + v.mx * .42 + (1 - p) * -.8, .05); root.position.set(0, -.78 + Math.sin(t * .8) * .06, 0); root.scale.setScalar(lerp(.8, 1, p));
