@@ -8,6 +8,7 @@ Skipped topics stay open with a note saying why.
 
 - [x] Text back every missed call (missed-call-text-back)
 - [x] Follow up with every new lead the same day (same-day-lead-follow-up)
+- [x] Get found by Google and AI apps (get-found-by-google-and-ai-apps)
 - [ ] Answer after-hours questions from your own FAQ
 - [ ] Keep client documents private with an AI assistant on your own hardware
 - [ ] Ask happy customers for reviews automatically
