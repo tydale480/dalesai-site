@@ -440,7 +440,7 @@ html.js.loaded .fcard,html.js.loaded .fchip-w{opacity:calc(var(--op,1) * var(--f
   padding:16px 26px;border-left:1px solid var(--line);transition:background .15s;
 }
 .mail-go:hover{filter:brightness(1.08)}
-.contact-note{font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-35);margin-top:18px}
+.contact-note{font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-60);margin-top:18px}
 
 /* ---- footer ---- */
 footer{padding:28px 0}
@@ -519,7 +519,7 @@ html.boot .rv{opacity:0!important;transform:translateY(22px)!important}
 .tilt:hover .glare{opacity:1}
 .diagram{position:relative}
 .section .wrap{perspective:1100px}
-html.js .section h2.rv{transform:translateY(26px) rotateX(32deg);transform-origin:50% 100%}
+html.js .section h2.rv:where(:not(.sub-label)){transform:translateY(26px) rotateX(32deg);transform-origin:50% 100%}
 html.js .section h2.rv.on{transform:none}
 #grain{position:fixed;inset:-110px;z-index:90;pointer-events:none;opacity:.05;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");animation:grain 7s steps(8) infinite}
 @keyframes grain{0%,100%{transform:translate(0,0)}12%{transform:translate(-2%,1%)}25%{transform:translate(1%,-2%)}37%{transform:translate(-1%,2%)}50%{transform:translate(2%,1%)}62%{transform:translate(-2%,-1%)}75%{transform:translate(1%,2%)}87%{transform:translate(2%,-2%)}}
@@ -848,6 +848,9 @@ html.jsmarq .marq-track{animation:none}
 
 .sub-label{display:flex;align-items:center;gap:14px;margin:84px 0 22px;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
 .sub-label::before{content:'';width:22px;height:1px;background:var(--bronze);flex:none}
+/* a label can be the heading of its part of the page: an h2 that keeps the look of a label. .vh is a heading for screen readers and search engines only */
+.section h2.sub-label{font-size:.66rem;font-weight:400;line-height:1.6;max-width:none}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 .cre-steps,.deal-list,.idea-list,.lineup,.log{list-style:none}
 .cre-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
@@ -913,7 +916,7 @@ html.js .barchart.on .bar em i{transform:scaleX(1)}
 .entry > p:not(.entry-x){flex:1}
 .entry .entry-x{margin-top:14px;padding-top:12px;border-top:1px solid var(--line-soft);color:var(--ink)}
 .entry.wide{grid-column:1/-1}
-/* fig. 05: the daily SEO agent loop (11/26) */
+/* fig. 05: the SEO agent loop (11/26) */
 .sl{position:relative;margin:0;border:1px solid var(--line-soft);border-radius:22px;overflow:hidden;background:radial-gradient(ellipse 58% 52% at 50% 50%,rgba(181,131,90,.11),transparent 72%),linear-gradient(170deg,rgba(26,20,15,.7),rgba(10,9,8,.94))}
 .sl-stage{position:relative;height:640px;perspective:1300px;perspective-origin:50% 50%}
 .sl-world{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--trx,15deg)) rotateY(var(--try,0deg))}
@@ -1083,7 +1086,9 @@ html.js .sl:not(.on) .sl-hub{opacity:0}
 .contact .wrap{position:relative}
 .env3{position:absolute;right:-30px;bottom:-60px;width:min(46%,540px);height:440px;z-index:-1}
 .env3 canvas{inset:0;width:100%;height:100%}
-@media(max-width:920px){.env3{position:relative;right:auto;bottom:auto;width:100%;height:270px;margin:4px 0 10px}.env3 canvas{top:-24px;height:calc(100% + 40px)}}
+@media(max-width:920px){.contact{padding:56px 0 48px}.contact .lead{margin:18px 0 30px}.env3{position:relative;right:auto;bottom:auto;width:100%;height:270px;margin:36px 0 0}.env3 canvas{top:-24px;height:calc(100% + 40px)}}
+@media(max-width:560px){.contact{padding-top:36px}.contact .lead{margin:14px 0 24px}}
+@media(max-width:350px){.contact h2{font-size:2.1rem}}
 
 /* the demo phone */
 .demo{overflow-x:clip}
@@ -1334,14 +1339,14 @@ html:not(.js) .sl-stage{height:auto;perspective:none;padding:22px}html:not(.js) 
 <section class="contact" id="contact">
   <div class="wrap">
     <p class="sec-label">Work With Me</p>
-    <div class="env3" id="env3" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="6" y="12" width="36" height="25" rx="3"/><path d="M7 14l17 13 17-13"/></svg><canvas></canvas></div>
-    <h2 class="rv">Have a project? <em>Let's scope&nbsp;it.</em></h2>
-    <p class="lead rv">If you want slideware, hire a consultancy. If you want a working system from someone who runs his own, tell me what you're trying to automate or build. I'll reply with an honest read on whether it's worth doing, and a fixed price if it is. Creators: the same address works for you.</p>
+    <h2 class="rv">Have a project? <em>Let's&nbsp;scope&nbsp;it.</em></h2>
+    <p class="lead rv">Tell me what you're trying to automate or build. I'll reply with an honest read on whether it's worth doing, and a fixed price if it is. Creators: the same address works for you.</p>
     <div class="mail-block rv">
       <a class="mail-addr" href="mailto:hello@dalesai.com?subject=Project%20inquiry">hello@dalesai.com</a>
       <a class="mail-go" href="mailto:hello@dalesai.com?subject=Project%20inquiry">Send &rarr;</a>
     </div>
     <p class="contact-note">Replies within one business day</p>
+    <div class="env3" id="env3" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="6" y="12" width="36" height="25" rx="3"/><path d="M7 14l17 13 17-13"/></svg><canvas></canvas></div>
   </div>
 </section>
 </main>
@@ -1796,19 +1801,13 @@ html:not(.js) .sl-stage{height:auto;perspective:none;padding:22px}html:not(.js) 
   /* ---- hero: tilt back and fade as it scrolls away ---- */
 
   /* ---- headings: words rise in 3D ---- */
-  document.querySelectorAll('#creators h2, #why h2, #stack h2, #lab h2, #services h2, .about h2, .intro-panel h2, .demo h2').forEach(h => {
+  document.querySelectorAll('#creators h2, #why h2, #stack h2, #lab h2, #services h2, .about h2, .intro-panel h2, .demo h2, .contact h2').forEach(h => {
+    if (h.matches('.sub-label, .vh')) return;
     h.classList.remove('rv', 'on');
     const ws = splitWords(h);
     gsap.from(ws, {yPercent: 110, rotationX: -70, opacity: 0, duration: 1.05, ease: 'power3.out', stagger: .045,
       scrollTrigger: {trigger: h, start: 'top 86%'}});
   });
-  const ch = document.querySelector('.contact h2');
-  if (ch) {
-    ch.classList.remove('rv', 'on');
-    const ws = splitWords(ch);
-    gsap.from(ws, {yPercent: 115, rotationX: -80, opacity: 0, ease: 'none', stagger: .12,
-      scrollTrigger: {trigger: ch, start: 'top 92%', end: 'top 48%', scrub: .6}});
-  }
 
   /* ---- about bio: line by line ---- */
   const lineEls = [...document.querySelectorAll('p.lines')];
@@ -2360,7 +2359,7 @@ html:not(.js) .sl-stage{height:auto;perspective:none;padding:22px}html:not(.js) 
         cam,
         frame(a){ cam.aspect = a; cam.position.z = Math.max(2.35, 2.3 / a) / Math.tan(cam.fov * Math.PI / 360); cam.updateProjectionMatrix(); },
         update(v, dt, r, still){
-          const c = (r.top + r.height / 2) / innerHeight, goal = still ? 1 : Math.max(clamp((1.0 - c) / .42), clamp(1 - v.more / .3)), t = still ? 0 : v.t; p += (goal - p) * (still ? 1 : 1 - Math.exp(-dt * 3.2));
+          const c = (r.top + r.height / 2) / innerHeight, goal = still ? 1 : Math.max(clamp(innerWidth > 920 ? (1.0 - c) / .42 : (innerHeight - r.top) / 90), clamp(1 - v.more / .3)), t = still ? 0 : v.t; p += (goal - p) * (still ? 1 : 1 - Math.exp(-dt * 3.2));
           const o = smooth(span(p, .15, .6)), up = smooth(span(p, .45, 1));
           flap.rotation.x = -o * Math.PI * .94; flap.position.z = .16 - o * .3; sheet.position.set(0, lerp(-.05, 1.12, up) + Math.sin(t * 1.1) * .03 * up, .02); lamp.intensity = o * 1.6;
           near.position.set(-2 + v.mx * 5, 2, 4); root.rotation.set(-.08 + v.my * .24, -.2 + v.mx * .42 + (1 - p) * -.8, .05); root.position.set(0, -.78 + Math.sin(t * .8) * .06, 0); root.scale.setScalar(lerp(.8, 1, p));

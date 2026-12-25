@@ -141,6 +141,16 @@ A script graded every answer.
 """
 
 
+TABS = [   # the whole title, and what is left of it in the browser tab and in Google's results
+    ("Teach an AI to write in your voice · DalesAI Skills", "Teach an AI to write in your voice · DalesAI Skills"),
+    ("Reply to a bad review without making it worse · DalesAI Skills", "Reply to a bad review without making it worse · DalesAI"),
+    ("Turn your audience's questions into a product idea · DalesAI Playbooks", "Turn your audience's questions into a product idea · DalesAI"),
+    ("Qwen4 or Muse Glimmer? I tested two free AI models on my Mac · DalesAI News", "Qwen4 or Muse Glimmer? I tested two free AI models on my Mac"),
+    ("Free Claude gets a stronger model, and Google's cheaper Gemini rolls out · DalesAI News", "Free Claude gets a stronger model · DalesAI News"),
+    ("One very long headline about a single story that can't be cut anywhere · DalesAI News", "One very long headline about a single story that can't be cut anywhere"),
+]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--site", type=Path, default=Path(__file__).resolve().parent.parent)
@@ -285,11 +295,16 @@ def main() -> int:
             failures += not ok
             print(f"{'ok  ' if ok else 'BAD '} {name:<54} {got}")
             shutil.rmtree(site)
+        for full, tab in TABS:
+            got = playbooks.tab_title(full)
+            ok = got == tab and (len(got) <= playbooks.TAB_MAX or got == full.split(" · ")[0])
+            failures += not ok
+            print(f"{'ok  ' if ok else 'BAD '} {'tab title: ' + full[:40]:<54} {got}")
         results, report = run(real, None, None)
         print(f"{'ok  ' if report.passed else 'BAD '} {'deploy path (no pull request)':<54} {'PASS' if report.passed else 'FAIL'}")
         failures += not report.passed
 
-    total = len(cases) + 1
+    total = len(cases) + len(TABS) + 1
     print(f"RESULT: {'PASS' if not failures else 'FAIL'} ({total - failures}/{total} cases behaved)")
     return 1 if failures else 0
 

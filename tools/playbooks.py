@@ -45,6 +45,7 @@ SERVICES = {
 SECTIONS = ["The problem", "What the AI does", "What you need", "Limits", "How DalesAI can help", "Sources"]
 
 TITLE_MAX = 60
+TAB_MAX = 60               # what fits in the tab and in Google's results, see tab_title()
 SUMMARY_MIN, SUMMARY_MAX = 70, 155
 WORDS_MIN, WORDS_MAX = 350, 900
 SOURCES_MIN, SOURCES_MAX = 1, 5
@@ -519,6 +520,15 @@ def filters_html(noun: str) -> str:
   </div>"""
 
 
+def tab_title(title: str) -> str:
+    """The title in the browser tab and in Google's results, where about 60 characters fit. If it's longer, the
+    " · DalesAI ..." at the end gets shorter first. A headline with two stories then keeps the first one.
+    The page itself and the card people see when they share it always show the whole title."""
+    name, _, end = title.partition(" · ")
+    first = name.split(", and ")[0]
+    return next((t for t in (title, f"{name} · DalesAI", name, f"{first} · {end}", first) if len(t) <= TAB_MAX), name)
+
+
 def _page(*, title: str, description: str, url: str, og_type: str, jsonld: list[dict], main: str,
           current: str, year: int, extra_css: str = "", script: str = "", noindex: bool = False) -> str:
     t, d, u = _esc(title), _esc(description), _esc(url)
@@ -536,7 +546,7 @@ def _page(*, title: str, description: str, url: str, og_type: str, jsonld: list[
 <meta charset="UTF-8">
 <script>document.documentElement.classList.add("js")</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{t}</title>
+<title>{_esc(tab_title(title))}</title>
 <meta name="description" content="{d}">{robots}
 <link rel="canonical" href="{u}">
 <link rel="icon" type="image/png" href="/favicon.png">
@@ -686,7 +696,7 @@ def render_entry(entry: Entry, year: int) -> str:
                  extra_css=ask_css, script=ask_js)
 
 
-HUB_TITLE = "Playbooks: real jobs AI can do for small businesses and creators"
+HUB_TITLE = "AI playbooks for small businesses and creators"
 HUB_DESC = ("Plain-English playbooks on real jobs AI can do for a small business or a creator: "
             "what it does, what you need, and the honest limits.")
 
