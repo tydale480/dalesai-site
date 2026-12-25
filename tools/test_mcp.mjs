@@ -30,6 +30,9 @@ const newest = data.skills[0], first = data.skills.at(-1);
 let r = await old('initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 't', version: '1' } });
 ok('old: handshake answers with the same version', r.status === 200 && r.body.result.protocolVersion === '2025-11-25' && r.body.result.serverInfo.name === 'dalesai-skills', r.raw);
 ok('old: handshake has no 2026 fields', r.body.result.resultType === undefined && !r.body.result.capabilities.extensions);
+const intro = r.body.result.instructions;
+ok('texts: the introduction fits in the 512 characters that every app reads', intro.length <= 512, `${intro.length} characters`);
+ok('texts: it says where the skills are and when to use each tool', ['DalesAI skills', 'not among the skills saved on the computer', 'call list_skills', 'call get_skill first'].every((x) => intro.includes(x)), intro);
 for (const v of ['2025-06-18', '2025-03-26', '2024-11-05']) {
   r = await old('initialize', { protocolVersion: v, capabilities: {}, clientInfo: { name: 't', version: '1' } });
   ok(`old: handshake with ${v}`, r.body.result.protocolVersion === v);
@@ -42,6 +45,8 @@ ok('old: ping', JSON.stringify((await old('ping')).body.result) === '{}');
 r = await old('tools/list');
 ok('old: two tools, both read-only', r.body.result.tools.length === 2 && r.body.result.tools.every((t) => t.annotations.readOnlyHint && !t.annotations.destructiveHint && !t.annotations.openWorldHint));
 ok('old: every skill is named in the tool', data.skills.every((s) => r.body.result.tools[1].description.includes(s.name)));
+ok('texts: each tool says when to use it', r.body.result.tools[0].description.includes('which ones you have') && r.body.result.tools[1].description.includes('use it first'));
+ok('texts: no em dash', ![intro, ...r.body.result.tools.map((t) => JSON.stringify(t))].some((t) => t.includes('\u2014')));
 r = await old('tools/call', { name: 'list_skills', arguments: {} });
 ok('old: list_skills lists all of them', r.body.result.structuredContent.skills.length === data.skills.length && data.skills.every((s) => r.body.result.content[0].text.includes(s.title)));
 r = await old('tools/call', { name: 'get_skill', arguments: { name: first.name } });
@@ -69,6 +74,7 @@ ok('old: several requests at once', r.body.length === 2 && r.body[1].id === 'b')
 r = await modern('server/discover');
 ok('new: discover', r.status === 200 && r.body.result.supportedVersions[0] === NEW && 'io.modelcontextprotocol/skills' in r.body.result.capabilities.extensions && r.body.result.resultType === 'complete' && Number.isInteger(r.body.result.ttlMs) && r.body.result.cacheScope === 'public', r.raw);
 ok('new: says who it is', r.body.result._meta['io.modelcontextprotocol/serverInfo'].title === 'DalesAI skills');
+ok('new: the same introduction', r.body.result.instructions === intro);
 r = await modern('skills/list');
 ok('new: skills/list has every skill, newest first', r.body.result.skills.map((s) => s.frontmatter.name).join() === data.skills.map((s) => s.name).join());
 let same = true;

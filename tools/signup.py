@@ -79,6 +79,7 @@ def box(where: str) -> str:
   <div class="su-done" tabindex="-1" hidden>
     <p class="su-big">Now check your email</p>
     <p>There's a message on its way to <b class="su-to"></b>. Press the button in it and your files open.</p>
+    <p class="su-fine">Signed up before? Look for that first email and press its button again.</p>
     <p class="su-fine">Nothing there after a few minutes? Look in your spam folder, <span class="su-keep"><button class="su-back" type="button">use another address</button>,</span> or write to <a href="mailto:hello@dalesai.com?subject=Skill%20files">hello@dalesai.com</a>.</p>
   </div>
 </{tag}>"""
