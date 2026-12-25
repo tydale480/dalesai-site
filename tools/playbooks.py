@@ -18,6 +18,8 @@ import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import NamedTuple
+from urllib.parse import quote
 
 SITE_URL = "https://dalesai.com"
 OWNER_LOGIN = "tydale480"  # pull requests from this account may change any file...
@@ -352,7 +354,7 @@ def word_count(entry: Entry) -> int:
 
 
 CSS = """
-:root{--bg:#0A0908;--bg-2:#110E0B;--ink:#F2ECE4;--ink-60:rgba(242,236,228,.66);--ink-35:rgba(242,236,228,.4);
+:root{--bg:#0A0908;--bg-2:#110E0B;--ink:#F2ECE4;--ink-60:rgba(242,236,228,.66);--ink-35:rgba(242,236,228,.54);
 --line:rgba(242,236,228,.14);--line-soft:rgba(242,236,228,.08);--bronze:#B5835A;--bronze-2:#E2B58A;--gold:#E9CFA5}
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-padding-top:84px}
@@ -488,8 +490,8 @@ SECTIONS_NAV = [("playbooks", "Playbooks"), ("skills", "Skills"), ("news", "AI n
 # The bar, the phone menu and the footer say the same as on the home page and the other pages.
 # These three sections sit together under "Free guides"; tools/test_guides.py checks that all pages agree.
 GUIDES_URL = "/guides"
-BAR = [("/creators", "For creators"), ("/lab", "The lab"), ("/#work", "Work"), ("/services", "Services"), (GUIDES_URL, "Free guides")]
-FOOTER = [("/", "Home"), ("/creators", "Creators"), ("/lab", "Lab"), ("/services", "Services"), (GUIDES_URL, "Free guides")]
+BAR = [("/creators", "For creators"), ("/lab", "The lab"), ("/#work", "Work"), ("/services", "For businesses"), (GUIDES_URL, "Free guides")]
+FOOTER = [("/", "Home"), ("/creators", "For creators"), ("/lab", "The lab"), ("/services", "For businesses"), (GUIDES_URL, "Free guides")]
 FOOTER_END = [("/privacy", "Privacy")]
 MENU_JS = """<script>
 (function(){var h=document.documentElement,b=document.getElementById('navBurger'),m=document.getElementById('mnav'),n=document.querySelector('nav');
@@ -529,6 +531,22 @@ def tab_title(title: str) -> str:
     return next((t for t in (title, f"{name} · DalesAI", name, f"{first} · {end}", first) if len(t) <= TAB_MAX), name)
 
 
+def _title(text: str) -> str:
+    """For <title>. An apostrophe stays an apostrophe there: as a code it would make the title look longer than it is."""
+    return _esc(text).replace("&#x27;", "'")
+
+
+LETTER = {"business": ("My business:", "What eats my time:"), "creator": ("My channel:", "What people keep asking me:")}
+
+
+def letter(subject: str, audience: str = "") -> str:
+    """A mail link that opens a letter that is already started, so nobody has to invent a beginning.
+    The home page and the other pages use the same words."""
+    lines = LETTER.get(audience, ("My business or channel:", "What eats my time, or what people keep asking me:"))
+    body = "\r\n\r\n".join(["Hi Ty,", *(f"{line} " for line in lines)]) + "\r\n"
+    return _esc(f"mailto:hello@dalesai.com?subject={quote(subject, safe='')}&body={quote(body, safe='')}")
+
+
 def _page(*, title: str, description: str, url: str, og_type: str, jsonld: list[dict], main: str,
           current: str, year: int, extra_css: str = "", script: str = "", noindex: bool = False) -> str:
     t, d, u = _esc(title), _esc(description), _esc(url)
@@ -546,7 +564,7 @@ def _page(*, title: str, description: str, url: str, og_type: str, jsonld: list[
 <meta charset="UTF-8">
 <script>document.documentElement.classList.add("js")</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{_esc(tab_title(title))}</title>
+<title>{_title(tab_title(title))}</title>
 <meta name="description" content="{d}">{robots}
 <link rel="canonical" href="{u}">
 <link rel="icon" type="image/png" href="/favicon.png">
@@ -654,6 +672,36 @@ def _ask(where: str, wide: bool = False) -> tuple[str, str, str, str]:
     return (signup.box(where, wide), "\n" + signup.CSS, signup.JS, signup.hint(where)) if signup.on() else ("", "", "", "")
 
 
+class Picture(NamedTuple):
+    file: str                    # in img/
+    size: tuple[int, int]
+    alt: str
+    under: str                   # the heading it stands next to
+    note: str = ""
+
+
+# A picture next to one part of a playbook. Only where it shows what the words describe.
+PICTURES = {
+    "missed-call-text-back": Picture("trip-phone.webp", (960, 960), "A phone after a missed call. The AI texts back, the caller picks a time, and the visit is booked.",
+                                     "What the AI does", "A demo. The business and the names are made up."),
+}
+PICTURE_CSS = """
+.show{float:right;width:236px;margin:6px 0 22px 30px}
+.show img{display:block;width:100%;height:452px;object-fit:cover;object-position:54.5% 50%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 11%,#000 89%,transparent),linear-gradient(transparent,#000 5%,#000 95%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 11%,#000 89%,transparent),linear-gradient(transparent,#000 5%,#000 95%,transparent);mask-composite:intersect}
+.show figcaption{margin-top:8px;font-size:.88rem;line-height:1.45;color:var(--ink-60);text-align:center;text-wrap:balance}
+.show~h2{clear:right}
+@media(max-width:640px){.show{float:none;width:auto;margin:4px 0 22px}.show img{width:236px;margin:0 auto}}
+""".rstrip()
+
+
+def _picture(entry: Entry, heading: str) -> str:
+    p = PICTURES.get(entry.slug)
+    if not p or p.under != heading:
+        return ""
+    note = f"<figcaption>{_esc(p.note)}</figcaption>" if p.note else ""
+    return f'<figure class="show"><img src="/img/{p.file}" width="{p.size[0]}" height="{p.size[1]}" alt="{_esc(p.alt)}" loading="lazy" decoding="async">{note}</figure>'
+
+
 def render_entry(entry: Entry, year: int) -> str:
     m = entry.meta
     ask, ask_css, ask_js, hint = _ask("playbook")
@@ -665,7 +713,7 @@ def render_entry(entry: Entry, year: int) -> str:
     parts = []
     for i, (heading, lines) in enumerate(entry.sections, 1):
         hid = re.sub(r"[^a-z0-9]+", "-", heading.lower()).strip("-")
-        parts.append(f'<h2 id="{hid}"><span class="n">{i:02d}</span>{_esc(heading)}</h2>')
+        parts.append(f'<h2 id="{hid}"><span class="n">{i:02d}</span>{_esc(heading)}</h2>' + _picture(entry, heading))
         if heading == "Sources":
             parts.append(render_sources(sources))
         else:
@@ -683,7 +731,7 @@ def render_entry(entry: Entry, year: int) -> str:
   <aside class="cta" aria-label="Related service">
     <p class="label">Related DalesAI service</p>
     <p><strong>{_esc(svc_name)}.</strong> Tell me what you want to automate or build, and I'll reply with an honest read on whether it's worth doing.</p>
-    <div class="btns"><a class="btn solid" href="mailto:hello@dalesai.com?subject=Playbook%3A%20{_esc(entry.slug)}">Email hello@dalesai.com</a><a class="btn" href="{svc_link}">See the service</a></div>
+    <div class="btns"><a class="btn solid" href="{letter(f'Playbook: {entry.slug}', m['audience'])}">Email hello@dalesai.com</a><a class="btn" href="{svc_link}">See the service</a></div>
   </aside>
 </div>
 <p class="more"><a href="/playbooks/">&larr; All playbooks</a><a href="{GUIDES_URL}">All free guides</a><span>Sources checked {nice_date(chk)}</span></p>
@@ -693,7 +741,7 @@ def render_entry(entry: Entry, year: int) -> str:
     crumbs = _crumb_ld([("Playbooks", SITE_URL + "/playbooks/"), (m["title"], entry_url(entry))])
     return _page(title=f"{m['title']} · DalesAI Playbooks", description=m["summary"], url=entry_url(entry),
                  og_type="article", jsonld=[article, crumbs], main=main, current="playbooks", year=year,
-                 extra_css=ask_css, script=ask_js)
+                 extra_css=ask_css + (PICTURE_CSS if entry.slug in PICTURES else ""), script=ask_js)
 
 
 HUB_TITLE = "AI playbooks for small businesses and creators"

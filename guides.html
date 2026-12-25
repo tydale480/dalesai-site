@@ -1227,7 +1227,7 @@ html:not(.js) .sl-stage{height:auto;perspective:none;padding:22px}html:not(.js) 
 @media(max-height:560px){.mnav-in{padding:74px 34px 14px}.mnav .ml{padding:4px 2px;font-size:1.2rem}.mnav .ml-sub a{padding:4px 0;font-size:.95rem}.mnav .mnav-foot{margin-top:10px}}
 .ml:has(+.ml-sub){border-bottom:0;padding-bottom:2px}.mnav .mnav-foot{flex-direction:row;justify-content:space-between;flex-wrap:wrap;font-family:'Instrument Sans',sans-serif;font-size:.95rem;letter-spacing:0;text-transform:none;color:var(--ink-60)}.ml-sub{display:flex;flex-wrap:wrap;gap:0 22px;padding:0 2px 8px;border-bottom:1px solid var(--line-soft)}.ml-sub a{padding:6px 0;font-size:1.02rem;font-weight:500;color:var(--ink-60);text-decoration:none}
 .gsec{scroll-margin-top:40px}.gsec h2{font-size:clamp(2rem,4.4vw,3.4rem);line-height:1.02;letter-spacing:-.028em;text-wrap:balance}
-.gsec h2 em,.p-guides h1 em{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-.005em;font-size:1.07em;padding:0 .08em .06em 0;background:linear-gradient(100deg,#B07A4E 0%,#E3B68A 22%,#F7DDBB 38%,#CF9A6A 58%,#F0CDA2 82%,#B07A4E 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.gsec h2 em,.p-guides h1 em,.two h1 em,.nxt h2 em{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-.005em;font-size:1.07em;padding:0 .08em .06em 0;background:linear-gradient(100deg,#B07A4E 0%,#E3B68A 22%,#F7DDBB 38%,#CF9A6A 58%,#F0CDA2 82%,#B07A4E 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .gsec-p{margin-top:16px;max-width:36em;color:var(--ink-60);font-size:1.06rem;text-wrap:balance}
 .gcards{list-style:none;margin:34px 0 0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}.gcards li{display:flex}
 /* every row is full, however many there are. Laptop: 2 and 4 stand in pairs, 5 as two and three. Tablet: pairs, an odd last one takes the whole row */
@@ -1248,7 +1248,49 @@ html:not(.js) .sl-stage{height:auto;perspective:none;padding:22px}html:not(.js) 
 @media(max-width:920px){.p-guides .shelf3{height:min(640px,92vw);margin:26px 0 0}}
 @media(max-width:640px){.shelf3{-webkit-mask-image:linear-gradient(transparent,#000 9%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 9%,#000 88%,transparent)}}   /* one shelf at a time: the rest of the cabinet fades into the dark */
 @media(max-width:640px){.gcards{gap:12px;margin-top:26px}.gcard{padding:20px 20px 18px}.gcard strong{font-size:1.2rem}.p-guides .shelf3{height:88vw;margin:22px -28px 0}.p-guides .gsec{padding-top:56px}}
+
+/* ==== 12/25, the review of the whole site ==== */
+:root{--ink-35:rgba(242,236,228,.54)}   /* small gray print. It was .35, too dim to read: contrast 2.8, and it needs 4.5 */
+/* the first screen of /services and /creators: the words, and next to them the thing itself */
+.pghead .lead b{color:var(--ink);font-weight:600}
+.two{overflow:hidden;overflow:clip visible}   /* the planner's 3D box is a little wider than its column */
+.pg-go{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:28px}
+.pg-btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:12px 26px;border-radius:99px;background:linear-gradient(110deg,#C08B5E,#EBC49A 55%,#CF9A6A);color:#170F09;font-weight:600;font-size:1.02rem;line-height:1.25;text-align:center;text-decoration:none;transition:filter .2s}.pg-btn:hover{filter:brightness(1.09)}
+.pg-or{flex:1 1 15em;max-width:19em;font-size:.94rem;line-height:1.45;color:var(--ink-60);text-wrap:balance}.pg-or a{color:var(--bronze-2);text-underline-offset:3px;white-space:nowrap}
+.pg-pic img{display:block;width:100%;max-width:560px;height:auto;margin:0 auto}
+.p-services main>.svc-sec:first-child{border-top:0}.p-creators #how{margin-top:0}
+.p-creators .cre-sample .diagram-cap{text-wrap:balance}
+.pgs-open{margin-top:12px;text-align:center}.pgs-open a{display:inline-flex;align-items:center;min-height:46px;padding:8px 20px;border:1px solid rgba(226,181,138,.5);border-radius:99px;font-weight:600;text-decoration:none;transition:border-color .2s,background .2s}.pgs-open a:hover{border-color:var(--bronze-2);background:rgba(181,131,90,.14)}
+@media(min-width:921px){.pghead.two{padding-top:0}.two .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:44px;align-items:center;min-height:min(780px,calc(100vh - 68px))}.two .pg-say{padding:32px 0}.two h1{font-size:clamp(2.6rem,5.2vw,4.7rem)}.p-creators .two h1{font-size:clamp(2.4rem,4.5vw,4.1rem)}.two .pg-pic{margin-right:clamp(-40px,calc(550px - 50vw),0px)}}
+@media(max-width:920px){.pg-pic{margin-top:22px}.pg-pic img{max-width:min(86vw,460px)}.two .cre-sample{margin-top:34px}}
+/* what happens when you write */
+.nxt{padding-top:40px}.nxt h2{font-size:clamp(2rem,4.4vw,3.4rem);line-height:1.02;letter-spacing:-.028em;text-wrap:balance}
+.nxt-l{list-style:none;counter-reset:n;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;margin:36px 0 0;padding:0}
+.nxt-l li{counter-increment:n;padding:18px 8px 0 0;border-top:1px solid rgba(226,181,138,.4);font-size:1.12rem;line-height:1.45;text-wrap:pretty}.nxt-l li::before{content:counter(n);display:block;margin-bottom:10px;font:700 2.1rem/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em;color:var(--bronze-2)}
+.nxt .pg-go{margin-top:38px;gap:18px 30px}
+.gl a{display:inline-block;padding:3px 0 3px 16px;border-left:2px solid var(--bronze-2);text-decoration:none;font-weight:600;line-height:1.35;color:var(--ink)}.gl a::after{content:'\2192';margin-left:.45em;font-weight:400;color:var(--bronze-2)}.gl a:hover{color:var(--bronze-2)}.gl b{margin-right:.4em;font-weight:600;color:var(--gold)}
+@media(max-width:920px){.nxt-l{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.nxt-l{grid-template-columns:1fr;gap:0;margin-top:26px}.nxt-l li{display:grid;grid-template-columns:2.4rem 1fr;align-items:baseline;padding:14px 0;font-size:1.06rem}.nxt-l li::before{margin:0;font-size:1.6rem}.nxt .pg-go{margin-top:26px}}
+/* questions and answers, and the link to the app */
+.qa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 44px}.qa>div{padding:18px 0 26px;border-top:1px solid rgba(226,181,138,.26)}.qa h3{font-size:1.24rem;line-height:1.2}.qa p{margin-top:8px;color:var(--ink-60);line-height:1.55;text-wrap:pretty}.qa a{color:var(--bronze-2);text-underline-offset:3px}
+.qa+.cre-cta{margin-top:34px}@media(max-width:760px){.qa{grid-template-columns:1fr}}
+.page .proj-body .proj-go{margin-top:14px}.proj-go a{display:inline-block;padding:7px 0;font-size:1rem;font-weight:600;color:var(--bronze-2);text-underline-offset:4px;text-decoration-color:rgba(226,181,138,.5)}.proj-go a:hover{text-decoration-color:currentColor}
+/* three real pages of the planner, on top of the page */
+html.asks{overflow:hidden}
+.pgs figure{margin:0 0 26px}.pgs img{display:block;width:100%;height:auto;background:#fff;border-radius:6px}.pgs figcaption{margin-top:10px;font-size:.95rem;color:var(--ink-60)}
+.pgs-top{display:flex;align-items:center;justify-content:space-between;gap:16px}.pgs h2{font-size:clamp(1.5rem,4vw,2.1rem);line-height:1.1;outline:none}.pgs-p{margin:4px 0 20px;color:var(--ink-60)}.pgs-end{text-align:center;padding:6px 0 10px}
+.pgs-x{flex:none;display:flex;align-items:center;justify-content:center;width:46px;height:46px;margin-right:-8px;border:0;border-radius:50%;background:rgba(242,236,228,.08);color:var(--ink);cursor:pointer;transition:background .2s}.pgs-x:hover{background:rgba(242,236,228,.18)}.pgs-x svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round}
+.js .pgs:not([open]):not(.plain){display:none}
+.pgs[open]{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:clamp(10px,4vh,40px) 16px;border:0;background:none;color:inherit;overflow:auto;overscroll-behavior:contain}.pgs::backdrop{background:rgba(9,8,7,.8)}
+.pgs[open] .pgs-in{max-width:52rem;margin:0 auto;padding:0 22px 18px;border:1px solid rgba(226,181,138,.34);border-radius:18px;background:#16110D;box-shadow:0 24px 80px rgba(0,0,0,.6);animation:pgsin .3s cubic-bezier(.22,.7,.16,1)}@keyframes pgsin{from{opacity:0;transform:translateY(14px)}}
+.pgs[open] .pgs-top{position:sticky;top:calc(-1*clamp(10px,4vh,40px));z-index:1;margin:0 -22px;padding:14px 22px 10px;border-radius:18px 18px 0 0;background:#16110D}
+html:not(.js) .pgs,.pgs.plain{display:block;position:static;width:auto;max-width:52rem;margin:0 auto;padding:60px 28px 0;border:0;background:none;color:inherit}html:not(.js) .pgs-x,.pgs.plain .pgs-x{display:none}
+@media(max-width:560px){.pgs[open]{padding-left:8px;padding-right:8px}.pgs[open] .pgs-in{padding:0 10px 14px}.pgs[open] .pgs-top{margin:0 -10px;padding-left:14px;padding-right:14px}.pgs-p{padding:0 4px}}
+@media(prefers-reduced-motion:reduce){.pgs[open] .pgs-in{animation:none}}
+/* the row of links under a heading needs air before the next section's line (it sat right on it on /lab) */
+.p-lab .pghead{padding-bottom:52px}@media(max-width:820px){.p-lab .pghead{padding-bottom:36px}}
 </style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://dalesai.com/#org","name":"DalesAI","url":"https://dalesai.com/","logo":{"@type":"ImageObject","url":"https://dalesai.com/favicon.png"},"description":"AI that texts back missed calls for small businesses, and finished digital products for creators. Built, tested and run by Ty Dale in Arizona.","founder":{"@type":"Person","@id":"https://dalesai.com/#ty","name":"Ty Dale"},"address":{"@type":"PostalAddress","addressRegion":"AZ","addressCountry":"US"}},{"@type":"WebSite","@id":"https://dalesai.com/#site","name":"DalesAI","alternateName":"Dales AI","url":"https://dalesai.com/","inLanguage":"en","publisher":{"@id":"https://dalesai.com/#org"}},{"@type":"CollectionPage","@id":"https://dalesai.com/guides#page","url":"https://dalesai.com/guides","name":"Free AI Guides · Playbooks, Skills and News · DalesAI","description":"Free guides in plain English: playbooks on what AI can do about one problem, skills with a prompt to copy, and AI news. Free to read, no sign-up needed.","inLanguage":"en","isPartOf":{"@id":"https://dalesai.com/#site"},"publisher":{"@id":"https://dalesai.com/#org"},"hasPart":[{"@type":"CollectionPage","name":"Playbooks","url":"https://dalesai.com/playbooks/"},{"@type":"CollectionPage","name":"Skills","url":"https://dalesai.com/skills/"},{"@type":"CollectionPage","name":"AI news","url":"https://dalesai.com/news/"}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://dalesai.com/"},{"@type":"ListItem","position":2,"name":"Free guides","item":"https://dalesai.com/guides"}]}]}</script>
 <!-- signup:css --><!-- /signup:css -->
 </head>
 <body class="page p-guides">
@@ -1260,7 +1302,7 @@ html:not(.js) .sl-stage{height:auto;perspective:none;padding:22px}html:not(.js) 
       <a href="/creators">For creators</a>
       <a href="/lab">The lab</a>
       <a href="/#work">Work</a>
-      <a href="/services">Services</a>
+      <a href="/services">For businesses</a>
       <a href="/guides" aria-current="page">Free guides</a>
       <a class="nav-btn" href="#contact">Contact</a>
       <button class="nav-burger" id="navBurger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><i></i><i></i></button>
@@ -1274,11 +1316,11 @@ html:not(.js) .sl-stage{height:auto;perspective:none;padding:22px}html:not(.js) 
     <a class="ml" href="/creators">For creators</a>
     <a class="ml" href="/lab">The lab</a>
     <a class="ml" href="/#work">Work</a>
-    <a class="ml" href="/services">Services</a>
+    <a class="ml" href="/services">For businesses</a>
     <a class="ml" href="/guides">Free guides</a>
     <p class="ml-sub"><a href="/playbooks/">Playbooks</a><a href="/skills/">Skills</a><a href="/news/">AI news</a></p>
     <a class="ml" href="#contact">Contact</a>
-    <div class="mnav-foot"><a href="mailto:hello@dalesai.com?subject=Project%20inquiry">hello@dalesai.com</a><span>Arizona</span></div>
+    <div class="mnav-foot"><a href="mailto:hello@dalesai.com?subject=Project%20inquiry&amp;body=Hi%20Ty%2C%0D%0A%0D%0AMy%20business%20or%20channel%3A%20%0D%0A%0D%0AWhat%20eats%20my%20time%2C%20or%20what%20people%20keep%20asking%20me%3A%20%0D%0A">hello@dalesai.com</a><span>Arizona</span></div>
   </div>
 </div>
 
@@ -1298,6 +1340,8 @@ html:not(.js) .sl-stage{height:auto;perspective:none;padding:22px}html:not(.js) 
     <h2>Playbooks</h2>
     <p class="gsec-p">One job AI can do for a business or a creator: what it does, what you need, and the honest limits.</p>
     <ul class="gcards"><!-- guides:playbooks -->
+  <li><a class="gcard g-playbooks" href="/playbooks/get-found-by-google-and-ai-apps/"><span class="gcard-top"><b>Playbook</b><span>No. 5</span><span class="gcard-who">For businesses</span></span><strong>Get found by Google and AI apps</strong><span class="gcard-p">An AI checks whether Google and AI apps can read your website, then drafts the missing files and clearer page titles. You approve every change.</span><span class="gcard-go">Read the playbook</span></a></li>
+  <li><a class="gcard g-playbooks" href="/playbooks/audience-questions-to-printable-product/"><span class="gcard-top"><b>Playbook</b><span>No. 4</span><span class="gcard-who">For creators</span></span><strong>Turn audience questions into a printable product</strong><span class="gcard-p">Once you know what your audience keeps asking, an AI can draft a printable that answers it, laid out so it prints cleanly at home. You check every page.</span><span class="gcard-go">Read the playbook</span></a></li>
   <li><a class="gcard g-playbooks" href="/playbooks/same-day-lead-follow-up/"><span class="gcard-top"><b>Playbook</b><span>No. 3</span><span class="gcard-who">For businesses</span></span><strong>Follow up with every new lead the same day</strong><span class="gcard-p">An AI replies to each new web form, email or text inquiry within minutes, asks the next useful question and flags the serious ones for you.</span><span class="gcard-go">Read the playbook</span></a></li>
   <li><a class="gcard g-playbooks" href="/playbooks/audience-questions-to-product-idea/"><span class="gcard-top"><b>Playbook</b><span>No. 2</span><span class="gcard-who">For creators</span></span><strong>Turn your audience&#x27;s questions into a product idea</strong><span class="gcard-p">An AI reads the questions your audience keeps asking, groups them by theme and shows which ones could become a product worth making.</span><span class="gcard-go">Read the playbook</span></a></li>
   <li><a class="gcard g-playbooks" href="/playbooks/missed-call-text-back/"><span class="gcard-top"><b>Playbook</b><span>No. 1</span><span class="gcard-who">For businesses</span></span><strong>Text back every missed call</strong><span class="gcard-p">When a call goes unanswered, an AI texts the caller back right away, answers simple questions and offers times to book. No phone tag.</span><span class="gcard-go">Read the playbook</span></a></li>
@@ -1342,8 +1386,8 @@ html:not(.js) .sl-stage{height:auto;perspective:none;padding:22px}html:not(.js) 
     <h2 class="rv">Have a project? <em>Let's&nbsp;scope&nbsp;it.</em></h2>
     <p class="lead rv">Tell me what you're trying to automate or build. I'll reply with an honest read on whether it's worth doing, and a fixed price if it is. Creators: the same address works for you.</p>
     <div class="mail-block rv">
-      <a class="mail-addr" href="mailto:hello@dalesai.com?subject=Project%20inquiry">hello@dalesai.com</a>
-      <a class="mail-go" href="mailto:hello@dalesai.com?subject=Project%20inquiry">Send &rarr;</a>
+      <a class="mail-addr" href="mailto:hello@dalesai.com?subject=Project%20inquiry&amp;body=Hi%20Ty%2C%0D%0A%0D%0AMy%20business%20or%20channel%3A%20%0D%0A%0D%0AWhat%20eats%20my%20time%2C%20or%20what%20people%20keep%20asking%20me%3A%20%0D%0A">hello@dalesai.com</a>
+      <a class="mail-go" href="mailto:hello@dalesai.com?subject=Project%20inquiry&amp;body=Hi%20Ty%2C%0D%0A%0D%0AMy%20business%20or%20channel%3A%20%0D%0A%0D%0AWhat%20eats%20my%20time%2C%20or%20what%20people%20keep%20asking%20me%3A%20%0D%0A">Send &rarr;</a>
     </div>
     <p class="contact-note">Replies within one business day</p>
     <div class="env3" id="env3" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="6" y="12" width="36" height="25" rx="3"/><path d="M7 14l17 13 17-13"/></svg><canvas></canvas></div>
@@ -1355,9 +1399,9 @@ html:not(.js) .sl-stage{height:auto;perspective:none;padding:22px}html:not(.js) 
   <div class="wrap foot">
     <span>&copy; 2026 DalesAI &middot; Arizona</span>
     <a href="/">Home</a>
-    <a href="/creators">Creators</a>
-    <a href="/lab">Lab</a>
-    <a href="/services">Services</a>
+    <a href="/creators">For creators</a>
+    <a href="/lab">The lab</a>
+    <a href="/services">For businesses</a>
     <a href="/guides">Free guides</a>
     <a href="/playbooks/">Playbooks</a>
     <a href="/skills/">Skills</a>
@@ -1365,7 +1409,7 @@ html:not(.js) .sl-stage{height:auto;perspective:none;padding:22px}html:not(.js) 
     <a href="/privacy">Privacy</a>
   </div>
 </footer>
-<!-- guides:shelf --><script type="application/json" id="guidedata">{"playbooks":[["Follow up with every new lead the same day","/playbooks/same-day-lead-follow-up/","No. 3","Playbook"],["Turn your audience's questions into a product idea","/playbooks/audience-questions-to-product-idea/","No. 2","Playbook"],["Text back every missed call","/playbooks/missed-call-text-back/","No. 1","Playbook"]],"skills":[["Claim your business profile in ChatGPT","/skills/claim-your-business-profile-in-chatgpt/","25 min","Skill"],["Turn messy notes into a clear to-do list","/skills/messy-notes-to-to-do-list/","10 min","Skill"],["Turn one video into a week of posts","/skills/turn-one-video-into-a-week-of-posts/","20 min","Skill"],["Reply to a bad review without making it worse","/skills/reply-to-a-bad-review/","10 min","Skill"],["Teach an AI to write in your voice","/skills/teach-ai-your-writing-voice/","15 min","Skill"]],"news":[["Free Claude gets a stronger model, and Google's cheaper Gemini rolls out","/news/2026-12-24/","Dec 24","AI news"],["Qwen4 or Muse Glimmer? I tested two free AI models on my Mac","/news/qwen4-vs-muse-glimmer/","Dec 21","Mac test"],["AI assistants start doing the work, and four states go to court","/news/2026-12-17/","Dec 17","AI news"]]}</script><!-- /guides:shelf -->
+<!-- guides:shelf --><script type="application/json" id="guidedata">{"playbooks":[["Get found by Google and AI apps","/playbooks/get-found-by-google-and-ai-apps/","No. 5","Playbook"],["Turn audience questions into a printable product","/playbooks/audience-questions-to-printable-product/","No. 4","Playbook"],["Follow up with every new lead the same day","/playbooks/same-day-lead-follow-up/","No. 3","Playbook"],["Turn your audience's questions into a product idea","/playbooks/audience-questions-to-product-idea/","No. 2","Playbook"],["Text back every missed call","/playbooks/missed-call-text-back/","No. 1","Playbook"]],"skills":[["Claim your business profile in ChatGPT","/skills/claim-your-business-profile-in-chatgpt/","25 min","Skill"],["Turn messy notes into a clear to-do list","/skills/messy-notes-to-to-do-list/","10 min","Skill"],["Turn one video into a week of posts","/skills/turn-one-video-into-a-week-of-posts/","20 min","Skill"],["Reply to a bad review without making it worse","/skills/reply-to-a-bad-review/","10 min","Skill"],["Teach an AI to write in your voice","/skills/teach-ai-your-writing-voice/","15 min","Skill"]],"news":[["Free Claude gets a stronger model, and Google's cheaper Gemini rolls out","/news/2026-12-24/","Dec 24","AI news"],["Qwen4 or Muse Glimmer? I tested two free AI models on my Mac","/news/qwen4-vs-muse-glimmer/","Dec 21","Mac test"],["AI assistants start doing the work, and four states go to court","/news/2026-12-17/","Dec 17","AI news"]]}</script><!-- /guides:shelf -->
 
 <script>
 (function(){
@@ -2258,6 +2302,7 @@ html:not(.js) .sl-stage{height:auto;perspective:none;padding:22px}html:not(.js) 
     function tick(now){
       raf = 0;
       if (dead) return;
+      if (html.classList.contains('asks')) { ran = false; return; }   /* something lies on top of the page (the planner's pages): rest until it is closed */
       const gap = now - last, dt = Math.min(.05, gap / 1000 || .016); last = now;
       let busy = false;
       for (const v of views) {

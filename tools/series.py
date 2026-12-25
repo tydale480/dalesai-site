@@ -373,7 +373,7 @@ def render_entry(s: Series, e: Entry, year: int) -> str:
   <aside class="cta" aria-label="Work with DalesAI">
     <p class="label">{cta[0]}</p>
     <p>{cta[1]}</p>
-    <div class="btns"><a class="btn solid" href="mailto:hello@dalesai.com?subject={_esc(s.key.capitalize())}%3A%20{_esc(e.slug)}">Email hello@dalesai.com</a><a class="btn" href="/services">See the services</a></div>
+    <div class="btns"><a class="btn solid" href="{pb.letter(f'{s.key.capitalize()}: {e.slug}', m.get('audience', ''))}">Email hello@dalesai.com</a><a class="btn" href="/services">See the services</a></div>
   </aside>
 </div>
 <p class="more"><a href="/{s.key}/">&larr; {back}</a><a href="{pb.GUIDES_URL}">All free guides</a></p>

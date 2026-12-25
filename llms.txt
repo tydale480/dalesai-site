@@ -1,20 +1,20 @@
 # DalesAI
 
-> DalesAI is Ty Dale's studio in Arizona. He builds private AI systems for small businesses and finished digital products for creators, tested and run on his own hardware.
+> DalesAI is Ty Dale, one person in Arizona. Two things: AI that texts back missed calls and books visits for small businesses, and finished digital products for creators.
 
-There is no public price list. Every project starts with an email to hello@dalesai.com, and the reply is an honest read on whether the work is worth doing.
+There is no public price list. Every project starts with an email to hello@dalesai.com. The reply comes within one business day and says honestly whether the work is worth doing. If it is, there is a fixed price before any work starts.
 
 ## Services
 
-- [AI receptionists and lead follow up](https://dalesai.com/services): missed call text back, appointment booking and fast lead response for service businesses.
-- [Private AI assistants](https://dalesai.com/services): internal chat and document assistants on dedicated hardware, for businesses that don't want customer data sent to a third party cloud.
-- [Automation and integration](https://dalesai.com/services): connecting AI to the tools a business already uses, such as CRMs, calendars, payment systems and email.
-- [Full product builds](https://dalesai.com/services): auth, billing, dashboards and deployment for a new product.
-- [Creator partnerships](https://dalesai.com/creators): turning what an audience keeps asking for into a finished product, with a 50/50 revenue split.
+- [AI receptionists and lead follow up](https://dalesai.com/services): texts back missed calls, books visits and follows up with new leads, for small service businesses. The owner approves every answer it can give, and it hands the caller to the owner when it doesn't know.
+- [Private AI assistants](https://dalesai.com/services): answers questions about a business's own files, on a computer the business owns, so customer details stay there.
+- [Automation and integration](https://dalesai.com/services): connects a business's calendar, payments, customer list and email, so nobody copies things by hand.
+- [Full product builds](https://dalesai.com/services): an app or online tool, from the idea to the day it's online, with sign-in, payments and a dashboard.
+- [Creator partnerships](https://dalesai.com/creators): turns what an audience keeps asking for into a finished product. It costs the creator nothing, and the creator gets half of every sale after the store's fees.
 
 ## The Lab
 
-- [Local AI models, tested on one Mac](https://dalesai.com/lab): three models answered the same 240 questions and tasks on Ty's own computer. Scores, speeds, the full test log and what he decided.
+- [Local AI models, tested on one Mac](https://dalesai.com/lab): three models answered the same 240 questions and tasks on Ty's own computer. Scores, speeds, the full test log and what Ty decided.
 
 ## Free guides
 
