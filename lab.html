@@ -1489,7 +1489,7 @@ html:not(.js) .sl-stage{height:auto;perspective:none;padding:22px}html:not(.js) 
 <section class="contact" id="contact">
   <div class="wrap">
     <p class="sec-label">Work With Me</p>
-    <h2 class="rv">Have a project? <em>Let's scope&nbsp;it.</em></h2>
+    <h2 class="rv">Have a project? <em>Let's&nbsp;scope&nbsp;it.</em></h2>
     <p class="lead rv">Tell me what you're trying to automate or build. I'll reply with an honest read on whether it's worth doing, and a fixed price if it is. Creators: the same address works for you.</p>
     <div class="mail-block rv">
       <a class="mail-addr" href="mailto:hello@dalesai.com?subject=Project%20inquiry">hello@dalesai.com</a>
@@ -3051,7 +3051,7 @@ html:not(.js) .sl-stage{height:auto;perspective:none;padding:22px}html:not(.js) 
         cam,
         frame(a){ cam.aspect = a; cam.position.z = Math.max(2.35, 2.3 / a) / Math.tan(cam.fov * Math.PI / 360); cam.updateProjectionMatrix(); },
         update(v, dt, r, still){
-          const c = (r.top + r.height / 2) / innerHeight, goal = still ? 1 : Math.max(clamp(innerWidth > 920 ? (1.0 - c) / .42 : (1.15 - c) / .22), clamp(1 - v.more / .3)), t = still ? 0 : v.t; p += (goal - p) * (still ? 1 : 1 - Math.exp(-dt * 3.2));
+          const c = (r.top + r.height / 2) / innerHeight, goal = still ? 1 : Math.max(clamp(innerWidth > 920 ? (1.0 - c) / .42 : (innerHeight - r.top) / 90), clamp(1 - v.more / .3)), t = still ? 0 : v.t; p += (goal - p) * (still ? 1 : 1 - Math.exp(-dt * 3.2));
           const o = smooth(span(p, .15, .6)), up = smooth(span(p, .45, 1));
           flap.rotation.x = -o * Math.PI * .94; flap.position.z = .16 - o * .3; sheet.position.set(0, lerp(-.05, 1.12, up) + Math.sin(t * 1.1) * .03 * up, .02); lamp.intensity = o * 1.6;
           near.position.set(-2 + v.mx * 5, 2, 4); root.rotation.set(-.08 + v.my * .24, -.2 + v.mx * .42 + (1 - p) * -.8, .05); root.position.set(0, -.78 + Math.sin(t * .8) * .06, 0); root.scale.setScalar(lerp(.8, 1, p));
