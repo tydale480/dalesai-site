@@ -5,8 +5,8 @@ number: 4
 audience: creator
 summary: Once you know what your audience keeps asking, an AI can draft a printable that answers it, laid out so it prints cleanly at home. You check every page.
 service: creator-deal
-published: 2026-12-22
-last_checked: 2026-12-22
+published: 2026-12-24
+last_checked: 2026-12-24
 ---
 
 ## The problem
