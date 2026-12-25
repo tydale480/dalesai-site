@@ -146,7 +146,7 @@ def parts(page: str) -> dict[str, str]:
 
 CSS = """
 .meta a{color:var(--bronze-2);font-weight:600;text-decoration-color:rgba(226,181,138,.45);text-underline-offset:3px;margin-left:auto}.meta a:hover{text-decoration-color:currentColor}
-.su{display:grid;grid-template-columns:14.75rem minmax(0,1fr) minmax(0,1.32fr);gap:1rem 2rem;align-items:center;margin:0 0 2.375rem;padding:1.75rem 1.875rem;border:1px solid rgba(226,181,138,.34);border-radius:1.125rem;background:linear-gradient(140deg,rgba(226,181,138,.15),rgba(20,16,12,.72) 58%)}
+.su{display:grid;grid-template-columns:14.75rem minmax(0,1fr) minmax(0,1.42fr);gap:1rem 2rem;align-items:center;margin:0 0 2.375rem;padding:1.75rem 1.875rem;border:1px solid rgba(226,181,138,.34);border-radius:1.125rem;background:linear-gradient(140deg,rgba(226,181,138,.15),rgba(20,16,12,.72) 58%)}
 .su-pic{display:block;width:100%;height:auto;margin:-.375rem 0}
 .su-slim{grid-template-columns:12.5rem minmax(0,1fr);margin:3.5rem 0 0}.su-slim .su-form,.su-slim .su-done{grid-column:1/-1}
 .su-slim+.cta{margin-top:1.625rem}
@@ -188,7 +188,8 @@ html.asks{overflow:hidden}
 .su-home .su-pic{width:min(100%,17.5rem);margin:-.5rem auto -.125rem}
 .su-home h2{outline:none}
 .su-x{position:absolute;right:.625rem;top:.625rem;z-index:1;display:flex;align-items:center;justify-content:center;width:2.75rem;height:2.75rem;border:0;border-radius:50%;background:none;color:var(--ink-60);cursor:pointer;transition:color .2s,background .2s}.su-x:hover{color:var(--ink);background:rgba(242,236,228,.1)}.su-x svg{width:.9375rem;height:.9375rem;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round}
-@media(max-width:560px){.su-panel{padding:clamp(.75rem,9vh,5rem) .75rem .75rem}.su-home{padding:1.625rem 1.25rem 1.5rem}}
+@media(max-width:560px){.su-panel{padding:clamp(.75rem,9vh,5rem) .75rem .75rem}.su-home{padding:1.625rem 1.25rem 1.5rem;grid-template-columns:minmax(0,1fr) 38%;gap:.875rem 1rem}
+.su-home .su-say{display:contents}.su-home h2{order:1;align-self:end;margin:0}.su-home .su-pic{order:2;width:100%;margin:1.5rem 0 0}.su-home .su-say p{order:3;grid-column:1/-1}.su-home .su-form,.su-home .su-done{order:4}}   /* a small picture, so that the keyboard doesn't cover the field */
 """.strip()
 
 # Kit answers with {status: "success"}, or "quarantined" when it wants to make sure a person sent the form, or with
