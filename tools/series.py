@@ -76,7 +76,7 @@ NEWS = Series(
     fields=("title", "slug", "summary", "published"),
     sections=("The short version", "What happened", "What it means for you", "Sources"),
     words=(300, 900), sources=(3, 10), title_max=75,
-    hub_title="AI news of the week, for small businesses and creators",
+    hub_title="Weekly AI news for small businesses and creators",
     hub_desc="The week's AI news in plain English: a few stories that matter to small businesses and creators, what they mean for you, and a source for each one.",
     hub_h1='AI news of the week, <em class="metal">in plain English.</em>',
     hub_intro="A short weekly read on what changed in AI and whether it matters to a small business or a creator. Every story links to its source. Now and then there's a hands-on test from my own Mac, too.",

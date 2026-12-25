@@ -519,7 +519,7 @@ html.boot .rv{opacity:0!important;transform:translateY(22px)!important}
 .tilt:hover .glare{opacity:1}
 .diagram{position:relative}
 .section .wrap{perspective:1100px}
-html.js .section h2.rv{transform:translateY(26px) rotateX(32deg);transform-origin:50% 100%}
+html.js .section h2.rv:where(:not(.sub-label)){transform:translateY(26px) rotateX(32deg);transform-origin:50% 100%}
 html.js .section h2.rv.on{transform:none}
 #grain{position:fixed;inset:-110px;z-index:90;pointer-events:none;opacity:.05;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");animation:grain 7s steps(8) infinite}
 @keyframes grain{0%,100%{transform:translate(0,0)}12%{transform:translate(-2%,1%)}25%{transform:translate(1%,-2%)}37%{transform:translate(-1%,2%)}50%{transform:translate(2%,1%)}62%{transform:translate(-2%,-1%)}75%{transform:translate(1%,2%)}87%{transform:translate(2%,-2%)}}
@@ -848,6 +848,9 @@ html.jsmarq .marq-track{animation:none}
 
 .sub-label{display:flex;align-items:center;gap:14px;margin:84px 0 22px;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
 .sub-label::before{content:'';width:22px;height:1px;background:var(--bronze);flex:none}
+/* a label can be the heading of its part of the page: an h2 that keeps the look of a label. .vh is a heading for screen readers and search engines only */
+.section h2.sub-label{font-size:.66rem;font-weight:400;line-height:1.6;max-width:none}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 .cre-steps,.deal-list,.idea-list,.lineup,.log{list-style:none}
 .cre-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
@@ -913,7 +916,7 @@ html.js .barchart.on .bar em i{transform:scaleX(1)}
 .entry > p:not(.entry-x){flex:1}
 .entry .entry-x{margin-top:14px;padding-top:12px;border-top:1px solid var(--line-soft);color:var(--ink)}
 .entry.wide{grid-column:1/-1}
-/* fig. 05: the daily SEO agent loop (11/26) */
+/* fig. 05: the SEO agent loop (11/26) */
 .sl{position:relative;margin:0;border:1px solid var(--line-soft);border-radius:22px;overflow:hidden;background:radial-gradient(ellipse 58% 52% at 50% 50%,rgba(181,131,90,.11),transparent 72%),linear-gradient(170deg,rgba(26,20,15,.7),rgba(10,9,8,.94))}
 .sl-stage{position:relative;height:640px;perspective:1300px;perspective-origin:50% 50%}
 .sl-world{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--trx,15deg)) rotateY(var(--try,0deg))}
@@ -1794,6 +1797,7 @@ html:not(.js) .sl-stage{height:auto;perspective:none;padding:22px}html:not(.js) 
 
   /* ---- headings: words rise in 3D ---- */
   document.querySelectorAll('#creators h2, #why h2, #stack h2, #lab h2, #services h2, .about h2, .intro-panel h2, .demo h2').forEach(h => {
+    if (h.matches('.sub-label, .vh')) return;
     h.classList.remove('rv', 'on');
     const ws = splitWords(h);
     gsap.from(ws, {yPercent: 110, rotationX: -70, opacity: 0, duration: 1.05, ease: 'power3.out', stagger: .045,
