@@ -76,7 +76,8 @@ TEXT = {
     "news": Text("Get the AI news by email", "One email a week, in plain English. You also get my free pack: every playbook in one PDF, and my AI skills as ready-made files.",
                  "Send me the news", *NEWS, ALSO,
                  "Press the button in it and you're on the list. Your free pack opens too.", "Get it by email"),
-    "home": Text("Get them all by email", "Every playbook in one PDF, my AI skills as ready-made files, and one email a week with the AI news.", "Email me the pack", *BOOK, ALSO),
+    "home": Text("Get them all by email", "Small jobs AI can do for you, like replying to a bad review or sorting messy notes, as ready-made files. Plus every playbook in one PDF.",
+                 "Email me the pack", *BOOK),
 }
 LISTS = ("playbooks", "skills", "news")   # on these pages the box is as wide as the page
 
