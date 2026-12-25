@@ -1736,10 +1736,21 @@ html:not(.js) .pgs,.pgs.plain{display:block;position:static;width:auto;max-width
   const html = document.documentElement;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hasGsap = window.gsap && window.ScrollTrigger;
+  /* The page has loaded: its pictures and its letters are here. The browser's own "load" can come half a minute late in
+     Safari, when an ad blocker stops Cloudflare's visitor counter, and nothing on this page should wait for that. */
+  const whenLoaded = window.whenLoaded = go => {
+    let on = true; const run = () => { if (on) { on = false; go(); } };
+    addEventListener('load', run);
+    (function look(){
+      if (!on) return;
+      const here = document.readyState !== 'loading' && [...document.images].every(i => i.complete || i.loading === 'lazy') && (!document.fonts || document.fonts.status === 'loaded');
+      here ? run() : setTimeout(look, 200);
+    })();
+  };
 
   /* ---- smooth scroll + anchor links ---- */
   let lenis = null;
-  if (hasGsap) gsap.registerPlugin(ScrollTrigger);
+  if (hasGsap) { gsap.registerPlugin(ScrollTrigger); ScrollTrigger.config({autoRefreshEvents: 'visibilitychange,DOMContentLoaded,resize'}); }   /* not at a late "load": measuring everything again would stop a moving scroll */
   if (hasGsap && window.Lenis && !reduced) {
     lenis = new Lenis({duration: 1.15, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t))});
     html.classList.add('sm-on');
@@ -1956,7 +1967,7 @@ html:not(.js) .pgs,.pgs.plain{display:block;position:static;width:auto;max-width
     };
   });
 
-  addEventListener('load', () => ScrollTrigger.refresh());
+  whenLoaded(() => ScrollTrigger.refresh());
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { buildLines(); ScrollTrigger.refresh(); });
 })();
 </script>
@@ -1992,7 +2003,7 @@ html:not(.js) .pgs,.pgs.plain{display:block;position:static;width:auto;max-width
     addEventListener('scroll', kick, {passive: true}); addEventListener('resize', kick);
   }
   /* wait for the page's own entrance animations to read their starting positions first */
-  document.readyState === 'complete' ? setTimeout(start, 900) : addEventListener('load', () => setTimeout(start, 900));
+  whenLoaded(() => setTimeout(start, 900));
 })();
 (function(){
   /* Real 3D (2026-12-22): vault rings in the hero, the Mac's memory in the platform
@@ -2019,8 +2030,7 @@ html:not(.js) .pgs,.pgs.plain{display:block;position:static;width:auto;max-width
       .catch(off);
   }
   function off(){ html.classList.remove('g3-hero', 'g3-mac', 'g3-bars', 'g3-bench', 'g3-book', 'g3-phone', 'g3-why', 'g3-env'); document.querySelectorAll('.on3').forEach(e => e.classList.remove('on3')); }
-  if (document.readyState === 'complete') idle(load, {timeout: 1200});
-  else addEventListener('load', () => idle(load, {timeout: 1200}));
+  whenLoaded(() => idle(load, {timeout: 1200}));
 
   async function start(T, glc, gl){
     const R = new T.WebGLRenderer({canvas: glc, context: gl, alpha: true, antialias: true});

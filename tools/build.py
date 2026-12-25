@@ -9,7 +9,8 @@ sitemap.xml and llms.txt. tools/series.py does the same for skills/entries/*.md
 and news/ (issues/*.md and mac-tests/*.md). tools/skill_files.py makes the skills
 into files people can add to their AI app. tools/guides.py then puts the newest
 guides into the lists on the home page, /guides, /creators, /services and /lab,
-and tools/signup.py puts the sign-up box on the home page and on /guides.
+and tools/signup.py puts the sign-up box on the home page and on /guides. Last,
+tools/counter.py lets Cloudflare's visitor counter wait until a page has loaded.
 
 Usage:
     python3 tools/build.py [--site DIR] [--out DIR]
@@ -24,6 +25,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import counter  # noqa: E402  (the copy next to this file)
 import guides  # noqa: E402  (the copy next to this file)
 import playbooks  # noqa: E402  (the copy next to this file)
 import series  # noqa: E402  (the copy next to this file)
@@ -121,6 +123,7 @@ def build(site: Path, out: Path) -> list[Path]:
         made = playbooks.build_playbooks(site, out) + series.build_series(site, out) + skill_files.build_files(site, out)
         guides.fill_pages(site, out)
         signup.fill_pages(out)
+        counter.fill_pages(out)
     except playbooks.PlaybookError as exc:
         raise BuildError(str(exc)) from exc
     return sorted(set(files) | set(made))

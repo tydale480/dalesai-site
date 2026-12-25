@@ -3,8 +3,9 @@
 
 Builds throwaway copies of the site with extra Playbooks, Skills, news and Mac
 tests, and reads the finished pages. Also proves that a broken list stops the
-build with a clear reason, and that the bar and the footer say the same on
-every page. Nothing in the real site folder is changed.
+build with a clear reason, that the bar and the footer say the same on every
+page, and that Cloudflare's visitor counter waits on every page until it has
+loaded. Nothing in the real site folder is changed.
 
 Usage:
     python3 tools/test_guides.py [--site DIR]
@@ -23,6 +24,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build as site_build  # noqa: E402
+import counter  # noqa: E402
 import guides  # noqa: E402
 import series  # noqa: E402
 import test_playbook_rules as plays  # noqa: E402
@@ -187,6 +189,14 @@ def main() -> int:
         say(all('href="/guides" aria-current=' in now.text(p) for p in made + ["guides.html"]), "Free guides is marked as the current part on all of its pages")
         say(all(now.text(p).count(">Free guides</a>") >= 3 for p in made), "each guide page leads back to all free guides from the bar, the line above its title and the footer")
         say(not any("\u2014" in now.text(p) for p in inner + made + ["index.html"]), "no em dash anywhere")
+
+        # ---- nothing waits for Cloudflare's visitor counter
+        built = {p.relative_to(now.out).as_posix(): p.read_bytes() for p in sorted(now.out.rglob("*.html"))}
+        whole = {n: d for n, d in built.items() if b"</body>" in d}
+        piece = counter.SCRIPT.encode()
+        say(len(whole) >= len(made) + 7 and not [n for n, d in whole.items() if d.count(piece) != 1 or not d[:d.rfind(b"</body>")].endswith(piece)], f"the script for the visitor counter is the last thing on all {len(whole)} pages", [n for n, d in whole.items() if d.count(piece) != 1])
+        say([n for n in built if n not in whole] == [p.name for p in site.glob("google*.html")] and all(built[p.name] == p.read_bytes() for p in site.glob("google*.html")), "the page that proves to Google whose site this is stays as it is", [n for n in built if n not in whole])
+        say(not [n for n, d in whole.items() if n not in ("index.html",) and re.search(rb"addEventListener\('load',\s*\(\)\s*=>\s*(?:idle|setTimeout|ScrollTrigger)", d)], "no page keeps its 3D or its moving parts back until the browser's own load signal")
 
     print(f"RESULT: {'PASS' if not bad else 'FAIL'} ({total - bad}/{total} cases behaved)")
     return 1 if bad else 0
