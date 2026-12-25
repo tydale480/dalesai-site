@@ -16,7 +16,7 @@ Skipped topics stay open with a note saying why.
 ## Creator
 
 - [x] Turn your audience's questions into a product idea (audience-questions-to-product-idea)
-- [ ] From audience questions to a printable product (the planner path)
+- [x] From audience questions to a printable product (the planner path) (audience-questions-to-printable-product)
 - [ ] Write a product listing that answers buyers' questions
 - [ ] Test a product idea before you build it
 - [ ] How a 50/50 build partnership works
