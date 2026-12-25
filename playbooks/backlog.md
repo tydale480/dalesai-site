@@ -8,6 +8,7 @@ Skipped topics stay open with a note saying why.
 
 - [x] Text back every missed call (missed-call-text-back)
 - [x] Follow up with every new lead the same day (same-day-lead-follow-up)
+- [x] Get found by Google and AI apps (get-found-by-google-and-ai-apps)
 - [ ] Answer after-hours questions from your own FAQ
 - [ ] Keep client documents private with an AI assistant on your own hardware
 - [ ] Ask happy customers for reviews automatically
@@ -16,7 +17,7 @@ Skipped topics stay open with a note saying why.
 ## Creator
 
 - [x] Turn your audience's questions into a product idea (audience-questions-to-product-idea)
-- [ ] From audience questions to a printable product (the planner path)
+- [x] From audience questions to a printable product (the planner path) (audience-questions-to-printable-product)
 - [ ] Write a product listing that answers buyers' questions
 - [ ] Test a product idea before you build it
 - [ ] How a 50/50 build partnership works

@@ -70,6 +70,16 @@ def inside(path: Path) -> dict[str, str]:
         return {n: z.read(n).decode("utf-8") for n in z.namelist()}
 
 
+def contrast(a: str, b: str) -> float:
+    """How well two colors stand apart, 1 to 21 (WCAG). Text needs 4.5, very easy to read is 7."""
+    def light(c: str) -> float:
+        v = [int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        v = [x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in v]
+        return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]
+    hi, lo = sorted((light(a), light(b)), reverse=True)
+    return (hi + .05) / (lo + .05)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--site", type=Path, default=Path(__file__).resolve().parent.parent)
@@ -95,7 +105,8 @@ def main() -> int:
         out = made(site)
         files = out / FOLDER
         names = sorted(p.name for p in files.iterdir())
-        say(names == sorted(["index.html", PLUGIN, ZIP, "skills.json", *(f"{s}.md" for s in slugs)]), f"files: the page, two packs, the list and {len(slugs)} skills", names)
+        each = [f"{s}.md" for s in slugs]
+        say(names == sorted(["index.html", PLUGIN, ZIP, "skills.json", *each]), f"files: the page, two packs, the list and {len(slugs)} skills", names)
         before = {n: (files / n).read_bytes() for n in names}
         made(site)
         say(all((files / n).read_bytes() == data for n, data in before.items()), "files: the same skills give the same files, byte for byte")
@@ -107,9 +118,30 @@ def main() -> int:
         page = pages(out)[f"{FOLDER}/index.html"]
         say('<meta name="robots" content="noindex">' in page and re.search(r"(?m)^/skills/files/\*\n  X-Robots-Tag: noindex$", (out / "_headers").read_text(encoding="utf-8")) is not None, "files: search engines are told to skip them")
         gets = re.findall(r'href="/skills/files/([^"]+)"[^>]*\bdownload\b', page)
-        say(sorted(set(gets)) == sorted([PLUGIN, ZIP, *(f"{s}.md" for s in slugs)]), "files: the page has a download for each of them", gets)
-        say(page.count(f"<pre>{skill_files.LINK}</pre>") == 2 and "/skills/files/skills.json" not in page, "files: the page shows the link for Claude and for ChatGPT")
-        say(not any("\u2014" in t for t in [page, *plugin.values(), *portable.values()]), "files: no em dash anywhere")
+        say(sorted(set(gets)) == sorted([PLUGIN, ZIP, *each]), "files: the page has a download for each of them", gets)
+        say("/skills/files/skills.json" not in page and not any("\u2014" in t for t in [page, *plugin.values(), *portable.values()]), "files: no em dash anywhere")
+
+        # ---- the buttons, one for each app, and what each of them shows
+        apps = {a.key: a for a in skill_files.APPS}
+        cut = re.split(r'<div class="body app a-([a-z]+)">', page.split("<h2>Good to know</h2>")[0])
+        parts = dict(zip(cut[1::2], cut[2::2]))
+        say(list(parts) == list(apps) == re.findall(r'<input class="fr" type="radio" name="app" id="a-([a-z]+)"', page) == re.findall(r'<label for="a-([a-z]+)">', page), "buttons: one for each app, with its own part, in the same order", list(parts))
+        say(len(re.findall(r'<input class="fr"[^>]* checked>', page)) == 1 and f'id="a-{list(apps)[0]}" checked>' in page, "buttons: the first one is chosen when the page opens")
+        say(all(f'<h2 class="top"><span>{apps[k].name}: ' in part and skill_files.LINK in part for k, part in parts.items()), "buttons: each part names its app and has the link")
+        say(all(f"#a-{k}:checked~.app:not(.a-{k})" in page and f"#a-{k}:focus-visible~" in page for k in apps), "buttons: each one hides the other parts, and shows where the keyboard is")
+        say(len({a.drawing for a in apps.values()}) == len({a.tint for a in apps.values()}) == len(apps) and page.count('<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">') == 2 * len(apps), "buttons: each has its own drawing and color, and screen readers skip the drawing")
+        say(all(contrast(a.tint, dark) >= 7 for a in apps.values() for dark in ("#170F09", "#0A0908")), "buttons: easy to read, chosen or not", {k: round(contrast(a.tint, "#170F09"), 1) for k, a in apps.items()})
+        say(all(f"@keyframes {a.move}{{" in page for a in apps.values()) and 0 < page.find("prefers-reduced-motion:no-preference") < page.find("@keyframes"), "buttons: they only move for people who like movement")
+        say(re.findall(r'<span class="ln">(.*)\n?</span>', parts["hermes"]) == [f"hermes skills install {skill_files.SITE_URL}/skills/files/{s}.md --yes" for s in slugs], "buttons: Hermes gets a line for each skill")
+
+        # ---- the steps, as they were when the apps were really tried (2026-12-24)
+        def in_order(part: str, *words: str) -> bool:
+            at = [part.find(w) for w in words]
+            return -1 not in at and at == sorted(at)
+        say(in_order(parts["chatgpt"], "<strong>Plugins</strong>", "<strong>Add</strong>", "<strong>Add custom MCP server</strong>", "<strong>Name</strong>", "<strong>Server URL</strong>", skill_files.LINK, "<strong>No authentication</strong>", "<strong>I understand and want to continue</strong>", "<strong>Create as a plugin</strong>", "<strong>Connect DalesAI skills</strong>"), "steps: ChatGPT's buttons, all of them, in the order of the app")
+        say(in_order(parts["grok"], "<strong>Connect apps</strong>", "<strong>Add a custom connector</strong>", "<strong>Remote HTTPS</strong>", "<strong>Server URL</strong>", skill_files.LINK, "<strong>Add plugin</strong>", "<strong>Connected</strong>"), "steps: Grok Bot's buttons, in the order of the app")
+        say(in_order(parts["antigravity"], f"<pre>{skill_files.ANTIGRAVITY_ASK}</pre>", "<strong>Submit</strong>", "close the whole app and open it again", "<strong>MCP Servers</strong>", "<strong>+ Custom</strong>"), "steps: Antigravity gets the message that was tried, and only then the way by hand")
+        say("Use DalesAI to help me reply to a bad review." in page.split("</h1>")[1].split("</p>")[0] and "Say &ldquo;DalesAI&rdquo; when you ask." in page and "own words" not in page, "steps: people are told to say the name, because without it ChatGPT answered by itself")
 
         # ---- a new skill
         site = fresh()
@@ -123,7 +155,7 @@ def main() -> int:
         head = re.match(r"---\nname: made-up-skill\ndescription: (\".*\")\n---\n", text)
         say(head is not None and json.loads(head[1]).startswith('A "made-up" skill: with <tags> & more. '), "new skill: quotes and colons in a title don't break the file's header", text[:200])
         page = pages(out)[f"{FOLDER}/index.html"]
-        say('href="/skills/files/made-up-skill.md"' in page and f"{len(slugs) + 1} skills" in page and "<tags>" not in page, "new skill: on the page, and its title isn't read as code")
+        say(all(x in page for x in ('href="/skills/files/made-up-skill.md"', "/skills/files/made-up-skill.md --yes", f"{len(slugs) + 1} skills")) and "<tags>" not in page, "new skill: on the page for every app, and its title isn't read as code")
         site = fresh()
         entry = site / f"skills/entries/{first}.md"
         entry.write_text(re.sub(r"(?m)^last_checked: .*$", "last_checked: 2099-03-04", entry.read_text(encoding="utf-8")), encoding="utf-8")
@@ -199,6 +231,7 @@ def main() -> int:
             same = [n for n in off if n not in boxes and n != f"{FOLDER}/index.html" and off[n] != on[n] and "made-up-skill" not in on[n]]
             say(not same, "box on: every other page stays as it was", same)
             say(not any("\u2014" in b[0] for b in boxes.values()), "box on: no em dash")
+            say(all("Signed up before?" in on[n] for n in boxes), "box on: people who signed up before know what to do, because Kit doesn't send the email twice")
 
             # ---- the box, broken
             csp = "https://app.kit.com"
