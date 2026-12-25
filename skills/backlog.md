@@ -9,7 +9,7 @@ Skipped topics stay open with a note saying why. New ideas go at the bottom.
 - [x] Turn one video into a week of posts, creator (turn-one-video-into-a-week-of-posts)
 - [x] Turn messy notes into a clear to-do list, both (messy-notes-to-to-do-list)
 - [x] Claim your business profile in ChatGPT, business (claim-your-business-profile-in-chatgpt)
-- [ ] Write a product description that answers buyers' questions, creator
+- [x] Write a product description that answers buyers' questions, creator (product-description-that-answers-buyers-questions)
 - [ ] Get a second opinion on a contract before you call a lawyer, business
 - [ ] Find the gaps in your FAQ, business
 - [ ] Ask an AI to argue against your idea, both
