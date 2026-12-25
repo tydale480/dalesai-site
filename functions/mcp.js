@@ -16,7 +16,7 @@
 
 const SITE = 'https://dalesai.com';
 const DATA = '/skills/files/skills.json';
-const HELP = '/skills/files/';
+const HELP = '/skills/files/#skills';
 const NEW = '2026-07-28';
 const OLD = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 const SKILLS_EXT = 'io.modelcontextprotocol/skills';

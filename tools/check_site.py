@@ -176,14 +176,16 @@ def check(site: Path, today: dt.date | None = None, base: Path | None = None,
         report.add(not dead, "site-links",
                    f"all {checked} dalesai.com addresses linked to exist" if not dead else "; ".join(dead))
 
-        skills = skill_files.load(site)
+        books, skills = playbooks.load_entries(site), skill_files.load(site)
         probs = skill_files.file_problems(site, out)
         report.add(not probs, "skill-files",
-                   f"{len(skills)} skills, the same in every file" if not probs else "; ".join(probs))
+                   f"{len(skills)} skills and {len(books)} playbooks, the same in every file" if not probs else "; ".join(probs))
 
-        probs = signup.box_problems(out, [f"skills/{e.slug}/index.html" for e in skills])
+        guides = [f"playbooks/{e.slug}/index.html" for e in books] + \
+                 [f"{s.key}/{e.slug}/index.html" for s in series.ALL for e in series.load(site, s)]
+        probs = signup.box_problems(out, guides)
         report.add(not probs, "signup-box", "; ".join(probs) if probs else
-                   "on the home page and every skills page" if signup.on() else "off: no form number for Kit yet")
+                   f"on the home page, /guides, the 3 lists and all {len(guides)} guides" if signup.on() else "off: no form number for Kit yet")
 
         probs = function_problems(site)
         report.add(not probs, "functions", "only the link for AI apps" if not probs else "; ".join(probs))

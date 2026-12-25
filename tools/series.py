@@ -360,8 +360,8 @@ def render_entry(s: Series, e: Entry, year: int) -> str:
         cta = ("Not sure what this means for you?", "Tell me what your business or channel does, and I'll reply with an honest read on whether any of this is worth your time.")
         back = "All issues"
     note = "" if s is SKILLS else f'\n  <p class="note">{NEWS_NOTE if s is NEWS else TESTS_NOTE}</p>'
-    ask = "\n" + signup.box("skill") if s is SKILLS and signup.on() else ""
-    spans = "".join(f"<span>{f}</span>" for f in facts)
+    ask = "\n" + signup.box("skill" if s is SKILLS else "news") if signup.on() else ""
+    spans = "".join(f"<span>{f}</span>" for f in facts) + signup.hint("skill" if s is SKILLS else "news")
     main = f"""<article class="wrap"><div class="entry">
   {pb.crumbs_html([(f"/{s.key}/", s.label)], crumb)}
   <h1>{_esc(m["title"])}</h1>
@@ -408,7 +408,7 @@ def render_hub(s: Series, entries: list[Entry], year: int, tests: list[Entry] = 
   </a></li>""")
     listing = '<ul class="cards">\n' + "\n".join(cards) + "\n</ul>" if cards else f'<p class="empty">{s.empty}</p>'
     filters = pb.filters_html("skills") if s is SKILLS else ""
-    ask = signup.box("list") + "\n" if s is SKILLS and signup.on() else ""
+    ask = signup.box("skills" if s is SKILLS else "news", wide=True) + "\n" if signup.on() else ""
     main = f"""<div class="wrap">
   <header class="hub-head">
     {pb.crumbs_html([], s.label)}

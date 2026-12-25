@@ -134,7 +134,7 @@ r = await read(await post({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, {}, a
 ok('the skills file is gone: a clear error that gives nothing away', r.body.error.code === -32603 && !r.raw.includes('secret') && r.body.error.message.includes('dalesai.com/skills'));
 const get = (accept, method = 'GET') => handle(new Request('https://dalesai.com/mcp', { method, headers: { Accept: accept } }), load);
 r = await get('text/html,application/xhtml+xml');
-ok('opened in a browser: goes to the help page', r.status === 303 && r.headers.get('location') === '/skills/files/');
+ok('opened in a browser: goes to the help page', r.status === 303 && r.headers.get('location') === '/skills/files/#skills');
 ok('an old app asking for a stream gets 405', (await get('text/event-stream')).status === 405 && (await get('application/json', 'DELETE')).status === 405);
 r = await handle(new Request('https://dalesai.com/mcp', { method: 'OPTIONS', headers: { Origin: 'https://claude.ai' } }), load);
 ok('a browser may ask first', r.status === 204 && r.headers.get('access-control-allow-methods').includes('POST'));

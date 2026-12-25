@@ -638,8 +638,15 @@ def article_ld(*, title: str, summary: str, url: str, section: str, published: d
     return article
 
 
+def _ask(where: str, wide: bool = False) -> tuple[str, str, str, str]:
+    """The sign-up box for a page here: the box, its CSS, its script and the link to it. Empty while it's switched off."""
+    import signup   # not at the top of the file: signup.py itself needs this file
+    return (signup.box(where, wide), "\n" + signup.CSS, signup.JS, signup.hint(where)) if signup.on() else ("", "", "", "")
+
+
 def render_entry(entry: Entry, year: int) -> str:
     m = entry.meta
+    ask, ask_css, ask_js, hint = _ask("playbook")
     sources = entry.sources()
     aud = AUDIENCES[m["audience"]]
     svc_name, svc_link = SERVICES[m["service"]]
@@ -658,10 +665,11 @@ def render_entry(entry: Entry, year: int) -> str:
   {crumbs_html([("/playbooks/", "Playbooks")], aud)}
   <h1>{_esc(m["title"])}</h1>
   <p class="lead">{_esc(m["summary"])}</p>
-  <p class="meta"><span><b>{aud}</b></span><span>No. {entry.number()}</span><span>Checked {nice_date(chk)}</span><span>{minutes} min read</span></p>
+  <p class="meta"><span><b>{aud}</b></span><span>No. {entry.number()}</span><span>Checked {nice_date(chk)}</span><span>{minutes} min read</span>{hint}</p>
   <div class="body">
 {body}
   </div>
+{ask}
   <aside class="cta" aria-label="Related service">
     <p class="label">Related DalesAI service</p>
     <p><strong>{_esc(svc_name)}.</strong> Tell me what you want to automate or build, and I'll reply with an honest read on whether it's worth doing.</p>
@@ -674,7 +682,8 @@ def render_entry(entry: Entry, year: int) -> str:
                          published=pub, modified=chk, sources=sources)
     crumbs = _crumb_ld([("Playbooks", SITE_URL + "/playbooks/"), (m["title"], entry_url(entry))])
     return _page(title=f"{m['title']} · DalesAI Playbooks", description=m["summary"], url=entry_url(entry),
-                 og_type="article", jsonld=[article, crumbs], main=main, current="playbooks", year=year)
+                 og_type="article", jsonld=[article, crumbs], main=main, current="playbooks", year=year,
+                 extra_css=ask_css, script=ask_js)
 
 
 HUB_TITLE = "Playbooks: real jobs AI can do for small businesses and creators"
@@ -683,6 +692,7 @@ HUB_DESC = ("Plain-English playbooks on real jobs AI can do for a small business
 
 
 def render_hub(entries: list[Entry], year: int) -> str:
+    ask, ask_css, ask_js, _ = _ask("playbooks", wide=True)
     cards = []
     for e in entries:
         m = e.meta
@@ -701,6 +711,7 @@ def render_hub(entries: list[Entry], year: int) -> str:
     <p>Each playbook covers one job AI can do for a small business or a creator: what the AI does, what you need, the honest limits, and where to read more. New ones are added as they're written, and every source link is checked before a playbook goes up.</p>
     {tabs_html("playbooks")}
   </header>
+{ask}
 {filters_html("playbooks")}
 {listing}
 </div>"""
@@ -711,7 +722,8 @@ def render_hub(entries: list[Entry], year: int) -> str:
                      for i, e in enumerate(entries, 1)]}}
     crumbs = _crumb_ld([("Playbooks", SITE_URL + "/playbooks/")])
     return _page(title=HUB_TITLE + " · DalesAI", description=HUB_DESC, url=SITE_URL + "/playbooks/",
-                 og_type="website", jsonld=[item_list, crumbs], main=main, current="playbooks", year=year)
+                 og_type="website", jsonld=[item_list, crumbs], main=main, current="playbooks", year=year,
+                 extra_css=ask_css, script=ask_js)
 
 
 def _sitemap(site: Path, entries: list[Entry]) -> str:

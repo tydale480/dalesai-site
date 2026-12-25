@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
-"""The skills as ready-made files, for people who don't want to copy and paste.
+"""The free pack: the skills as ready-made files, and all playbooks in one PDF.
 
 Every skill in skills/entries/ is turned into an Agent Skill, the format Claude
 and other AI apps read: one text file with a name, a description that tells the
 AI when to use it, and the instructions. On every build this writes:
 
   /skills/files/                        the page people get after signing up
+  /skills/files/dalesai-playbooks.pdf   all playbooks to read or print (tools/booklet.py)
   /skills/files/dalesai-skills.plugin   all skills in one file, for Claude
   /skills/files/dalesai-skills.zip      the same, laid out for ChatGPT and Antigravity
   /skills/files/<slug>.md               one skill, for Hermes and any other AI app
   /skills/files/skills.json             what functions/mcp.js hands out (the link)
 
-A new skill shows up in all of them by itself. The page and the files are left
+A new playbook or skill shows up in all of them by itself. The page and the files are left
 out of sitemap.xml and llms.txt, and _headers tells search engines to skip them.
 
 Used by tools/build.py and tools/check_site.py. Standard library only.
@@ -27,6 +28,7 @@ import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 
+import booklet
 import playbooks as pb
 import series as se
 import signup
@@ -181,6 +183,9 @@ def make(site: Path) -> dict[str, bytes]:
                                    ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8"),
     }
     out.update({f"{slug}.md": text.encode("utf-8") for slug, text in texts.items()})
+    playbooks = pb.load_entries(site)
+    if playbooks:
+        out[booklet.NAME] = booklet.make(playbooks)
     return out
 
 
@@ -270,6 +275,16 @@ CSS = "\n".join([*map(_tints, APPS), f"""
 @keyframes clip{40%{transform:rotate(-18deg)}75%{transform:rotate(6deg)}}
 }
 """.strip(), """
+.pdf{display:grid;grid-template-columns:15.5rem minmax(0,1fr);gap:1rem 2rem;align-items:center;margin:0 0 58px;padding:1.75rem 1.875rem;border:1px solid rgba(226,181,138,.34);border-radius:1.125rem;background:linear-gradient(140deg,rgba(226,181,138,.15),rgba(20,16,12,.72) 58%)}
+.pdf img{display:block;width:100%;height:auto}
+.pdf h2,.part{font-size:1.6rem;font-weight:640;line-height:1.2;margin-bottom:10px;text-wrap:balance}
+.pdf p,.part+p{color:var(--ink-60);text-wrap:pretty}
+.pdf .btns{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 14px}
+.pdf .btn:not(.solid){color:var(--ink)}
+.pdf .small{font-size:.94rem;line-height:1.5}
+.part{scroll-margin-top:96px}
+.part+p{margin-bottom:26px}
+@media(max-width:640px){.pdf{grid-template-columns:minmax(0,1fr);padding:1.5rem 1.25rem;margin-bottom:46px}.pdf img{width:min(100%,15rem);margin:-.25rem auto 0}.pdf .btn{flex:1 1 auto;text-align:center}}
 .which{font-weight:600;margin-bottom:12px}
 .entry .filters{margin:0 0 6px}
 .app .box{margin:12px 0 6px}
@@ -303,15 +318,35 @@ def _link(url: str) -> str:
     return f'<a href="{url}" target="_blank" rel="noopener">{url.removeprefix("https://")}</a>. It opens in a new tab, so these steps stay here.'
 
 
-def page(entries: list[Entry], plugin_size: int, year: int) -> str:
-    """/skills/files/: how to add the skills, one part for each AI app."""
+def _pdf(playbooks: list[Entry], data: bytes) -> str:
+    """The first part of the page: all playbooks in one PDF."""
+    if not playbooks:
+        return ""
+    count = f"{len(playbooks)} playbooks" if len(playbooks) > 1 else "1 playbook"
+    book, (wide, high) = signup.BOOK
+    return f"""  <section class="pdf" aria-labelledby="pdf">
+    <img src="/img/{book}" width="{wide}" height="{high}" alt="">
+    <div>
+      <h2 id="pdf">Every playbook in one PDF</h2>
+      <p>{count} on {booklet.pages(data)} pages. Read it on your phone, or print it and tick things off.</p>
+      <p class="btns"><a class="btn solid" href="/{FOLDER}/{booklet.NAME}">Open the PDF</a><a class="btn" href="/{FOLDER}/{booklet.NAME}" download>Download it</a></p>
+      <p class="small">To save paper, print two pages per sheet. They're made for that.</p>
+    </div>
+  </section>
+"""
+
+
+def page(entries: list[Entry], playbooks: list[Entry], files: dict[str, bytes], year: int) -> str:
+    """/skills/files/: the PDF, and how to add the skills, one part for each AI app."""
     names = [e.slug for e in entries]
     job = next((t for slug, t in TRY.items() if slug in names), pb._esc(f"{entries[-1].meta['title']}."))
     ask, use = f"&ldquo;{job}&rdquo;", f"&ldquo;Use DalesAI to {job[0].lower()}{job[1:]}&rdquo;"   # with the name, an app opens the skill for sure
     which = "&ldquo;Which DalesAI skills do you have?&rdquo;"
     count = f"{len(entries)} skills" if len(entries) > 1 else "1 skill"
     address = _box(LINK, "Copy this address")
-    weekly = (' They\'re also in the weekly email. Not on the list? <a href="/skills/#signup">Leave your email address</a>.' if signup.on() else "")
+    weekly = (f' They\'re also in the weekly email. Not on the list? <a href="{signup.BOX}">Leave your email address</a>.' if signup.on() else "")
+    plugin_size, day = len(files[f"{PACK}.plugin"]), max(updated(entries), *(d for e in playbooks for d in (e.date("last_checked"),) if d), dt.date.min)
+    both = f"{len(playbooks)} playbook{'s' * (len(playbooks) != 1)} and {count}" if playbooks else count
     rows = "\n".join(f'  <li><a href="/skills/{e.slug}/">{pb._esc(e.meta["title"])}</a>'
                      f'<a class="btn solid" href="/{FOLDER}/{e.slug}.md" download aria-label="Download {pb._esc(e.meta["title"])}">Download</a></li>' for e in entries)
     top = {app.key: lambda what, app=app: f'<h2 class="top"><span>{app.name}: {what}</span>{_icon(app)}</h2>' for app in APPS}
@@ -433,9 +468,12 @@ def page(entries: list[Entry], plugin_size: int, year: int) -> str:
     labels = "\n".join(f'    <label for="a-{app.key}">{_icon(app)}{app.name}</label>' for app in APPS)
     steps = "\n\n".join(f'  <div class="body app a-{app.key}">\n{parts[app.key]}\n  </div>' for app in APPS)
     main = f"""<article class="wrap"><div class="entry">
-  {pb.crumbs_html([("/skills/", "Skills")], "Ready-made files")}
-  <h1>My AI skills, <em class="metal">ready to use.</em></h1>
-  <p class="lead">Add them to your AI app once. It's easiest on a computer. After that you just ask: {use}</p>
+  {pb.crumbs_html([], "Free pack")}
+  <h1>Here's your <em class="metal">free pack.</em></h1>
+  <p class="lead">Every playbook in one PDF, and my AI skills for the AI app you use. Save this page: it always has the newest version of both.</p>
+{_pdf(playbooks, files.get(booklet.NAME, b""))}
+  <h2 class="part" id="skills">My AI skills, in your AI app</h2>
+  <p>Add them once. It's easiest on a computer. After that you just ask: {use}</p>
   <p class="which" id="which">Which AI app do you use?</p>
 {radios}
   <div class="filters apps" role="group" aria-labelledby="which">
@@ -452,15 +490,15 @@ def page(entries: list[Entry], plugin_size: int, year: int) -> str:
 <li><strong>Your app may warn you about the link.</strong> It does that for every link you add yourself. This one only hands out the skills. It can't see your files or change anything.</li>
 <li><strong>AI makes mistakes.</strong> Read the result before you send it to anyone. Each skill says what to watch out for.</li>
 <li><strong>New skills come out every week.</strong>{weekly}</li>
-<li><strong>Stuck?</strong> Write to <a href="mailto:hello@dalesai.com?subject=Skill%20files">hello@dalesai.com</a> and tell me which app you use.</li>
+<li><strong>Stuck?</strong> Write to <a href="mailto:hello@dalesai.com?subject=Free%20pack">hello@dalesai.com</a> and tell me which app you use.</li>
 </ul>
   </div>
 </div>
-<p class="more"><a href="/skills/">&larr; All skills</a><span>{count}, updated {pb.nice_date(updated(entries))}</span></p>
+<p class="more"><a href="{pb.GUIDES_URL}">&larr; All free guides</a><span>{both}, updated {pb.nice_date(day)}</span></p>
 </article>"""
     known = ", ".join(app.name for app in APPS[:-1])
-    return pb._page(title="My AI skills as ready-made files \u00b7 DalesAI", description=f"How to add DalesAI's skills to {known} or another AI app.",
-                    url=f"{SITE_URL}/{FOLDER}/", og_type="website", jsonld=[], main=main, current="skills", year=year,
+    return pb._page(title="Your free pack \u00b7 DalesAI", description=f"Every DalesAI playbook in one PDF, and the AI skills for {known} or another AI app.",
+                    url=f"{SITE_URL}/{FOLDER}/", og_type="website", jsonld=[], main=main, current="pack", year=year,
                     extra_css=se.CSS + "\n" + CSS, script=se.COPY_JS, noindex=True)
 
 
@@ -468,7 +506,7 @@ def build_files(site: Path, out: Path, today: dt.date | None = None) -> list[Pat
     """Write the files and their page into the finished build. Returns their paths, relative to out."""
     written, files = [], make(site)
     if files:
-        files["index.html"] = page(load(site), len(files[f"{PACK}.plugin"]), (today or dt.date.today()).year).encode("utf-8")
+        files["index.html"] = page(load(site), pb.load_entries(site), files, (today or dt.date.today()).year).encode("utf-8")
     for name, data in files.items():
         rel = Path(FOLDER) / name
         (out / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -476,7 +514,7 @@ def build_files(site: Path, out: Path, today: dt.date | None = None) -> list[Pat
         written.append(rel)
     problems = file_problems(site, out)
     if problems:
-        raise PlaybookError("the skill files can't be built: " + "; ".join(problems))
+        raise PlaybookError("the free pack can't be built: " + "; ".join(problems))
     return written
 
 
@@ -488,13 +526,13 @@ FRONT_RE = re.compile(r"\A---\nname: ([a-z0-9-]+)\ndescription: (\".*\")\n---\n\
 
 
 def file_problems(site: Path, built: Path) -> list[str]:
-    """Open the finished files the way an AI app would, and compare them with the skill pages."""
+    """Open the finished files the way an AI app would, and compare them with the pages of the skills and playbooks."""
     probs: list[str] = []
-    entries = load(site)
+    entries, playbooks = load(site), pb.load_entries(site)
     if not entries:
         return probs
     folder = built / FOLDER
-    names = ["index.html", f"{PACK}.plugin", f"{PACK}.zip", "skills.json"] + [f"{e.slug}.md" for e in entries]
+    names = ["index.html", f"{PACK}.plugin", f"{PACK}.zip", "skills.json"] + [f"{e.slug}.md" for e in entries] + [booklet.NAME] * bool(playbooks)
     missing = [n for n in names if not (folder / n).is_file()]
     if missing:
         return ["missing " + ", ".join(missing)]
@@ -544,4 +582,4 @@ def file_problems(site: Path, built: Path) -> list[str]:
         data = s["text"].encode("utf-8")
         if s["text"] != texts.get(s["name"]) or s["size"] != len(data) or s["digest"] != "sha256:" + hashlib.sha256(data).hexdigest():
             probs.append(f"skills.json: {s['name']} doesn't match its file")
-    return probs
+    return probs + (booklet.problems((folder / booklet.NAME).read_bytes(), playbooks) if playbooks else [])
