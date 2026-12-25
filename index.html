@@ -633,7 +633,7 @@ html:not(.trip) .big3d,html:not(.trip) .snd{display:none}html:not(.trip) .dots{d
   const again = () => { keep(); span = Math.max(1, html.scrollHeight - innerHeight); at = scrollY; prog(); }; laid = 1; again(); if (document.fonts) document.fonts.ready.then(() => { fonts = 1; keep(); if (window.__trip) window.__trip.lay(); }); addEventListener('scroll', () => { if (held !== null) return; note(); at = scrollY; if (!due) due = requestAnimationFrame(prog); }, {passive: true}); addEventListener('resize', again, {passive: true}); tall.addEventListener('change', again); if ('ResizeObserver' in window) new ResizeObserver(again).observe(document.querySelector('main'));
 
   /* "Get the skills by email" opens the sign-up box on top of the page, and the trip waits until it is closed.
-     tools/signup.py puts the buttons and the box there. Without scripts the buttons are links to the skills page. */
+     tools/signup.py puts the buttons and the box there. Without scripts the buttons are links to the box on the playbooks page. */
   const dlg = $('suPanel'); if (dlg && dlg.showModal) {
     const head = dlg.querySelector('h2'), form = dlg.querySelector('form'); let from = null, played = false, out = false; head.tabIndex = -1;
     document.querySelectorAll('.su-open').forEach(a => {

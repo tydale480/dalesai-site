@@ -9,7 +9,7 @@ sitemap.xml and llms.txt. tools/series.py does the same for skills/entries/*.md
 and news/ (issues/*.md and mac-tests/*.md). tools/skill_files.py makes the skills
 into files people can add to their AI app. tools/guides.py then puts the newest
 guides into the lists on the home page, /guides, /creators, /services and /lab,
-and tools/signup.py puts the sign-up box on the home page.
+and tools/signup.py puts the sign-up box on the home page and on /guides.
 
 Usage:
     python3 tools/build.py [--site DIR] [--out DIR]
@@ -120,7 +120,7 @@ def build(site: Path, out: Path) -> list[Path]:
     try:
         made = playbooks.build_playbooks(site, out) + series.build_series(site, out) + skill_files.build_files(site, out)
         guides.fill_pages(site, out)
-        signup.fill_home(out)
+        signup.fill_pages(out)
     except playbooks.PlaybookError as exc:
         raise BuildError(str(exc)) from exc
     return sorted(set(files) | set(made))
