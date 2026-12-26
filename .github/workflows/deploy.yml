@@ -40,6 +40,16 @@ jobs:
       - name: Test the link for AI apps (functions/mcp.js)
         run: node tools/test_mcp.mjs
 
+      # IndexNow is a free way to tell Bing and other search engines which pages are new,
+      # changed or gone. This step compares the new pages with the live ones, and the last
+      # step sends the list. If either of them has a problem, the publish goes on without it.
+      - name: Find the pages that changed (tools/indexnow.py)
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: python3 tools/indexnow.py prepare --dist dist --plan "$RUNNER_TEMP/indexnow.json"
+
       # Also uploads functions/, because wrangler looks for that folder where it is started.
       - name: Deploy to Cloudflare Pages (production)
         env:
@@ -53,3 +63,8 @@ jobs:
           --branch=production
           --commit-hash="$COMMIT_SHA"
           --commit-dirty=true
+
+      - name: Tell search engines about them (tools/indexnow.py)
+        continue-on-error: true
+        timeout-minutes: 4
+        run: python3 tools/indexnow.py send --dist dist --plan "$RUNNER_TEMP/indexnow.json"
