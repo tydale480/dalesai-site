@@ -118,7 +118,7 @@ h2{font-size:clamp(2.1rem,4.3vw,4.3rem);line-height:1.02}
 .hot{position:fixed;left:0;top:0;width:4rem;height:4rem;margin:-2rem 0 0 -2rem;display:none;pointer-events:auto;border-radius:50%;-webkit-user-drag:none}html:not(.trip) .hot{display:none!important}
 .mail{display:inline-flex;border:1px solid rgba(226,181,138,.42);border-radius:6.1875rem;padding:.375rem;background:rgba(14,11,9,.78)}.beat .mail{color:var(--ink);max-width:none}.mail a{text-decoration:none;padding:.75rem 1.375rem;border-radius:6.1875rem;font-weight:600}
 /* after the trip: four short answers, for people who want to know before they write, and for AI apps that read the page */
-.beat .ansgo{margin-top:.5rem}
+.beat .ansgo{margin-top:.5rem}.beat #mailnote{max-width:46em}   /* pressing the mail button changes this line: on one line the button stays where it is */
 .ans{position:relative;max-width:97.5rem;min-height:calc(100svh - 4.5rem);margin:0 auto;padding:5rem 2.5rem 3.5rem}   /* a window high, less the footer: a link to it can always bring it to the top */
 .ans h3{font-size:1.24rem;line-height:1.2}
 .ans-l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 4rem;margin-top:2.25rem}.ans-l>div{padding:1.25rem 0 1.75rem;border-top:1px solid rgba(226,181,138,.26)}
@@ -640,8 +640,9 @@ html:not(.trip) .big3d,html:not(.trip) .snd{display:none}html:not(.trip) .dots{d
   const mn = $('mailnote');
   mailA.forEach(a => a.addEventListener('click', () => {
     if (window.__trip) window.__trip.seal(); if (window.__sound) window.__sound.ping(); if (mn.querySelector('button')) return;
+    mn.style.minHeight = mn.offsetHeight + 'px';   /* a shorter line must not pull the button away under the finger */
     mn.textContent = 'Your mail app should open with the letter started. Nothing opened? ';
-    const c = document.createElement('button'); c.type = 'button'; c.className = 'copy'; c.textContent = 'Copy the address'; mn.append(c);
+    const c = document.createElement('button'); c.type = 'button'; c.className = 'copy'; c.textContent = 'Copy the address'; mn.append(c); if (window.__trip) window.__trip.lay();
     c.addEventListener('click', () => { const said = t => { c.textContent = t; }; try { navigator.clipboard.writeText('hello@dalesai.com').then(() => said('Copied'), () => said('hello@dalesai.com')); } catch (e) { said('hello@dalesai.com'); } });
   }));
 
@@ -1115,7 +1116,7 @@ html:not(.trip) .big3d,html:not(.trip) .snd{display:none}html:not(.trip) .dots{d
         g.x = 0; g.w = W; g.y = Math.max(58, IH * (p.big ? .1 : p.k === 'why' ? .115 : .085)); g.h = p.top ? Math.max(90, Math.min(IH * .36, v.from - g.y + 6)) : top - g.y + 8;
         if (v.name === 'hero') { g.y = Math.max(54, IH * .075); const free = v.from - g.y; g.h = Math.max(96, Math.min(IH * .4, free + (p.stop.el.querySelector('.eyebrow').offsetHeight ? Math.min(14, free * .07) : -2))); }   /* the ring may touch the small line above the name, never the name itself; a small ring touches it less */
       }
-      else if (p.top) { g.x = 0; g.w = W; g.y = IH * .09; g.h = IH * .42; }
+      else if (p.top) { v.from = from(p.stop.el); g.x = 0; g.w = W; g.y = IH * .09; g.h = Math.max(120, Math.min(IH * .42, v.from - g.y + 6 * Z)); }   /* it ends where its words begin: in a low window they reach higher up */
       else if (side === 'c') { g.x = 0; g.y = 0; g.w = W; g.h = IH; }
       else {
         const all = Math.min(W, 1560 * Z), edge = Math.max(44 * Z, (W - all) / 2), t = p.stop.el.querySelector(side === 'r' ? '.L' : '.R'); let w = all * (p.big ? .56 : .48);   /* the same column the words stand in */
@@ -1375,7 +1376,7 @@ html:not(.trip) .big3d,html:not(.trip) .snd{display:none}html:not(.trip) .dots{d
       views.sort((a, b) => a.order - b.order); size(); ask.set(window.__q || '');
       const first = views.filter(v => { const a = scrollY / IH - v.plan.stop.top - v.plan.at[0]; return a > -v.plan.in && a < v.plan.at[1] - v.plan.at[0] + v.plan.out; })[0] || views[0];
       if ('ResizeObserver' in window) { let rt = 0; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(size, 60); }).observe(stage); new ResizeObserver(() => { stops.forEach(s => { s.top = s.el.offsetTop / IH; s.len = s.el.offsetHeight / IH - 1; }); flight(); }).observe(document.querySelector('main')); }
-      window.__trip = {q: () => quality, pace: () => ({ms: pace.ms, room, dpr: DPR}), snap: () => { Ys = -1; }, lay: () => { if (small) views.forEach(v => { if ((v.name === 'hero' || v.plan.top) && from(v.plan.stop.el) !== v.from) region(v); }); }, seal: () => sealIt(), tap: (x, y) => views.some(v => v.on && v.tap && v.tap(x, y)), ask, spark, stops, IH: () => IH, views};
+      window.__trip = {q: () => quality, pace: () => ({ms: pace.ms, room, dpr: DPR}), snap: () => { Ys = -1; }, lay: () => { views.forEach(v => { if ((small && v.name === 'hero' || v.plan.top) && from(v.plan.stop.el) !== v.from) region(v); }); }, seal: () => sealIt(), tap: (x, y) => views.some(v => v.on && v.tap && v.tap(x, y)), ask, spark, stops, IH: () => IH, views};
       [haze, over, passes[3]].forEach(screen.order); R.setRenderTarget(apart); passes.slice(0, 3).forEach(screen.order); R.setRenderTarget(null); space.order(); spark.order();
       await prepare(first); await linked(); if (dead) return;
       last = performance.now() - 16; step(last + 16); await caught(); if (dead) return;            /* the first full frame takes a while: wait for it without holding up the page */
