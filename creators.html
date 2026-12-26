@@ -1259,7 +1259,7 @@ html:not(.js) .sl-stage{height:auto;perspective:none;padding:22px}html:not(.js) 
 .pg-btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:12px 26px;border-radius:99px;background:linear-gradient(110deg,#C08B5E,#EBC49A 55%,#CF9A6A);color:#170F09;font-weight:600;font-size:1.02rem;line-height:1.25;text-align:center;text-decoration:none;transition:filter .2s}.pg-btn:hover{filter:brightness(1.09)}
 .pg-or{flex:1 1 15em;max-width:19em;font-size:.94rem;line-height:1.45;color:var(--ink-60);text-wrap:balance}.pg-or a{color:var(--bronze-2);text-underline-offset:3px;white-space:nowrap}
 .pg-pic img{display:block;width:100%;max-width:560px;height:auto;margin:0 auto}
-.p-services main>.svc-sec:first-child{border-top:0}.p-creators #how{margin-top:0}
+.p-services main>.svc-sec:first-child{border-top:0}.p-creators #how .sub-label{margin-top:0}
 .p-creators .cre-sample .diagram-cap{text-wrap:balance}
 .pgs-open{margin-top:12px;text-align:center}.pgs-open a{display:inline-flex;align-items:center;min-height:46px;padding:8px 20px;border:1px solid rgba(226,181,138,.5);border-radius:99px;font-weight:600;text-decoration:none;transition:border-color .2s,background .2s}.pgs-open a:hover{border-color:var(--bronze-2);background:rgba(181,131,90,.14)}
 @media(min-width:921px){.pghead.two{padding-top:0}.two .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:44px;align-items:center;min-height:min(780px,calc(100vh - 68px))}.two .pg-say{padding:32px 0}.two h1{font-size:clamp(2.6rem,5.2vw,4.7rem)}.p-creators .two h1{font-size:clamp(2.4rem,4.5vw,4.1rem)}.two .pg-pic{margin-right:clamp(-40px,calc(550px - 50vw),0px)}}
@@ -1349,7 +1349,7 @@ html:not(.js) .pgs,.pgs.plain{display:block;position:static;width:auto;max-width
 <section class="section cre" id="creators">
   <div class="bgword" aria-hidden="true">CREATOR</div>
   <div class="wrap">
-    <h2 class="sub-label mono" id="how">How it works</h2>
+    <div id="how"><h2 class="sub-label mono">How it works</h2></div>
     <ol class="cre-steps">
       <li class="step"><span class="obj3" data-o="listen" aria-hidden="true"><canvas></canvas></span><svg class="step-ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 10h32v22H20l-8 8v-8H8z"/><path d="M20 18a4 4 0 1 1 5.500 3.700c-1 .4-1.500 1-1.500 2.300M24 28v.1"/></svg><span class="step-n metal" aria-hidden="true">01</span><h3>It listens</h3><p>The system reads the public comments on your videos and counts the questions that keep coming back.</p></li>
       <li class="step"><span class="obj3" data-o="check" aria-hidden="true"><canvas></canvas></span><svg class="step-ic" viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="21" r="12"/><path d="M30 30l10 10M15.500 21l4 4 7-8"/></svg><span class="step-n metal" aria-hidden="true">02</span><h3>It checks</h3><p>It looks for proof that people already pay for that kind of product before anything gets built.</p></li>
@@ -1383,7 +1383,7 @@ html:not(.js) .pgs,.pgs.plain{display:block;position:static;width:auto;max-width
       </div>
     </div>
 
-    <h2 class="sub-label mono" id="questions">Questions and answers</h2>
+    <div id="questions"><h2 class="sub-label mono">Questions and answers</h2></div>
     <div class="qa">
       <div><h3>What do I get from a sale?</h3><p>Half of what's left after <a href="https://docs.whop.com/fees">Whop's fees</a>. Whop takes 2.7% plus 30 cents of a US card sale. From a $15 sale you'd get about $7.15. Cards from other countries cost a bit more, and Whop lists $2.50 for each next-day payout to a US bank.</p></div>
       <div><h3>When will I see something?</h3><p>Before I start, I tell you when you'll see the first draft.</p></div>
@@ -2732,28 +2732,54 @@ html:not(.js) .pgs,.pgs.plain{display:block;position:static;width:auto;max-width
     if (envl) view(envl, envl.querySelector('canvas'), 'g3-env', 2, v => {
       const S = v.scene, cam = new T.PerspectiveCamera(22, 1, 1, 60), root = new T.Group(); S.add(root); v.glow = .45; v.spin = .35; v.end = true;
       const poly = q => { const s = new T.Shape(); q.forEach((k, i) => i ? s.lineTo(k[0], k[1]) : s.moveTo(k[0], k[1])); s.closePath(); return s; };
-      put(root, plate(rr(3.4, 2.2, .14), .08, .02), MT.dk, 0, 0, -.13); put(root, plate(rr(3.44, 2.24, .16), .03, .008), MT.br, 0, 0, -.16);
-      /* pocket: three folded panels */
-      put(root, plate(poly([[-1.68, 1.02], [-1.68, -1.02], [-.02, -.02]]), .05, .014), MT.br, 0, 0, .12); put(root, plate(poly([[1.68, 1.02], [.02, -.02], [1.68, -1.02]]), .05, .014), MT.br, 0, 0, .12);
-      put(root, plate(poly([[-1.7, -1.08], [1.7, -1.08], [.12, .06], [-.12, .06]]), .06, .018), metal('#C08D63', 1, .25), 0, 0, .17);
-      const flap = new T.Group(); flap.position.set(0, 1.06, .16); root.add(flap); put(flap, plate(poly([[-1.66, 0], [-.14, -1.2], [.14, -1.2], [1.66, 0]]), .06, .018), MT.pa, 0, 0, .06);
-      const seal = new T.Group(); seal.position.set(0, -1.02, .14); flap.add(seal); put(seal, coin(.27, .1, 48), MT.td); put(seal, new T.TorusGeometry(.21, .02, 10, 48), lit('#FFC98F'), 0, 0, .055); put(seal, coin(.09, .13, 28), lit('#FFD9AE'));
-      /* the letter */
-      const c = document.createElement('canvas'), x = c.getContext('2d'), tx = new T.CanvasTexture(c); c.width = 1200; c.height = 720; tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 8;
-      const ink = () => { const g = x.createLinearGradient(0, 0, 0, 720); g.addColorStop(0, '#F1E4D3'); g.addColorStop(1, '#D9C2A6'); x.fillStyle = g; x.fillRect(0, 0, 1200, 720); x.fillStyle = '#2A1B10'; x.textAlign = 'center'; x.font = '700 112px "Bricolage Grotesque",sans-serif'; x.fillText("Let's scope it.", 600, 190); x.fillStyle = '#7A4A25'; x.font = '500 50px "JetBrains Mono",monospace'; x.fillText('hello@dalesai.com', 600, 286); x.fillStyle = 'rgba(90,58,32,.28)'; [760, 700, 780, 420].forEach((w, i) => { x.beginPath(); x.roundRect(600 - w / 2, 372 + i * 62, w, 16, 8); x.fill(); }); tx.needsUpdate = true; v.still = true; kick(); };
+      /* One closed body: a dark case, a round gold rim along its edge, and the front folded from three panels inside that rim. Loose plates with thin bevels stood here before: a bevel smaller than a pixel
+         breaks into dashes, and front and back drew two lines at the top and bottom, while the envelope swayed. So the rim is round, the panels have dark sides, and the seams are soft lines that fade out at both edges. */
+      const Q = Math.PI / 2, gold = metal('#D3A074', 1, .3, {emissive: '#7A4520', emissiveIntensity: .35});
+      const band = (x, y, r, t) => { const s = new T.Shape(), k = r - t; s.moveTo(r - x, y); s.absarc(r - x, y - r, r, Q, 2 * Q); s.absarc(r - x, r - y, r, 2 * Q, 3 * Q); s.absarc(x - r, r - y, r, -Q, 0); s.absarc(x - r, y - r, r, 0, Q);
+        s.absarc(x - r, y - r, k, Q, 0, true); s.absarc(x - r, r - y, k, 0, -Q, true); s.absarc(r - x, r - y, k, -Q, -2 * Q, true); s.absarc(r - x, y - r, k, 2 * Q, Q, true); s.closePath(); return s; };   /* left, bottom and right: the letter needs the top */
+      const front = (x, y, r) => { const s = new T.Shape(); s.moveTo(-1.48, y); s.lineTo(r - x, y); s.absarc(r - x, y - r, r, Q, 2 * Q); s.absarc(r - x, r - y, r, 2 * Q, 3 * Q); s.absarc(x - r, r - y, r, -Q, 0); s.absarc(x - r, y - r, r, 0, Q); s.lineTo(1.48, y); s.lineTo(.03, -.03); s.lineTo(-.03, -.03); s.closePath(); return s; };
+      const panel = (g, shape, d, mat, z) => { const e = new T.ExtrudeGeometry(shape, {depth: d, bevelEnabled: false, curveSegments: 14}); e.translate(0, 0, -d / 2);   /* faces and sides apart: the sides are dark */
+        e.groups.forEach((k, i) => { const h = new T.BufferGeometry(); for (const n of ['position', 'normal', 'uv']) { const q = e.attributes[n]; h.setAttribute(n, new T.BufferAttribute(q.array.slice(k.start * q.itemSize, (k.start + k.count) * q.itemSize), q.itemSize)); } put(g, h, i ? MT.bk : mat, 0, 0, z); }); e.dispose(); };
+      const glow = new T.MeshBasicMaterial({vertexColors: true, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false, side: T.DoubleSide});
+      const seam = (g, q, w, z) => { const pos = [], col = [], idx = [], c = new T.Color('#B0713C'), n = q.length, nor = (a, b) => { const x = b[0] - a[0], y = b[1] - a[1], l = Math.hypot(x, y) || 1; return [-y / l, x / l]; };
+        q.forEach((k, i) => { const a = nor(q[Math.max(0, i - 1)], q[Math.max(1, i)]), b = nor(q[Math.min(n - 2, i)], q[Math.min(n - 1, i + 1)]), m = [a[0] + b[0], a[1] + b[1]], f = 2 / (m[0] * m[0] + m[1] * m[1]);
+          for (const s of [-1, 0, 1]) { pos.push(k[0] + m[0] * f * w * s, k[1] + m[1] * f * w * s, z); const e = s ? 0 : k[2]; col.push(c.r * e, c.g * e, c.b * e); } if (i) for (const s of [0, 1]) { const u = (i - 1) * 3 + s; idx.push(u, u + 1, u + 3, u + 1, u + 4, u + 3); } });
+        const h = new T.BufferGeometry(); h.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); h.setAttribute('color', new T.Float32BufferAttribute(col, 3)); h.setIndex(idx); const m = new T.Mesh(h, glow); m.renderOrder = 2; g.add(m); };
+      put(root, plate(rr(3.42, 2.22, .165), .17, .03), MT.dk, 0, 0, -.09); put(root, plate(rr(3.47, 2.27, .185), .05, .024), gold, 0, 0, -.165);
+      put(root, plate(band(1.755, 1.155, .205, .085), .09, .042), gold, 0, 0, .045); const fold = put(root, plate(rr(3.16, .085, .042), .09, .042), gold, 0, 1.1125, .045);   /* the rim, and its top: that part goes when the flap opens */
+      panel(root, front(1.7, 1.1, .16), .035, metal('#5E3A22', .45, .5), .0775); panel(root, poly([[-1.54, -1.1], [1.54, -1.1], [.12, .06], [-.12, .06]]), .03, metal('#694328', .45, .5), .11);
+      const flap = new T.Group(); flap.position.set(0, 1.12, .14); root.add(flap); panel(flap, poly([[-1.56, 0], [-.14, -1.2], [.14, -1.2], [1.56, 0]]), .03, metal('#784D2E', .45, .5), 0); panel(flap, poly([[-1.5, -.03], [-.12, -1.17], [.12, -1.17], [1.5, -.03]]), .004, metal('#4A1210', 0, .85), -.0175);   /* inside, the flap is lined in the color of the wax */
+      seam(root, [[-1.5, -1.09, 0], [-1.2, -.855, .55], [-.115, .037, .6], [.115, .037, .6], [1.2, -.855, .55], [1.5, -1.09, 0]], .021, .1265); seam(flap, [[-1.5, -.02, 0], [-1.2, -.273, .6], [-.135, -1.177, .6], [.135, -1.177, .6], [1.2, -.273, .6], [1.5, -.02, 0]], .021, .0165);
+      /* The wax seal, modeled in Blender (seal3d.py, kept with the page sources). One small picture holds its color (left half) and which way every bit of its surface faces (right half). The plain shape under it comes from the
+         same numbers as in Blender, so its outline fits. It is fixed to the tip of the flap and goes along when the envelope opens; its back is plain wax,
+         and once the flap has turned away the seal draws in behind it: a dark blob stuck out above the letter. */
+      const seal = new T.Group(); seal.position.set(0, -1.05, .017); seal.scale.setScalar(.47); flap.add(seal);
+      { const im = new Image(), half = (at, srgb) => { const t = new T.Texture(im); t.repeat.set(.5, 1); t.offset.set(at, 0); if (srgb) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; im.addEventListener('load', () => { t.needsUpdate = true; }); return t; };
+        const wax = new T.MeshStandardMaterial({color: '#9C9C9C', map: half(0, true), normalMap: half(.5), normalMapType: T.ObjectSpaceNormalMap, roughness: .4, metalness: 0}); im.src = '/img/trip-seal.webp'; (v.ims = v.ims || []).push(im);
+        const N = 60, cos = Math.cos, side = a => .925 + .034 * cos(2 * a + .6) + .026 * cos(3 * a + 2.1) + .017 * cos(5 * a + 4) + .01 * cos(8 * a + 1.2) + .045 * Math.exp(-((Math.atan2(Math.sin(a + .95), cos(a + .95)) / .33) ** 2)), lip = a => .188 + .02 * cos(2 * a + 2.4) + .015 * cos(3 * a + .5) + .007 * cos(7 * a + 1.9);
+        const pos = [0, 0, .075], uv = [.5, .5], idx = [], under = [0, 0, -.08], dn = [], steps = [-.1, 0, .12, .24, .36, .52, .68, .82, .92, .98, 1, 1];
+        steps.forEach((t, j) => { for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2, R = side(a), r = .7 + (t < 0 ? t * .5 : t * (R - .7)), z = (.075 + (lip(a) - .075) * smooth(span(t, 0, .34))) * Math.sqrt(1 - Math.pow(clamp((t - .4) / .6), 2.3)), x = r * cos(a), y = r * Math.sin(a), k = (i + 1) % N;
+          pos.push(x, y, j === steps.length - 1 ? -.08 : z); uv.push(.5 + x / 2.24, .5 + y / 2.24); const u = 1 + (j - 1) * N; if (j) idx.push(u + i, u + N + i, u + N + k, u + i, u + N + k, u + k); else idx.push(0, 1 + i, 1 + k); if (t === 1 && !dn[i * 3 + 1]) { under.push(x, y, -.08); dn.push(0, 1 + k, 1 + i); } } });
+        const made = (p, q, n) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); if (q) g.setAttribute('uv', new T.Float32BufferAttribute(q, 2)); g.setIndex(n); g.computeVertexNormals(); return g; };
+        put(seal, made(pos, uv, idx), wax); put(seal, made(under, null, dn), metal('#2E0709', 0, .55)); }
+      /* the letter: as tall as the envelope, so its lower edge stays tucked in behind the front fold when it is out */
+      const c = document.createElement('canvas'), x = c.getContext('2d'), tx = new T.CanvasTexture(c); c.width = 1200; c.height = 816; tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 8;
+      const ink = () => { const g = x.createLinearGradient(0, 0, 0, 816); g.addColorStop(0, '#F1E4D3'); g.addColorStop(1, '#D9C2A6'); x.fillStyle = g; x.fillRect(0, 0, 1200, 816); x.fillStyle = '#2A1B10'; x.textAlign = 'center'; x.font = '700 112px "Bricolage Grotesque",sans-serif'; x.fillText("Let's scope it.", 600, 190); x.fillStyle = '#7A4A25'; x.font = '500 50px "JetBrains Mono",monospace'; x.fillText('hello@dalesai.com', 600, 286); x.fillStyle = 'rgba(90,58,32,.28)'; [760, 700, 780, 420].forEach((w, i) => { x.beginPath(); x.roundRect(600 - w / 2, 372 + i * 62, w, 16, 8); x.fill(); }); tx.needsUpdate = true; v.still = true; kick(); };
       ink(); if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('700 92px "Bricolage Grotesque"'), document.fonts.load('500 34px "JetBrains Mono"')]).then(ink, () => {});
-      const sheet = new T.Group(); root.add(sheet); put(sheet, plate(rr(3.06, 1.86, .06), .03, .008), metal('#6E6152', .1, .8)); const page = new T.Mesh(new T.PlaneGeometry(3.0, 1.8), new T.MeshStandardMaterial({map: tx, color: '#6E655B', roughness: .9, metalness: 0})); page.position.z = .017; page.receiveShadow = true; sheet.add(page);
+      const sheet = new T.Group(); root.add(sheet); put(sheet, plate(rr(3.06, 2.1, .06), .03, .008), metal('#6E6152', .1, .8)); const page = new T.Mesh(new T.PlaneGeometry(3.0, 2.04), new T.MeshStandardMaterial({map: tx, color: '#6E655B', roughness: .9, metalness: 0})); page.position.z = .017; page.receiveShadow = true; sheet.add(page);
       const lamp = new T.PointLight('#FFAA60', 0, 5, 1.4); lamp.position.set(0, .5, .02); root.add(lamp);
       key(S, -3.5, 6, 7, 2.4, 3.4, 24); const rim = new T.DirectionalLight('#F0BE8C', 1.7); rim.position.set(5, 2, -3); S.add(rim); const near = new T.PointLight('#FFEBD6', 7, 14, 1.5); S.add(near);
-      let p = 0;
+      let p = 0, seen = 0;
       return {
         cam,
         frame(a){ cam.aspect = a; cam.position.z = Math.max(2.35, 2.3 / a) / Math.tan(cam.fov * Math.PI / 360); cam.updateProjectionMatrix(); },
         update(v, dt, r, still){
-          const c = (r.top + r.height / 2) / innerHeight, goal = still ? 1 : Math.max(clamp(innerWidth > 920 ? (1.0 - c) / .42 : (innerHeight - r.top) / 90), clamp(1 - v.more / .3)), t = still ? 0 : v.t; p += (goal - p) * (still ? 1 : 1 - Math.exp(-dt * 3.2));
-          const o = smooth(span(p, .15, .6)), up = smooth(span(p, .45, 1));
-          flap.rotation.x = -o * Math.PI * .94; flap.position.z = .16 - o * .3; sheet.position.set(0, lerp(-.05, 1.12, up) + Math.sin(t * 1.1) * .03 * up, .02); lamp.intensity = o * 1.6;
-          near.position.set(-2 + v.mx * 5, 2, 4); root.rotation.set(-.08 + v.my * .24, -.2 + v.mx * .42 + (1 - p) * -.8, .05); root.position.set(0, -.78 + Math.sin(t * .8) * .06, 0); root.scale.setScalar(lerp(.8, 1, p));
+          const c = (r.top + r.height / 2) / innerHeight, want = still ? 1 : Math.max(clamp(innerWidth > 920 ? (1.0 - c) / .42 : (innerHeight - r.top) / 90), clamp(1 - v.more / .3)), t = still ? 0 : v.t;
+          seen = want > .2 && !(v.born < .85) ? seen + dt : 0; const goal = still || seen > 1.2 ? 1 : Math.min(want, .28);   /* you arrive, you see the seal for a moment, then it opens by itself and the letter comes out. v.born: on a first visit straight to this part it fades in first */
+          p += (goal - p) * (still ? 1 : 1 - Math.exp(-dt * (goal > p ? 1.7 : 3.2)));
+          const o = smooth(span(p, .32, .78)), up = smooth(span(p, .6, 1));
+          flap.rotation.x = -o * Math.PI * 1.04; flap.position.z = .14 - o * .23; const f = 1 - smooth(span(o, 0, .3)); fold.visible = f > .02; fold.scale.set(1, f || 1, f || 1); const b = smooth(span(o, .5, .72)); seal.scale.setScalar(.47 - b * .2); seal.position.y = -1.05 + b * .15; sheet.position.set(0, lerp(0, 1, up) + Math.sin(t * 1.1) * .03 * up, .02); lamp.intensity = o * 1.6;
+          near.position.set(-2 + v.mx * 5, 2, 4); root.rotation.set(-.08 + v.my * .24, -.2 + v.mx * .42 + (1 - p) * -.45, .05); root.position.set(0, -.78 + Math.sin(t * .8) * .06, 0); root.scale.setScalar(lerp(.8, 1, p));
         }
       };
     });
