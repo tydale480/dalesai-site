@@ -54,8 +54,6 @@ Questions
 
 I need to tell you
 - "Does this work in a hot climate?" and "Do I need special tools?" are not covered by your facts. Add a line for each.
-
-Not for: people who want seeds included.
 ```
 
 It refused to answer the hot climate question and listed it as a gap. The creator would add the real answers.
