@@ -10,7 +10,7 @@ Skipped topics stay open with a note saying why. New ideas go at the bottom.
 - [x] Turn messy notes into a clear to-do list, both (messy-notes-to-to-do-list)
 - [x] Claim your business profile in ChatGPT, business (claim-your-business-profile-in-chatgpt)
 - [x] Write a product description that answers buyers' questions, creator (product-description-that-answers-buyers-questions)
-- [ ] Get a second opinion on a contract before you call a lawyer, business
+- [x] Get a second opinion on a contract before you call a lawyer, business (second-opinion-on-a-contract)
 - [ ] Find the gaps in your FAQ, business
 - [ ] Ask an AI to argue against your idea, both
 - [ ] Write a follow-up that doesn't sound pushy, business
