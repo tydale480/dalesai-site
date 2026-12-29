@@ -18,7 +18,7 @@ Skipped topics stay open with a note saying why.
 
 - [x] Turn your audience's questions into a product idea (audience-questions-to-product-idea)
 - [x] From audience questions to a printable product (the planner path) (audience-questions-to-printable-product)
-- [ ] Write a product listing that answers buyers' questions
-- [ ] Test a product idea before you build it
+- [ ] Write a product listing that answers buyers' questions (skipped for now: too close to the skill "Write a product description that answers buyers' questions". Only write it if it covers more than the description.)
+- [x] Test a product idea before you build it (test-a-product-idea-before-you-build-it)
 - [ ] How a 50/50 build partnership works
 - [ ] Use your audience's own words to plan a launch
