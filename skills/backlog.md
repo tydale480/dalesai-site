@@ -11,7 +11,7 @@ Skipped topics stay open with a note saying why. New ideas go at the bottom.
 - [x] Claim your business profile in ChatGPT, business (claim-your-business-profile-in-chatgpt)
 - [x] Write a product description that answers buyers' questions, creator (product-description-that-answers-buyers-questions)
 - [x] Get a second opinion on a contract before you call a lawyer, business (second-opinion-on-a-contract)
-- [ ] Find the gaps in your FAQ, business
+- [x] Find the gaps in your FAQ, business (find-the-gaps-in-your-faq)
 - [ ] Ask an AI to argue against your idea, both
 - [ ] Write a follow-up that doesn't sound pushy, business
 - [ ] Name a product without sounding like everyone else, creator
