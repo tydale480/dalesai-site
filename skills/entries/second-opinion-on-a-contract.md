@@ -17,7 +17,7 @@ Use this when a vendor, landlord or customer sends you a contract and you aren't
 
 1. Open the contract and find the parts that cover money, deadlines, ending the deal, who is responsible if something goes wrong, and anything automatic, such as renewals.
 2. Remove private details before you paste. Swap names, addresses, account numbers and signatures for words like "the Vendor" and "the Customer".
-3. Paste one section at a time, or the whole contract if it is short. Free chat apps may keep what you paste.
+3. Paste the whole contract if you can. If you paste one section at a time, skip the "Missing or unclear" list, because the answer may be in another section. Free chat apps may keep what you paste.
 4. Paste the prompt below into any AI chat app. Fill in the brackets.
 5. Read the answer next to the contract. Check each quoted line by hand.
 6. Take the "Questions to ask" list to the other side or to a lawyer.
@@ -46,7 +46,7 @@ Rules:
 
 ## Example
 
-Everything here is made up. "Example Print Shop" got a one-page service agreement from a made-up software company. The owner pasted this clause: "This agreement renews for successive one-year terms unless cancelled in writing 60 days before the end of the term." The AI answered (shortened):
+Everything here is made up. "Example Print Shop" got a one-page service agreement from a made-up software company. The owner pasted the whole page, which included this clause: "This agreement renews for successive one-year terms unless cancelled in writing 60 days before the end of the term." The AI answered (shortened):
 
 ```
 Look closer
@@ -57,7 +57,7 @@ Questions to ask
 - Can the terms change at renewal?
 
 Missing or unclear
-- I can't find what happens to your data if you cancel. Ask a lawyer.
+- I can't find what happens to your data if you cancel.
 ```
 
 The owner put the cancel date on the calendar and sent the questions before signing.
